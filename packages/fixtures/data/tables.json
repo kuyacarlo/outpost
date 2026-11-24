@@ -1,0 +1,35 @@
+{
+  "namespaces": [
+    { "name": "raw", "tables": ["crop_survey_forms", "weather_logger", "soil_samples"] },
+    { "name": "clean", "tables": ["crop_survey", "join_weather", "weather_daily"] },
+    { "name": "analytics", "tables": ["yield_model"] }
+  ],
+  "details": [
+    {
+      "namespace": "clean", "name": "join_weather", "format": "open table format", "rows": 1251, "snapshot": 41,
+      "tags": ["de-identified"], "sync_target": "main-campus",
+      "schema": [
+        { "name": "plot_id", "type": "VARCHAR", "tests": ["not_null", "unique"], "from": "clean_survey" },
+        { "name": "barangay", "type": "VARCHAR", "tests": [], "from": "clean_survey" },
+        { "name": "crop", "type": "VARCHAR", "tests": ["accepted_values"], "from": "clean_survey" },
+        { "name": "yield_kg", "type": "DOUBLE", "tests": [">= 0"], "from": "clean_survey" },
+        { "name": "rain_mm", "type": "DOUBLE", "tests": [], "from": "weather_logger" },
+        { "name": "temp_c", "type": "DOUBLE", "tests": [], "from": "weather_logger" }
+      ],
+      "preview": { "type": "table", "caption": "sample data · 4 of 1,251 rows", "columns": ["plot_id", "barangay", "crop", "yield_kg", "rain_mm"], "total_rows": 1251,
+        "rows": [ ["P-0117", "[BARANGAY A]", "cabbage", 412.0, 6.8], ["P-0118", "[BARANGAY A]", "carrot", 288.5, 6.8], ["P-0203", "[BARANGAY B]", "potato", 530.2, 9.1], ["P-0204", "[BARANGAY B]", "cabbage", 397.6, 9.1] ] },
+      "snapshots": [
+        { "id": 41, "current": true, "committed_at": "2026-11-24T18:00:00+08:00", "committed_label": "today 18:00", "rows": 1251 },
+        { "id": 40, "current": false, "committed_at": "2026-11-23T18:00:00+08:00", "committed_label": "yesterday 18:00", "rows": 1109 },
+        { "id": 39, "current": false, "committed_at": "2026-11-15T18:00:00+08:00", "committed_label": "Nov 15 18:00", "rows": 1032 },
+        { "id": 38, "current": false, "committed_at": "2026-11-14T18:00:00+08:00", "committed_label": "Nov 14 18:00", "rows": 967 }
+      ],
+      "lineage": [
+        { "namespace": "raw", "name": "crop_survey_forms", "self": false },
+        { "namespace": "clean", "name": "crop_survey", "self": false },
+        { "namespace": "clean", "name": "join_weather", "self": true },
+        { "namespace": "analytics", "name": "yield_model", "self": false }
+      ]
+    }
+  ]
+}

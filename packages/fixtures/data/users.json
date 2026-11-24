@@ -1,0 +1,5 @@
+[
+  { "id": "u-admin", "name": "[USER NAME]", "role": "admin", "active": true, "you": true },
+  { "id": "u-researcher", "name": "[RESEARCHER]", "role": "analyst", "active": true, "you": false },
+  { "id": "u-ra", "name": "[RESEARCH ASSISTANT]", "role": "viewer", "active": false, "you": false }
+]

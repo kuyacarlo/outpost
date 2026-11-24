@@ -1,0 +1,1 @@
+{ "question": "Why is yield_model stale?", "answer": "yield_model is stale because join_weather was edited after its last run. Run the pipeline to refresh it." }

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "highland_crop_survey",
+    "name": "highland_crop_survey",
+    "title": "Highland crop survey",
+    "path": "pipelines/highland_crop_survey.py",
+    "schedule": "nightly 02:00",
+    "last_run_status": "passed",
+    "last_run_at": "2026-11-24T18:00:00+08:00",
+    "git": { "branch": "main", "saved": true },
+    "cells": [
+      { "id": "hcs-md-1", "kind": "markdown", "label": "markdown", "block": null, "count": null, "state": "idle", "state_label": null, "outputs": [],
+        "source": "### Highland crop survey\n\nSurvey forms from the tablets, joined to the weather logger, then modelled. Runs nightly at 02:00 and whenever a new form bundle arrives." },
+      { "id": "hcs-1", "kind": "sql", "label": "sql · block", "block": "clean_survey", "count": 1, "state": "idle", "state_label": "ran 02:00",
+        "source": "-- block clean_survey · @test not_null(plot_id) · @test yield_kg >= 0\nselect plot_id, lower(crop) as crop,\n       try_cast(yield_kg as double) as yield_kg, survey_week\nfrom ref('crop_survey_forms')\nwhere consent = 'yes'",
+        "outputs": [ { "type": "result", "tone": "success", "text": "2 tests passed · 1,251 rows · 0.3s" } ] },
+      { "id": "hcs-md-2", "kind": "markdown", "label": "markdown", "block": null, "count": null, "state": "idle", "state_label": null, "outputs": [],
+        "source": "### Add weekly rain\n\nEach plot gets the mean rainfall for the week after its survey date." },
+      { "id": "hcs-2", "kind": "sql", "label": "sql · block", "block": "join_weather", "count": 2, "state": "edited", "state_label": "edited · not run",
+        "source": "-- block join_weather\nselect s.plot_id, s.crop, s.yield_kg,\n       avg(w.rain_mm) as rain_mm, avg(w.temp_c) as temp_c\nfrom ref('clean_survey') s\njoin ref('weather_logger') w on w.day between s.survey_week and s.survey_week + 6\ngroup by all",
+        "outputs": [ { "type": "table", "caption": "preview · 4 of 1,251 rows · sample data", "columns": ["plot_id", "crop", "yield_kg", "rain_mm", "temp_c"], "total_rows": 1251,
+          "rows": [ ["P-0117", "cabbage", 412.0, 6.8, 17.9], ["P-0118", "carrot", 288.5, 6.8, 17.9], ["P-0203", "potato", 530.2, 9.1, 16.4], ["P-0204", "cabbage", 397.6, 9.1, 16.4] ] } ] },
+      { "id": "hcs-3", "kind": "python", "label": "python · block", "block": "yield_model", "count": null, "state": "stale", "state_label": null,
+        "source": "m = ols(\"yield_kg ~ rain_mm + crop\", ref('join_weather')).fit()\noutpost.save(\"yield_model\", m)",
+        "outputs": [ { "type": "result", "tone": "neutral", "text": "stale · join_weather changed after the last run" } ] }
+    ],
+    "lineage": [
+      { "id": "crop_survey_forms", "name": "crop_survey_forms", "kind": "source", "status": "done", "detail": "source · ✓ 1,284 rows" },
+      { "id": "weather_logger", "name": "weather_logger", "kind": "source", "status": "done", "detail": "source · ✓ 8,640 rows" },
+      { "id": "clean_survey", "name": "clean_survey", "kind": "cell", "status": "done", "detail": "cell 1 · ✓ tests passed" },
+      { "id": "join_weather", "name": "join_weather", "kind": "cell", "status": "editing", "detail": "cell 2 · editing" },
+      { "id": "yield_model", "name": "yield_model", "kind": "cell", "status": "stale", "detail": "cell 3 · stale" },
+      { "id": "publish_dataset", "name": "publish_dataset", "kind": "export", "status": "pending", "detail": "export · waits for hub" }
+    ]
+  },
+  {
+    "id": "weather_ingest", "name": "weather_ingest", "title": "Weather ingest", "path": "pipelines/weather_ingest.py",
+    "schedule": "on file drop", "last_run_status": "passed", "last_run_at": "2026-11-24T17:42:00+08:00",
+    "git": { "branch": "main", "saved": true }, "cells": [], "lineage": []
+  },
+  {
+    "id": "forms_sync", "name": "forms_sync", "title": "Forms sync", "path": "pipelines/forms_sync.py",
+    "schedule": "on tablet sync", "last_run_status": "passed", "last_run_at": "2026-11-24T16:15:00+08:00",
+    "git": { "branch": "main", "saved": true }, "cells": [], "lineage": []
+  },
+  {
+    "id": "soil_samples", "name": "soil_samples", "title": "Soil samples", "path": "pipelines/soil_samples.py",
+    "schedule": null, "last_run_status": "failed", "last_run_at": "2026-11-24T10:03:00+08:00",
+    "git": { "branch": "main", "saved": true }, "cells": [], "lineage": []
+  }
+]

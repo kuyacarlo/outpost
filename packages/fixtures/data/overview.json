@@ -1,0 +1,14 @@
+{
+  "attention": [
+    { "id": "a-1", "kind": "failed", "title": "soil_samples failed", "detail": "Test not_null(plot_id) failed on 3 rows at 10:03.", "link": { "label": "Open pipeline", "to": "/pipelines/soil_samples" } },
+    { "id": "a-2", "kind": "stale", "title": "analytics.yield_model is stale", "detail": "Its upstream join_weather committed snapshot 41 after the last run.", "link": { "label": "Open table", "to": "/tables/analytics/yield_model" } },
+    { "id": "a-3", "kind": "sync", "title": "3 bundles waiting for the hub", "detail": "21 MB of table commits. They send when a link appears, or export them to USB.", "link": { "label": "Open sync", "to": "/sync" } }
+  ],
+  "recent_run_ids": ["r-1042", "r-1041", "r-1040", "r-1037", "r-1034"],
+  "freshness": [
+    { "table": "clean.crop_survey", "namespace": "clean", "name": "crop_survey", "state": "fresh", "label": "fresh · 2h" },
+    { "table": "clean.weather_daily", "namespace": "clean", "name": "weather_daily", "state": "fresh", "label": "fresh · 2h" },
+    { "table": "analytics.yield_model", "namespace": "analytics", "name": "yield_model", "state": "stale", "label": "stale · upstream changed" },
+    { "table": "raw.soil_samples", "namespace": "raw", "name": "soil_samples", "state": "blocked", "label": "blocked · failing test" }
+  ]
+}
