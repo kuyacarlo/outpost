@@ -1,0 +1,6 @@
+.wrap { overflow: auto; max-inline-size: 100%; }
+.table { border-collapse: collapse; inline-size: 100%; font-family: var(--font-mono); }
+.table th { text-align: start; color: var(--text-subtle); font-weight: 400; }
+.table th, .table td { padding: var(--space-2) var(--space-4) var(--space-2) 0; border-block-end: var(--hairline) solid var(--border); white-space: nowrap; }
+.end { text-align: end; }
+.caption { caption-side: top; text-align: start; color: var(--text-subtle); padding-block-end: var(--space-2); }
