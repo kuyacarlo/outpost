@@ -1,0 +1,24 @@
+/* Base element styles shared by site and console. Values come from tokens.css only. */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--type-ui-size);
+  line-height: var(--type-body-line);
+}
+a { color: var(--accent); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+code, kbd, pre, samp { font-family: var(--font-mono); }
+:focus-visible { outline: var(--underline-active) solid var(--accent); outline-offset: var(--underline-active); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
