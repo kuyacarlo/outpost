@@ -1,0 +1,27 @@
+# Per-phase write allowlists, read by PreToolUse hooks (READINESS_PHASE).
+# Semantic files are never writable by agents in any phase.
+deny_always:
+  - .readiness/checks.yaml
+  - .readiness/project.yaml
+  - .readiness/waivers.yaml
+  - .readiness/LESSONS.md
+  - "**/.env*"
+phases:
+  compile:
+    write: [".readiness/*.draft", "tests/readiness/**"]
+    network: none
+  audit:
+    write: [".readiness/runs/**"]
+    network: localhost
+  fix:
+    write: ["apps/**", "packages/**", ".readiness/runs/**"]
+    deny:   # escalate instead
+      - "apps/**/sync/signing/**"
+      - "apps/**/migrations/**"
+      - "apps/**/delete/**"
+      - "packages/bundle/**"     # update/sync bundle signing
+      - ".github/workflows/**"
+    network: registry
+  verify:
+    write: [".readiness/runs/**"]
+    network: localhost

@@ -1,0 +1,359 @@
+# Outpost — compiled check registry (DRAFT). Self-hosted variant: T0-BILL-* replaced.
+# Probes under tests/readiness/ do not exist yet: the coding agent writes them against the real stack,
+# dry-runs them (READINESS_PHASE=compile), and a human promotes this file.
+
+# ---------- T0 Legal / trust ----------
+- id: T0-LEGAL-TOS
+  tier: 0
+  area: legal
+  applies_if: "true"
+  claim: Terms of use exist and are linked from the site footer and the pilot request form
+  probe: {kind: http, run: node tests/readiness/legal-links.mjs tos}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T0-LEGAL-PRIVACY
+  tier: 0
+  area: legal
+  applies_if: "true"
+  claim: Privacy notice with real content (pilot-form data, node data stays local, processors, retention, DPO contact per RA 10173)
+  probe: {kind: http, run: node tests/readiness/legal-privacy.mjs}
+  partial_ok: false
+  fix_policy: ask
+  confidence: heuristic
+
+- id: T0-LEGAL-DELETE
+  tier: 0
+  area: legal
+  applies_if: "true"
+  claim: Deleting a user or a dataset on a node removes PII from tables, snapshots, sync queue and USB bundles not yet sent
+  probe: {kind: test, run: node tests/readiness/delete-purges-snapshots.mjs}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+- id: T0-LEGAL-NEVERSYNC
+  tier: 0
+  area: legal
+  applies_if: "true"
+  claim: Datasets tagged never-sync (PII, community-owned) never appear in any sync bundle or hub write
+  probe: {kind: test, run: node tests/readiness/never-sync.mjs}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+# ---------- T0 Auth (local accounts on the node) ----------
+- id: T0-AUTH-CORE
+  tier: 0
+  area: auth
+  applies_if: "true"
+  claim: Login and logout work; a session is dead after logout
+  probe: {kind: test, run: node tests/readiness/auth-core.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-AUTH-FIRSTRUN
+  tier: 0
+  area: auth
+  applies_if: "self_hosted"
+  claim: No default credentials; first boot forces creating the admin account
+  probe: {kind: test, run: node tests/readiness/first-run-admin.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-AUTH-RESET
+  tier: 0
+  area: auth
+  applies_if: "true"
+  claim: Password reset works offline (admin-issued code) and codes expire and are single-use
+  probe: {kind: test, run: node tests/readiness/auth-reset.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-AUTH-HASH
+  tier: 0
+  area: auth
+  applies_if: "true"
+  claim: Passwords stored as argon2id/bcrypt/scrypt hashes
+  probe: {kind: test, run: node tests/readiness/auth-hash.mjs}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T0-AUTH-RATELIMIT
+  tier: 0
+  area: auth
+  applies_if: "true"
+  claim: Login and reset endpoints return 429 after N failed attempts
+  probe: {kind: http, run: node tests/readiness/auth-ratelimit.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-AUTH-SESSION
+  tier: 0
+  area: auth
+  applies_if: "true"
+  claim: Changing a password or disabling a user kills that user's other sessions
+  probe: {kind: test, run: node tests/readiness/auth-session.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-AUTH-ROLES
+  tier: 0
+  area: auth
+  applies_if: "has_teams"
+  claim: Non-admins cannot change modules, updates, users, API tokens, deletion or data policies (API returns 403)
+  probe: {kind: test, run: node tests/readiness/auth-roles.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+# ---------- T0 Self-hosted (replaces T0-BILL-*) ----------
+- id: T0-SH-INSTALL
+  tier: 0
+  area: selfhosted
+  applies_if: "self_hosted"
+  claim: The documented offline install works on a clean VM with networking disabled
+  probe: {kind: cmd, run: bash tests/readiness/clean-vm-offline-install.sh}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T0-SH-UPGRADE
+  tier: 0
+  area: selfhosted
+  applies_if: "self_hosted"
+  claim: A USB update bundle upgrades the previous tag with data intact and rejects unsigned bundles
+  probe: {kind: cmd, run: bash tests/readiness/upgrade-from-previous-tag.sh}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+- id: T0-SH-OFFLINE
+  tier: 0
+  area: selfhosted
+  applies_if: "offline_first"
+  claim: With all outbound network blocked, the console loads with no CDN, font, analytics or LLM API requests and every screen works
+  probe: {kind: test, run: node tests/readiness/no-egress.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-SH-TELEMETRY
+  tier: 0
+  area: selfhosted
+  applies_if: "self_hosted"
+  claim: Telemetry is off by default and disclosed in docs and the privacy notice
+  probe: {kind: grep, run: bash tests/readiness/grep-probe.sh absent 'posthog|segment|mixpanel|sentry\.io' 'apps/**'}
+  partial_ok: false
+  fix_policy: ask
+  confidence: heuristic
+
+- id: T0-SH-POWERLOSS
+  tier: 0
+  area: selfhosted
+  applies_if: "offline_first"
+  claim: Killing power mid-pipeline-run and mid-sync leaves tables, catalog and queue consistent after reboot
+  probe: {kind: cmd, run: bash tests/readiness/kill-9-mid-commit.sh}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+- id: T0-SH-SYNCVERIFY
+  tier: 0
+  area: selfhosted
+  applies_if: "true"
+  claim: Sync bundles are signed; the hub rejects tampered or replayed bundles; interrupted transfers resume without duplicates
+  probe: {kind: test, run: node tests/readiness/sync-integrity.mjs}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+# ---------- T0 Ops / security ----------
+- id: T0-OPS-ERRORPAGES
+  tier: 0
+  area: ops
+  applies_if: "true"
+  claim: Custom 404 and 500 on site and console; no stack traces in production mode
+  probe: {kind: http, run: node tests/readiness/error-pages.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-OPS-SUPPORT
+  tier: 0
+  area: ops
+  applies_if: "true"
+  claim: A support channel is visible on the site and in the console (works offline: shows contact + exportable diagnostics)
+  probe: {kind: http, run: node tests/readiness/support-link.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-OPS-SETTINGS
+  tier: 0
+  area: ops
+  applies_if: "true"
+  claim: Users can change their display name AND password
+  probe: {kind: test, run: node tests/readiness/account-settings.mjs}
+  partial_ok: true
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T0-SEC-TRANSPORT
+  tier: 0
+  area: security
+  applies_if: "true"
+  claim: Site served over HTTPS with HSTS; console served over HTTPS with the node's local CA on the LAN
+  probe: {kind: http, run: node tests/readiness/transport.mjs}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T0-SEC-SECRETS
+  tier: 0
+  area: security
+  applies_if: "true"
+  claim: No secrets committed; bundle signing keys never in the repo
+  probe: {kind: cmd, run: gitleaks detect --no-banner --exit-code 1}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+- id: T0-OPS-BACKUP
+  tier: 0
+  area: ops
+  applies_if: "true"
+  claim: Node backups exist AND a restore onto fresh hardware was tested
+  probe: {kind: manual, run: "attestation: last_restore_test"}
+  partial_ok: false
+  fix_policy: never
+  confidence: judgement
+
+- id: T0-OPS-MONITOR
+  tier: 0
+  area: ops
+  applies_if: "true"
+  claim: Errors are captured to a local log the admin can view and export (no cloud error service)
+  probe: {kind: test, run: node tests/readiness/local-error-log.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+# ---------- T1 (selected) ----------
+- id: T1-ONBOARD-EMPTY
+  tier: 1
+  area: product
+  applies_if: "true"
+  claim: Fresh node shows a first-run path and meaningful empty states on every console screen
+  probe: {kind: test, run: node tests/readiness/empty-states.mjs}
+  partial_ok: true
+  fix_policy: auto
+  confidence: heuristic
+
+- id: T1-A11Y-BASICS
+  tier: 1
+  area: a11y
+  applies_if: "true"
+  claim: axe-core finds no serious violations on site and console routes
+  probe: {kind: test, run: node tests/readiness/axe.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T1-SEC-DEPS
+  tier: 1
+  area: security
+  applies_if: "true"
+  claim: pnpm audit and pip-audit report no high/critical issues
+  probe: {kind: cmd, run: bash tests/readiness/dep-audit.sh}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T1-DEV-APIKEYS
+  tier: 1
+  area: dev
+  applies_if: "dev_audience"
+  claim: API tokens for the CLI/MCP can be created, scoped and revoked
+  probe: {kind: test, run: node tests/readiness/api-tokens.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T1-ADMIN-USERS
+  tier: 1
+  area: admin
+  applies_if: "has_teams"
+  claim: Admin can add, disable and reset users
+  probe: {kind: test, run: node tests/readiness/admin-users.mjs}
+  partial_ok: true
+  fix_policy: auto
+  confidence: deterministic
+
+# ---------- Added 2026-11-24: notebook-native redesign ----------
+- id: T0-SEC-KERNEL
+  tier: 0
+  area: security
+  applies_if: "has_teams"
+  claim: Each user's notebook kernel runs in its own container with no network, no access to other users' files, secrets or the control-plane socket, and a memory cap
+  probe: {kind: test, run: node tests/readiness/kernel-isolation.mjs}
+  partial_ok: false
+  fix_policy: never
+  confidence: deterministic
+
+- id: T0-SEC-OUTPUT
+  tier: 0
+  area: security
+  applies_if: "true"
+  claim: Cell outputs that contain HTML or JS render in a sandboxed iframe with no access to the console's origin, cookies or API token
+  probe: {kind: test, run: node tests/readiness/output-sandbox.mjs}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T0-AUTH-TOKENS
+  tier: 0
+  area: auth
+  applies_if: "dev_audience"
+  claim: API tokens are stored hashed, shown once, scoped (read / run / admin), and stop working immediately when revoked
+  probe: {kind: test, run: node tests/readiness/api-tokens.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T1-NB-ORDER
+  tier: 1
+  area: product
+  applies_if: "true"
+  claim: Scheduled runs execute cells top to bottom in a fresh kernel; a notebook whose saved outputs depend on out-of-order execution is flagged before it can be scheduled
+  probe: {kind: test, run: node tests/readiness/run-order.mjs}
+  partial_ok: false
+  fix_policy: ask
+  confidence: deterministic
+
+- id: T1-NB-FILES
+  tier: 1
+  area: product
+  applies_if: "true"
+  claim: Notebooks and pipelines save as plain .py/.sql files with outputs stored separately, so git diffs show code only
+  probe: {kind: test, run: node tests/readiness/notebook-files.mjs}
+  partial_ok: false
+  fix_policy: auto
+  confidence: deterministic
+
+- id: T1-SITE-OG
+  tier: 1
+  area: site
+  applies_if: "true"
+  claim: Every public page has a title, description and a 1200x630 og:image
+  probe: {kind: grep, run: bash tests/readiness/grep-probe.sh present 'og:image' 'site/src/pages/*'}
+  partial_ok: false
+  fix_policy: auto
+  confidence: heuristic

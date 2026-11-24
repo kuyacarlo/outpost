@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-17T12:30:00Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "at": "2026-11-17T12:30:00Z",
+    "by": "Karlo",
+    "note": "First small system: dark/light palette, Geist type scale, spacing, radii, README, cover.",
+    "via": "Claude (claude.ai)"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Outpost",
+  "sections": {},
+  "title": "Outpost"
+}

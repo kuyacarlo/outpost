@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outpost — landing page</title>
+<meta name="description" content="A self-hosted data workspace: SQL and Python blocks as files in git, live previews, and versioned tables on your own hardware.">
+<meta property="og:title" content="Outpost: self-hosted data workspace">
+<meta property="og:description" content="A self-hosted data workspace: SQL and Python blocks as files in git, live previews, and versioned tables on your own hardware.">
+<meta property="og:type" content="website">
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#141310}
+a{color:#F08A3C}a:hover{color:#F6A867}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+::selection{background:#4A3420}
+p{text-wrap:pretty}
+kbd{font-family:'Geist Mono',ui-monospace,monospace}
+</style>
+
+<div style="background: #141310; color: #EDE8DF; font-family: Geist, system-ui, sans-serif; min-height: 100vh">
+
+<!-- NAV -->
+<header style="border-bottom: 0.0625rem solid #33302A">
+<nav aria-label="Main" style="max-width: 77.5rem; margin: 0 auto; padding: 1rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2.25rem">
+<a href="#top" style="display: flex; align-items: center; gap: 0.625rem; text-decoration: none; color: #EDE8DF">
+<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="8" cy="24" r="3.4" fill="#F08A3C"></circle><path d="M8 15a9 9 0 0 1 9 9" stroke="#EDE8DF" stroke-width="2.6" stroke-linecap="round"></path><path d="M8 6a18 18 0 0 1 18 18" stroke="#EDE8DF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3.2 4.2"></path></svg>
+<span style="font-family: Geist, system-ui, sans-serif; font-weight: 600; font-size: 1.25rem; letter-spacing: -0.03em">Outpost</span>
+</a>
+<div style="display: flex; flex-wrap: wrap; gap: 1.75rem; font-size: 1rem">
+<a href="Main.dc.html" aria-current="page" style="color: #EDE8DF; text-decoration: none">Platform</a>
+<a href="Docs.dc.html" style="color: #A9A296; text-decoration: none">Docs</a>
+<a href="Pilot.dc.html" style="color: #A9A296; text-decoration: none">Pilot program</a>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem">
+<a href="#pilot" style="display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 0.5rem; background: #F08A3C; color: #141310; font-weight: 600; font-size: 1rem; text-decoration: none">Request a pilot</a>
+</div>
+</nav>
+</header>
+
+<!-- HERO -->
+<section id="top" style="border-bottom: 0.0625rem solid #33302A">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 6rem 1.5rem 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1.75rem">
+<h1 style="font-weight: 500; margin: 0; max-width: 61.25rem; font-family: Newsreader, 'Iowan Old Style', Georgia, serif;  font-size: clamp(2.75rem, 7vw, 5.5rem); line-height: 1; letter-spacing: -0.015em">Notebooks that run your pipelines, on your own hardware.</h1>
+<p style="margin: 0; max-width: 42.5rem; font-size: 1.25rem; line-height: 1.55; color: #A9A296">Write SQL and Python in cells, see output under every cell, and ship the same notebook as a tested, scheduled pipeline. Plain files in git, versioned tables, no cloud account.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 0.75rem">
+<a href="#pilot" style="display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.375rem; border-radius: 0.5rem; background: #F08A3C; color: #141310; font-weight: 600; font-size: 1rem; text-decoration: none">Request a pilot</a>
+<div style="position: relative">
+<button type="button" aria-expanded="false" aria-controls="install-pop" style="display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.375rem; border-radius: 0.5rem; border: 0.0625rem solid #4A463E; background: #141310; color: #EDE8DF; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer">Install Outpost</button>
+
+</div>
+</div>
+
+<!-- product window: live, switchable by role (DA / DE / DS) -->
+<div style="width: 100%; margin-top: 3rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem"><div role="group" aria-label="Show Outpost for" style="display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 0.0625rem solid #33302A; border-radius: 0.5rem; background: #141310">
+
+<button type="button" aria-pressed="true" style="min-height: 2.75rem; padding: 0 1rem; border-radius: 0.375rem; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer; border: 0.0625rem solid #4A463E; background: #2E2B26; color: #EDE8DF;">Data analyst</button>
+
+<button type="button" aria-pressed="false" style="min-height: 2.75rem; padding: 0 1rem; border-radius: 0.375rem; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer; border: 0.0625rem solid transparent; background: transparent; color: #A9A296;">Data engineer</button>
+
+<button type="button" aria-pressed="false" style="min-height: 2.75rem; padding: 0 1rem; border-radius: 0.375rem; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer; border: 0.0625rem solid transparent; background: transparent; color: #A9A296;">Data scientist</button>
+
+</div><button type="button" aria-pressed="false" style="min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.375rem; border: 0.0625rem solid transparent; background: transparent; color: #A9A296; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer">Pause demo</button></div>
+<div style="width: 100%; border: 0.0625rem solid #4A463E; border-bottom: 0; border-radius: 0.75rem 0.75rem 0 0; background: #1A1915; overflow: hidden; text-align: left"><div style="display: flex; flex-direction: column; height: 40rem"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1.25rem; border-bottom: 0.0625rem solid #33302A"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.875rem; min-width: 0"><span style="font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: 1.375rem; color: #EDE8DF">Harvest 2026</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">analysis/harvest_by_barangay.py</span></div><div style="display: flex; align-items: center; gap: 0.75rem"><span role="status" style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">python 3.12 · busy</span><button type="button" style="min-height: 2.75rem; min-width: 7.5rem; padding: 0 1rem; border-radius: 0.375rem; border: 0.0625rem solid #4A463E; background: transparent; color: #EDE8DF; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer">Running…</button></div></div><div style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; overflow-y: auto"><div style="flex: 999 1 34rem; min-width: 0; padding: 1.25rem 1.25rem 1.25rem 0; display: flex; flex-direction: column; gap: 1.125rem"><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap"></span><div style="flex: 1; padding: 0 0.875rem; display: flex; flex-direction: column; gap: 0.25rem"><h3 style="margin: 0; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-weight: 500; font-size: 1.5rem; line-height: 1.2; color: #EDE8DF">Which barangays out-yielded the rest?</h3><p style="margin: 0; font-size: 1rem; line-height: 1.55; color: #A9A296">Harvest 2026, one row per plot.</p></div></div><div style="display: flex; flex-direction: column; gap: 0.375rem"><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap">[1]</span><div style="flex: 1; min-width: 0; border-radius: 0.375rem; background: #24221D; "><div style="padding: 0.4375rem 0.875rem 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">sql</div><pre style="margin: 0; padding: 0.375rem 0.875rem 0.5625rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; line-height: 1.65; color: #D9D3C7; overflow-x: auto"><span style="color: #EDE8DF; font-weight: 500">select</span> barangay, <span style="color: #7AA7F0">avg</span>(yield_kg) <span style="color: #EDE8DF; font-weight: 500">as</span> avg_yield
+<span style="color: #EDE8DF; font-weight: 500">from</span> <span style="color: #6CC48A">analytics.harvest_2026</span> <span style="color: #EDE8DF; font-weight: 500">group by</span> 1 <span style="color: #EDE8DF; font-weight: 500">order by</span> 2 <span style="color: #EDE8DF; font-weight: 500">desc</span></pre></div></div><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap"></span><div aria-live="polite" style="flex: 1; min-width: 0; padding-left: 0.875rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #D9D3C7; transition: opacity 0.3s; opacity: 1;"><table style="border-collapse: collapse; min-width: 100%; font-size: 1rem"><thead><tr><th scope="col" style="padding: 0.25rem 0.625rem; font-weight: 400; color: #8C857A; text-align: left; border-bottom: 0.0625rem solid #33302A">barangay</th><th scope="col" style="padding: 0.25rem 0.625rem; font-weight: 400; color: #8C857A; text-align: right; border-bottom: 0.0625rem solid #33302A">avg_yield</th></tr></thead><tbody><tr><td style="padding: 0.25rem 0.625rem; border-bottom: 0.0625rem solid #2A2823; text-align: left">[BARANGAY A]</td><td style="padding: 0.25rem 0.625rem; border-bottom: 0.0625rem solid #2A2823; text-align: right">512.4</td></tr><tr><td style="padding: 0.25rem 0.625rem; border-bottom: 0.0625rem solid #2A2823; text-align: left">[BARANGAY B]</td><td style="padding: 0.25rem 0.625rem; border-bottom: 0.0625rem solid #2A2823; text-align: right">414.9</td></tr><tr><td style="padding: 0.25rem 0.625rem; border-bottom: 0.0625rem solid #2A2823; text-align: left">[BARANGAY C]</td><td style="padding: 0.25rem 0.625rem; border-bottom: 0.0625rem solid #2A2823; text-align: right">338.2</td></tr></tbody></table></div></div></div><div style="display: flex; flex-direction: column; gap: 0.375rem"><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap">[*]</span><div style="flex: 1; min-width: 0; border-radius: 0.375rem; background: #24221D; box-shadow: inset 0.1875rem 0 0 #F08A3C;"><div style="padding: 0.4375rem 0.875rem 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">chart</div><pre style="margin: 0; padding: 0.375rem 0.875rem 0.5625rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; line-height: 1.65; color: #D9D3C7; overflow-x: auto">_.bar(x=<span style="color: #6CC48A">"barangay"</span>, y=<span style="color: #6CC48A">"avg_yield"</span>)</pre></div></div><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap"></span><div aria-live="polite" style="flex: 1; min-width: 0; padding-left: 0.875rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #D9D3C7; transition: opacity 0.3s; opacity: 0;"><div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.1875rem 0"><span style="width: 8.5rem; flex: 0 0 auto; white-space: nowrap; color: #A9A296">[BARANGAY A]</span><span style="flex: 1; height: 0.75rem; border-radius: 0.125rem; background: #2A2823"><span style="display: block; width: 100%; height: 100%; border-radius: 0.125rem; background: #7AA7F0"></span></span><span style="width: 3.5rem; text-align: right">512.4</span></div><div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.1875rem 0"><span style="width: 8.5rem; flex: 0 0 auto; white-space: nowrap; color: #A9A296">[BARANGAY B]</span><span style="flex: 1; height: 0.75rem; border-radius: 0.125rem; background: #2A2823"><span style="display: block; width: 81%; height: 100%; border-radius: 0.125rem; background: #7AA7F0"></span></span><span style="width: 3.5rem; text-align: right">414.9</span></div><div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.1875rem 0"><span style="width: 8.5rem; flex: 0 0 auto; white-space: nowrap; color: #A9A296">[BARANGAY C]</span><span style="flex: 1; height: 0.75rem; border-radius: 0.125rem; background: #2A2823"><span style="display: block; width: 66%; height: 100%; border-radius: 0.125rem; background: #7AA7F0"></span></span><span style="width: 3.5rem; text-align: right">338.2</span></div><div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.1875rem 0"><span style="width: 8.5rem; flex: 0 0 auto; white-space: nowrap; color: #A9A296">[BARANGAY D]</span><span style="flex: 1; height: 0.75rem; border-radius: 0.125rem; background: #2A2823"><span style="display: block; width: 52%; height: 100%; border-radius: 0.125rem; background: #7AA7F0"></span></span><span style="width: 3.5rem; text-align: right">266.0</span></div></div></div></div><div style="display: flex; flex-direction: column; gap: 0.375rem"><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap">[ ]</span><div style="flex: 1; min-width: 0; border-radius: 0.375rem; background: #24221D; "><div style="padding: 0.4375rem 0.875rem 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">python</div><pre style="margin: 0; padding: 0.375rem 0.875rem 0.5625rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; line-height: 1.65; color: #D9D3C7; overflow-x: auto">_.export(<span style="color: #6CC48A">"exports/harvest.csv"</span>)</pre></div></div><div style="display: flex; gap: 0.875rem"><span aria-hidden="true" style="flex: 0 0 3.5rem; padding-top: 0.5rem; text-align: right; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A; white-space: nowrap"></span><div aria-live="polite" style="flex: 1; min-width: 0; padding-left: 0.875rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #D9D3C7; transition: opacity 0.3s; opacity: 0;"><span style="color: #6CC48A">✓</span> 4 rows written to exports/harvest.csv</div></div></div></div><aside style="flex: 1 1 17rem; min-width: 0; border-left: 0.0625rem solid #33302A; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.875rem"><h4 style="margin: 0; font-size: 1rem; font-weight: 600; color: #EDE8DF">analytics.harvest_2026</h4><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">1,251 rows · snapshot 41</span><ul style="list-style: none; margin: 0; padding: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem"><li style="display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #EDE8DF">plot_id</span><span style="color: #8C857A">text</span></li><li style="display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #EDE8DF">barangay</span><span style="color: #8C857A">text</span></li><li style="display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #EDE8DF">crop</span><span style="color: #8C857A">text</span></li><li style="display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #EDE8DF">yield_kg</span><span style="color: #8C857A">double</span></li><li style="display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #EDE8DF">harvested_on</span><span style="color: #8C857A">date</span></li></ul><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #A9A296">no exports yet</span></aside></div></div></div>
+<p style="margin: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">Analysts: query a versioned table, chart it, export it.</p>
+</div>
+</div>
+</section>
+
+<!-- OPEN STANDARDS STRIP -->
+<section aria-label="Built on" style="border-bottom: 0.0625rem solid #33302A">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 2.25rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.875rem 2.5rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">
+<span style="color: #A9A296">Built on open standards</span>
+<span>SQL</span><span>Python</span><span>R</span><span>Parquet</span><span>CSV</span><span>GeoPackage</span><span>S3</span><span>Git</span>
+</div>
+</section>
+
+<!-- PILLARS: live view -->
+<section id="platform" style="max-width: 77.5rem; margin: 0 auto; padding: 7.5rem 1.5rem; display: flex; flex-direction: column; gap: 3rem">
+<div style="display: flex; flex-direction: column; gap: 1rem; max-width: 45rem">
+<h2 style="font-weight: 500; margin: 0; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: clamp(2.125rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance">Ingest, transform, analyze and sync on one machine</h2>
+<p style="margin: 0; color: #A9A296; font-size: 1.125rem; line-height: 1.6; text-wrap: pretty">Every step runs on your own hardware, with code in git and every table versioned.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: stretch">
+<div style="flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem">
+<div style="display: flex; gap: 1rem; align-items: stretch">
+<div role="tablist" aria-label="Platform steps" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem">
+
+<button type="button" role="tab" aria-selected="true" aria-controls="step-panel" style="display: block; width: 100%; text-align: left; padding: 1rem 1.125rem; border-radius: 0.625rem; cursor: pointer; font: inherit; border: 0.0625rem solid #4A463E; background: #1F1D19;">
+<span style="display: block; font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; color: #EDE8DF">Ingest</span>
+<span style="display: block; margin-top: 0.375rem; font-size: 1rem; line-height: 1.5; color: #A9A296">Pull mobile survey forms, logger CSVs and GeoPackages off the local network. Schemas are tracked.</span>
+</button>
+
+<button type="button" role="tab" aria-selected="false" aria-controls="step-panel" style="display: block; width: 100%; text-align: left; padding: 1rem 1.125rem; border-radius: 0.625rem; cursor: pointer; font: inherit; border: 0.0625rem solid transparent; background: transparent;">
+<span style="display: block; font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; color: #EDE8DF">Transform</span>
+<span style="display: block; margin-top: 0.375rem; font-size: 1rem; line-height: 1.5; color: #A9A296">SQL and Python blocks as files in git, with tests and column lineage.</span>
+</button>
+
+<button type="button" role="tab" aria-selected="false" aria-controls="step-panel" style="display: block; width: 100%; text-align: left; padding: 1rem 1.125rem; border-radius: 0.625rem; cursor: pointer; font: inherit; border: 0.0625rem solid transparent; background: transparent;">
+<span style="display: block; font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; color: #EDE8DF">Analyze</span>
+<span style="display: block; margin-top: 0.375rem; font-size: 1rem; line-height: 1.5; color: #A9A296">Notebooks on pinned lakehouse snapshots, with the science stack on board.</span>
+</button>
+
+<button type="button" role="tab" aria-selected="false" aria-controls="step-panel" style="display: block; width: 100%; text-align: left; padding: 1rem 1.125rem; border-radius: 0.625rem; cursor: pointer; font: inherit; border: 0.0625rem solid transparent; background: transparent;">
+<span style="display: block; font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; color: #EDE8DF">Sync and publish</span>
+<span style="display: block; margin-top: 0.375rem; font-size: 1rem; line-height: 1.5; color: #A9A296">Table commits queue as signed bundles for any S3-compatible hub, over a link or USB.</span>
+</button>
+
+</div>
+<div role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="flex: 0 0 0.1875rem; border-radius: 0.125rem; background: #33302A; position: relative; overflow: hidden"><span style="position: absolute; left: 0; top: 0; width: 100%; height: 0%; background: #EDE8DF;"></span></div>
+</div>
+<button type="button" aria-pressed="false" style="align-self: flex-start; margin-top: 0.5rem; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.375rem; border: 0.0625rem solid #4A463E; background: transparent; color: #EDE8DF; font: 500 1rem Geist, system-ui, sans-serif; cursor: pointer">Pause</button>
+</div>
+<div id="step-panel" role="tabpanel" style="flex: 2 1 40rem; min-width: 0; height: 28rem; border: 0.0625rem solid #4A463E; border-radius: 0.875rem; background: #1A1915; overflow: hidden; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 0.0625rem solid #33302A; background: #1F1D19; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A"><span>raw / ingest log</span><span>field-station-01</span></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto">
+
+<div style="padding: 1rem; display: flex; flex-direction: column; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; line-height: 1.6">
+<div style="display: flex; gap: 1rem; padding: 0.5rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #8C857A">16:15:02</span><span style="flex: 1">crop_survey_forms</span><span style="color: #6CC48A">✓ +142 rows · 3 tablets</span></div>
+<div style="display: flex; gap: 1rem; padding: 0.5rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #8C857A">16:15:04</span><span style="flex: 1">crop_survey_forms</span><span style="color: #A9A296">schema: added soil_moisture DOUBLE</span></div>
+<div style="display: flex; gap: 1rem; padding: 0.5rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #8C857A">17:42:10</span><span style="flex: 1">weather_logger.csv</span><span style="color: #6CC48A">✓ +288 rows · USB drop</span></div>
+<div style="display: flex; gap: 1rem; padding: 0.5rem 0; border-bottom: 0.0625rem solid #2A2823"><span style="color: #8C857A">17:42:11</span><span style="flex: 1">plots.gpkg</span><span style="color: #6CC48A">✓ 64 features · field GIS app</span></div>
+<div style="display: flex; gap: 1rem; padding: 0.5rem 0"><span style="color: #8C857A">17:42:12</span><span style="flex: 1">raw namespace</span><span style="color: #A9A296">3 table commits · 1.2 MB</span></div>
+</div>
+
+
+
+
+</div>
+</div>
+</div>
+</section>
+
+<!-- CODE-FIRST (interactive tabs) -->
+<section id="code" style="border-top: 0.0625rem solid #33302A; border-bottom: 0.0625rem solid #33302A; background: #1F1D19">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 7.5rem 1.5rem; display: flex; flex-wrap: wrap; gap: 3.5rem; align-items: center">
+<div style="flex: 1 1 25rem; min-width: 0; display: flex; flex-direction: column; gap: 1.375rem">
+<h2 style="font-weight: 500; margin: 0; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: clamp(2.125rem, 4.5vw, 3.25rem); line-height: 1.02; letter-spacing: -0.015em">Pipelines as plain files in git</h2>
+<p style="margin: 0; color: #A9A296; font-size: 1.125rem; line-height: 1.6">Every block is a file. Edit it in the browser, in your own editor or with a coding agent, and Outpost reloads it and keeps the DAG in sync.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1rem">
+<li style="display: flex; gap: 0.75rem"><span style="color: #8C857A" aria-hidden="true">→</span>Dependencies inferred from <code style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #6CC48A">ref()</code>, so you never wire edges by hand</li>
+<li style="display: flex; gap: 0.75rem"><span style="color: #8C857A" aria-hidden="true">→</span>Dev and prod environments without copying data</li>
+<li style="display: flex; gap: 0.75rem"><span style="color: #8C857A" aria-hidden="true">→</span>Same SQL runs on the node today and on a cluster engine at the hub</li>
+<li style="display: flex; gap: 0.75rem"><span style="color: #8C857A" aria-hidden="true">→</span>MCP server built in, for agents that run on the box</li>
+</ul>
+</div>
+<div style="flex: 1 1 32.5rem; min-width: 0; border: 0.0625rem solid #33302A; border-radius: 0.875rem; background: #141310; overflow: hidden">
+<div role="group" aria-label="Code examples" style="display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.5rem; border-bottom: 0.0625rem solid #33302A; background: #1F1D19">
+
+<button type="button" aria-pressed="true" style="min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.4375rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; cursor: pointer; border: 0.0625rem solid #4A463E; background: #2E2B26; color: #EDE8DF;">clean_survey.sql</button>
+
+<button type="button" aria-pressed="false" style="min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.4375rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; cursor: pointer; border: 0.0625rem solid transparent; background: transparent; color: #8C857A;">yield_model.py</button>
+
+<button type="button" aria-pressed="false" style="min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.4375rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; cursor: pointer; border: 0.0625rem solid transparent; background: transparent; color: #8C857A;">pipeline.yaml</button>
+
+<button type="button" aria-pressed="false" style="min-height: 2.75rem; padding: 0 0.875rem; border-radius: 0.4375rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; cursor: pointer; border: 0.0625rem solid transparent; background: transparent; color: #8C857A;">terminal</button>
+
+</div>
+
+<pre style="margin: 0; padding: 1.5rem; height: 18.75rem; box-sizing: border-box; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; line-height: 1.75; color: #D9D3C7; overflow-x: auto"><span style="color: #8C857A">-- blocks/clean_survey.sql</span>
+<span style="color: #8C857A">-- @materialize: table   @test: not_null(plot_id)</span>
+<span style="color: #EDE8DF; font-weight: 600">select</span>
+  plot_id,
+  <span style="color: #7AA7F0">lower</span>(<span style="color: #7AA7F0">trim</span>(crop))        <span style="color: #EDE8DF; font-weight: 600">as</span> crop,
+  <span style="color: #7AA7F0">try_cast</span>(yield_kg <span style="color: #EDE8DF; font-weight: 600">as</span> double) <span style="color: #EDE8DF; font-weight: 600">as</span> yield_kg,
+  <span style="color: #7AA7F0">date_trunc</span>(<span style="color: #6CC48A">'week'</span>, submitted_at) <span style="color: #EDE8DF; font-weight: 600">as</span> survey_week
+<span style="color: #EDE8DF; font-weight: 600">from</span> <span style="color: #6CC48A">ref('crop_survey_forms')</span>
+<span style="color: #EDE8DF; font-weight: 600">where</span> consent = <span style="color: #6CC48A">'yes'</span></pre>
+
+
+
+
+</div>
+</div>
+</section>
+
+<!-- BUILT FOR THE FIELD -->
+<section style="border-top: 0.0625rem solid #33302A; background: #1F1D19">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 7.5rem 1.5rem; display: flex; flex-direction: column; gap: 3rem">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem">
+<h2 style="font-weight: 500; margin: 0; max-width: 45rem; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: clamp(2.125rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.015em">Runs without a reliable network</h2>
+</div>
+<div style="display: flex; flex-direction: column; border-bottom: 0.0625rem solid #33302A">
+<div style="padding: 1.5rem 0; border-top: 0.0625rem solid #33302A; display: flex; flex-wrap: wrap; gap: 0.5rem 3rem"><h3 style="flex: 1 1 17.5rem; margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.015em">Works from first boot</h3><p style="flex: 2 1 26.25rem; margin: 0; color: #A9A296; line-height: 1.6">Images, package mirror and docs ship on the box. Updates arrive as one file on a USB drive.</p></div>
+<div style="padding: 1.5rem 0; border-top: 0.0625rem solid #33302A; display: flex; flex-wrap: wrap; gap: 0.5rem 3rem"><h3 style="flex: 1 1 17.5rem; margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.015em">Survives brownouts</h3><p style="flex: 2 1 26.25rem; margin: 0; color: #A9A296; line-height: 1.6">Reads your UPS or solar controller, shuts down cleanly on low battery, checks integrity on boot.</p></div>
+<div style="padding: 1.5rem 0; border-top: 0.0625rem solid #33302A; display: flex; flex-wrap: wrap; gap: 0.5rem 3rem"><h3 style="flex: 1 1 17.5rem; margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.015em">Syncs over anything</h3><p style="flex: 2 1 26.25rem; margin: 0; color: #A9A296; line-height: 1.6">Resumable transfers over the weakest link, or signed bundles carried by hand. Same result.</p></div>
+<div style="padding: 1.5rem 0; border-top: 0.0625rem solid #33302A; display: flex; flex-wrap: wrap; gap: 0.5rem 3rem"><h3 style="flex: 1 1 17.5rem; margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.015em">Stays where it belongs</h3><p style="flex: 2 1 26.25rem; margin: 0; color: #A9A296; line-height: 1.6">Tag personal, health or community-owned data. Never-sync flags and an audit log for your ethics review.</p></div>
+<div style="padding: 1.5rem 0; border-top: 0.0625rem solid #33302A; display: flex; flex-wrap: wrap; gap: 0.5rem 3rem"><h3 style="flex: 1 1 17.5rem; margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.015em">Rerun anything, exactly</h3><p style="flex: 2 1 26.25rem; margin: 0; color: #A9A296; line-height: 1.6">Every result pins pipeline code, data snapshot and environment together.</p></div>
+<div style="padding: 1.5rem 0; border-top: 0.0625rem solid #33302A; display: flex; flex-wrap: wrap; gap: 0.5rem 3rem"><h3 style="flex: 1 1 17.5rem; margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.5rem; letter-spacing: -0.015em">Open formats out</h3><p style="flex: 2 1 26.25rem; margin: 0; color: #A9A296; line-height: 1.6">Open-format tables and Parquet files. FAIR exports with metadata. Your data leaves cleanly, always.</p></div>
+</div>
+</div>
+</section>
+
+<!-- DEPLOY -->
+<section id="deploy" style="max-width: 77.5rem; margin: 0 auto; padding: 7.5rem 1.5rem; display: flex; flex-direction: column; gap: 3rem">
+<div style="display: flex; flex-direction: column; gap: 0.875rem; max-width: 47.5rem">
+<h2 style="font-weight: 500; margin: 0; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: clamp(2.125rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.015em">Deployment options</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(18.75rem, 1fr)); gap: 1rem">
+<article style="padding: 2rem; border: 0.0625rem solid #33302A; border-radius: 0.875rem; background: #1F1D19; display: flex; flex-direction: column; gap: 1rem">
+<h3 style="margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.625rem">The Outpost box</h3>
+<p style="margin: 0; color: #A9A296; line-height: 1.6">Pre-loaded mini PC with a battery. Plug into the lab network and open a browser. Recommended for pilots.</p>
+<div style="margin-top: auto; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #A9A296; display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1rem; border-top: 0.0625rem solid #33302A">
+<span>x86 mini PC · 16 GB · 1 TB NVMe</span><span>LiFePO4 UPS · solar-ready</span><span style="color: #EDE8DF">[PRICE]</span>
+</div>
+</article>
+<article style="padding: 2rem; border: 0.0625rem solid #33302A; border-radius: 0.875rem; display: flex; flex-direction: column; gap: 1rem">
+<h3 style="margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.625rem">Your hardware</h3>
+<p style="margin: 0; color: #A9A296; line-height: 1.6">Flash the image onto any x86 machine you already have. Same software, same features, free forever.</p>
+<div style="margin-top: auto; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #A9A296; display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1rem; border-top: 0.0625rem solid #33302A">
+<span>8 GB RAM minimum</span><span>16 GB recommended</span><span>Containers under the hood</span>
+</div>
+</article>
+<article style="padding: 2rem; border: 0.0625rem solid #33302A; border-radius: 0.875rem; display: flex; flex-direction: column; gap: 1rem">
+<h3 style="margin: 0; font-family: Geist, system-ui, sans-serif; font-size: 1.625rem">The hub</h3>
+<p style="margin: 0; color: #A9A296; line-height: 1.6">Collect snapshots from every field node into one lakehouse. Scale out when you need to.</p>
+<div style="margin-top: auto; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #A9A296; display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1rem; border-top: 0.0625rem solid #33302A">
+<span>single server or a cluster</span><span>targets: any S3-compatible store</span><span>cluster SQL engines optional</span>
+</div>
+</article>
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="border-top: 0.0625rem solid #33302A; background: #1F1D19">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 7.5rem 1.5rem; display: flex; flex-wrap: wrap; gap: 3.5rem">
+<h2 style="font-weight: 500; flex: 1 1 20rem; margin: 0; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: clamp(2.125rem, 4.5vw, 3.5rem); line-height: 1.02; letter-spacing: -0.015em">FAQ</h2>
+<div style="flex: 2 1 35rem; min-width: 0; display: flex; flex-direction: column">
+<details open style="border-top: 0.0625rem solid #33302A; padding: 1.375rem 0"><summary style="font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem">Does it really work with no internet at all?<span style="color: #8C857A" aria-hidden="true">+</span></summary><p style="margin: 0.875rem 0 0; color: #A9A296; line-height: 1.6">Yes. Install, updates, packages, docs and the optional AI assistant all ship on the box. A connection only matters when you want to sync to a hub.</p></details>
+<details style="border-top: 0.0625rem solid #33302A; padding: 1.375rem 0"><summary style="font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem">How is this different from cloud data platforms?<span style="color: #8C857A" aria-hidden="true">+</span></summary><p style="margin: 0.875rem 0 0; color: #A9A296; line-height: 1.6">Cloud data platforms assume a reliable connection. Outpost runs on one modest machine you own, keeps working without a connection, and treats sync as a step you control.</p></details>
+<details style="border-top: 0.0625rem solid #33302A; padding: 1.375rem 0"><summary style="font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem">Do I have to replace my survey app?<span style="color: #8C857A" aria-hidden="true">+</span></summary><p style="margin: 0.875rem 0 0; color: #A9A296; line-height: 1.6">No. Keep collecting the way you do. Outpost picks up where collection stops: cleaning, modeling, analysis and sync.</p></details>
+<details style="border-top: 0.0625rem solid #33302A; padding: 1.375rem 0"><summary style="font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem">Is it free?<span style="color: #8C857A" aria-hidden="true">+</span></summary><p style="margin: 0.875rem 0 0; color: #A9A296; line-height: 1.6">The software is fully open source under [LICENSE]. You can buy a pre-configured box, support or training, but no feature is locked.</p></details>
+<details style="border-top: 0.0625rem solid #33302A; border-bottom: 0.0625rem solid #33302A; padding: 1.375rem 0"><summary style="font-family: Geist, system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem">Who owns the data?<span style="color: #8C857A" aria-hidden="true">+</span></summary><p style="margin: 0.875rem 0 0; color: #A9A296; line-height: 1.6">You do. It lives on your hardware in open formats, and nothing leaves the box unless you sync it.</p></details>
+</div>
+</div>
+</section>
+
+<!-- CLOSING CTA -->
+<section id="pilot" style="border-top: 0.0625rem solid #33302A">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 8rem 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.75rem">
+<h2 style="font-weight: 500; margin: 0; max-width: 56.25rem; font-family: Newsreader, 'Iowan Old Style', Georgia, serif; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -0.015em">Pilot program</h2>
+<p style="margin: 0; max-width: 38.75rem; color: #A9A296; font-size: 1.1875rem; line-height: 1.6">We’re setting up pilots with a few research centers and field teams. Each pilot needs one researcher with a real project.</p>
+<div style="width: 100%; max-width: 35rem; min-height: 3.25rem">
+
+<form style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; width: 100%">
+<label for="pilot-email" style="position: absolute; width: 0.0625rem; height: 0.0625rem; overflow: hidden; clip: rect(0 0 0 0)">Work email</label>
+<input id="pilot-email" type="email" required placeholder="you@university.edu.ph" style="flex: 1 1 17.5rem; min-width: 0; min-height: 3.125rem; padding: 0 1rem; border-radius: 0.5rem; border: 0.0625rem solid #4A463E; background: #141310; color: #EDE8DF; font: 1rem Geist, sans-serif">
+<button type="submit" style="min-height: 3.125rem; padding: 0 1.5rem; border: 0; border-radius: 0.5rem; background: #F08A3C; color: #141310; font: 600 1rem Geist, sans-serif; cursor: pointer">Request a pilot</button>
+</form>
+
+
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top: 0.0625rem solid #33302A">
+<div style="max-width: 77.5rem; margin: 0 auto; padding: 3.5rem 1.5rem 2.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.5rem">
+<div style="flex: 1 1 16.25rem; display: flex; flex-direction: column; gap: 0.875rem">
+<div style="display: flex; align-items: center; gap: 0.625rem"><svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="8" cy="24" r="3.4" fill="#F08A3C"></circle><path d="M8 15a9 9 0 0 1 9 9" stroke="#EDE8DF" stroke-width="2.6" stroke-linecap="round"></path><path d="M8 6a18 18 0 0 1 18 18" stroke="#EDE8DF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3.2 4.2"></path></svg><span style="font-family: Geist, system-ui, sans-serif; font-weight: 600; font-size: 1.125rem; letter-spacing: -0.03em">Outpost</span></div>
+<p style="margin: 0; color: #8C857A; font-size: 1rem; line-height: 1.6; max-width: 17.5rem">Made in the Philippines for the last mile.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4rem; font-size: 1rem">
+<div style="display: flex; flex-direction: column; gap: 0.625rem"><p style="margin: 0 0 0.25rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">Product</p><a href="#platform" style="color: #A9A296; text-decoration: none">Platform</a><a href="#deploy" style="color: #A9A296; text-decoration: none">Deploy</a><a href="#faq" style="color: #A9A296; text-decoration: none">FAQ</a></div>
+<div style="display: flex; flex-direction: column; gap: 0.625rem"><p style="margin: 0 0 0.25rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">Developers</p><a href="Docs.dc.html" style="color: #A9A296; text-decoration: none">Docs</a><a href="#code" style="color: #A9A296; text-decoration: none">Examples</a></div>
+<div style="display: flex; flex-direction: column; gap: 0.625rem"><p style="margin: 0 0 0.25rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 1rem; color: #8C857A">Contact</p><span style="color: #A9A296">[CONTACT EMAIL]</span><a href="Pilot.dc.html" style="color: #A9A296; text-decoration: none">Pilot program</a><a href="Privacy.dc.html" style="color: #A9A296; text-decoration: none">Privacy</a><a href="Terms.dc.html" style="color: #A9A296; text-decoration: none">Terms</a></div>
+</div>
+</div>
+</footer>
+
+</div>
+
+
+</body>
+</html>

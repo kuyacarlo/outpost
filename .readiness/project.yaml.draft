@@ -1,0 +1,26 @@
+# Outpost — readiness project facts (DRAFT, human must review and promote)
+# Source: design canvas (notebook-native redesign, 2026-11-24) + build handoff + conversation with the owner.
+# Product: self-hosted notebooks that run as pipelines. Offline operation is a feature, not the positioning.
+product_type: b2b            # research centers, SUC campuses, field teams
+paid: false                  # software is free/open source; boxes, support, training sold offline
+billing: none
+self_hosted: true            # runs on a node at the site; hub optional
+dev_audience: true           # data engineers / analysts / scientists
+has_teams: true              # multiple users per node, admin role
+offline_first: true          # node must work with zero connectivity
+jurisdictions: [PH]          # Data Privacy Act 2012 (RA 10173); NCIP FPIC / PHREB for IP + health research data
+stack:
+  framework: "Astro (site) + React/TS/Vite (console)"   # from build handoff
+  backend: "FastAPI + Postgres"                         # from earlier architecture research, not yet confirmed
+  auth: unknown
+  db: "Postgres (metadata) + DuckDB/Iceberg (lakehouse)"
+  deploy: "Podman on a single x86 node; USB update bundles"
+unknowns:
+  - auth: local accounts only, or OIDC to the campus IdP when online?
+  - email: nodes are offline, so how do verification and password reset reach users? (admin-issued reset codes?)
+  - license: AGPL vs Apache-2.0 for the server (placeholder [LICENSE] on the site)
+  - telemetry: confirm "none, ever" so the site can say so
+  - backup target: second local disk, USB, or hub-only?
+  - HTTPS on a LAN with no internet: local CA shipped in the bundle, or HTTP on a trusted LAN?
+  - does the marketing site collect pilot-form submissions, and where are they stored?
+attestations: {}             # human-only, e.g. last_restore_test: 2026-12-01
