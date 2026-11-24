@@ -1,0 +1,5 @@
+@import '@outpost/tokens/fonts.css';
+@import '@outpost/tokens/tokens.css';
+@import '@outpost/tokens/base.css';
+
+.wrap { max-inline-size: 77.5rem; margin-inline: auto; padding-inline: var(--space-6); }

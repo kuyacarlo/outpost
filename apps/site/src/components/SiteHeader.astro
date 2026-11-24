@@ -1,0 +1,31 @@
+---
+// Same header on every page: logo, Platform / Docs / Pilot program, primary action at the right.
+import { Logo } from '@outpost/ui';
+
+interface Props { current?: 'platform' | 'docs' | 'pilot' }
+const { current } = Astro.props;
+const links = [
+  { id: 'platform', label: 'Platform', href: '/' },
+  { id: 'docs', label: 'Docs', href: '/docs/' },
+  { id: 'pilot', label: 'Pilot program', href: '/pilot' },
+] as const;
+---
+<header class="site-header">
+  <nav aria-label="Main" class="wrap">
+    <a href="/" class="home"><Logo wordmark size="1.625rem" /></a>
+    <div class="links">
+      {links.map((l) => <a href={l.href} aria-current={l.id === current ? 'page' : undefined}>{l.label}</a>)}
+    </div>
+    <a href="/pilot" class="cta">Request a pilot</a>
+  </nav>
+</header>
+
+<style>
+  .site-header { border-block-end: var(--hairline) solid var(--border); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); padding-block: var(--space-4); }
+  .home { color: var(--text); text-decoration: none; display: inline-flex; min-block-size: var(--target); align-items: center; }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-6); flex: 1 1 auto; }
+  .links a { color: var(--text-muted); text-decoration: none; }
+  .links a[aria-current='page'] { color: var(--text); }
+  .cta { display: inline-flex; align-items: center; min-block-size: var(--target); padding-inline: var(--space-4); border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+</style>
