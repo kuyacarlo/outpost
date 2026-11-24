@@ -1,0 +1,22 @@
+[
+  {
+    "id": "yield_vs_rainfall", "title": "Yield vs rainfall", "path": "notebooks/yield_vs_rainfall.py",
+    "edited_at": "2026-11-24T16:04:00+08:00", "edited_label": "edited 2h ago",
+    "language": "python 3.12", "kernel": "idle", "snapshot": 41,
+    "cells": [
+      { "id": "yvr-md-1", "kind": "markdown", "label": "markdown", "block": null, "count": null, "state": "idle", "state_label": null, "outputs": [],
+        "source": "### Does weekly rainfall explain yield?\n\nMean yield by crop first, then a regression on rain controlling for crop. Pinned to snapshot 41 so the numbers do not move under us." },
+      { "id": "yvr-1", "kind": "python", "label": "python", "block": null, "count": 1, "state": "idle", "state_label": null,
+        "source": "df = outpost.table(\"clean.join_weather\", snapshot=41)\ndf.group_by(\"crop\").agg(pl.col(\"yield_kg\").mean())",
+        "outputs": [ { "type": "bars", "caption": "mean yield_kg by crop · sample data", "bars": [ { "label": "potato", "value": 530.2 }, { "label": "cabbage", "value": 404.8 }, { "label": "carrot", "value": 288.5 } ] } ] },
+      { "id": "yvr-2", "kind": "python", "label": "python", "block": null, "count": 2, "state": "idle", "state_label": null,
+        "source": "m = ols(\"yield_kg ~ rain_mm + crop\", df).fit()\nm.params",
+        "outputs": [ { "type": "table", "columns": ["term", "coef", "p"], "rows": [ ["Intercept", 212.4, 0.001], ["rain_mm", 18.7, 0.004], ["crop[potato]", 104.9, 0.012] ] } ] },
+      { "id": "yvr-md-2", "kind": "markdown", "label": "markdown", "block": null, "count": null, "state": "idle", "state_label": null, "outputs": [],
+        "source": "### Reading\n\nEach extra millimetre of weekly rain adds about 19 kg per plot, holding crop fixed. r² is 0.41, so most of the variation is something else; soil pH is next." }
+    ]
+  },
+  { "id": "survey_qa_checks", "title": "Survey QA checks", "path": "notebooks/survey_qa_checks.py", "edited_at": "2026-11-23T15:00:00+08:00", "edited_label": "edited yesterday", "language": "python 3.12", "kernel": "idle", "snapshot": 41, "cells": [] },
+  { "id": "soil_ph_by_barangay", "title": "Soil pH by barangay", "path": "notebooks/soil_ph_by_barangay.py", "edited_at": "2026-11-14T11:00:00+08:00", "edited_label": "edited Nov 14", "language": "python 3.12", "kernel": "idle", "snapshot": 38, "cells": [] },
+  { "id": "weather_logger_drift", "title": "Weather logger drift", "path": "notebooks/weather_logger_drift.py", "edited_at": "2026-11-10T09:30:00+08:00", "edited_label": "edited Nov 10", "language": "python 3.12", "kernel": "idle", "snapshot": 36, "cells": [] }
+]

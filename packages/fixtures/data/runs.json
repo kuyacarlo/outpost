@@ -1,0 +1,16 @@
+{
+  "window_start": "2026-11-23T19:00:00+08:00",
+  "window_end": "2026-11-24T19:00:00+08:00",
+  "ticks": ["19:00", "01:00", "07:00", "13:00", "now"],
+  "runs": [
+    { "id": "r-1042", "pipeline_id": "highland_crop_survey", "pipeline": "highland_crop_survey", "trigger": "schedule", "started_at": "2026-11-24T18:00:00+08:00", "started_label": "today 18:00", "duration_s": 1.8, "status": "passed", "detail": null },
+    { "id": "r-1041", "pipeline_id": "weather_ingest", "pipeline": "weather_ingest", "trigger": "file drop", "started_at": "2026-11-24T17:42:00+08:00", "started_label": "today 17:42", "duration_s": 0.6, "status": "passed", "detail": null },
+    { "id": "r-1040", "pipeline_id": "forms_sync", "pipeline": "forms_sync", "trigger": "tablet sync", "started_at": "2026-11-24T16:15:00+08:00", "started_label": "today 16:15", "duration_s": 2.4, "status": "passed", "detail": null },
+    { "id": "r-1039", "pipeline_id": "forms_sync", "pipeline": "forms_sync", "trigger": "tablet sync", "started_at": "2026-11-24T12:02:00+08:00", "started_label": "today 12:02", "duration_s": 2.1, "status": "passed", "detail": null },
+    { "id": "r-1038", "pipeline_id": "weather_ingest", "pipeline": "weather_ingest", "trigger": "file drop", "started_at": "2026-11-24T11:40:00+08:00", "started_label": "today 11:40", "duration_s": 0.6, "status": "passed", "detail": null },
+    { "id": "r-1037", "pipeline_id": "soil_samples", "pipeline": "soil_samples", "trigger": "manual", "started_at": "2026-11-24T10:03:00+08:00", "started_label": "today 10:03", "duration_s": null, "status": "failed", "detail": "test not_null(plot_id)" },
+    { "id": "r-1036", "pipeline_id": "forms_sync", "pipeline": "forms_sync", "trigger": "tablet sync", "started_at": "2026-11-24T09:30:00+08:00", "started_label": "today 09:30", "duration_s": 2.3, "status": "passed", "detail": null },
+    { "id": "r-1035", "pipeline_id": "weather_ingest", "pipeline": "weather_ingest", "trigger": "file drop", "started_at": "2026-11-24T05:41:00+08:00", "started_label": "today 05:41", "duration_s": 0.5, "status": "passed", "detail": null },
+    { "id": "r-1034", "pipeline_id": "highland_crop_survey", "pipeline": "highland_crop_survey", "trigger": "schedule", "started_at": "2026-11-23T18:00:00+08:00", "started_label": "yesterday 18:00", "duration_s": 1.7, "status": "passed", "detail": null }
+  ]
+}

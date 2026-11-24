@@ -1,0 +1,10 @@
+{
+  "created_token": { "token": { "id": "t-3", "name": "new token", "scope": "read", "last_used_label": "never used", "revoked": false }, "secret": "otp_4f9c…a21e" },
+  "invite_code": { "code": "H4P-8TX", "valid_hours": 24 },
+  "reset_code": { "code": "Q7K-2M9", "valid_hours": 24 },
+  "diagnostics": { "written_to": "field-ssd" },
+  "backup": { "written_to": "field-ssd" },
+  "restore_test": { "passed": true, "label": "today · passed" },
+  "update": { "found": false, "label": "No bundle on the drive" },
+  "error": { "detail": "The node couldn’t finish this request. No data was changed.", "error_id": "e-7f3a" }
+}

@@ -1,0 +1,7 @@
+{
+  "ok": true, "label": "Ran 2 cells · 1.1s", "duration_s": 1.1,
+  "cells": [
+    { "id": "yvr-1", "count": 3, "state": "idle", "outputs": [ { "type": "bars", "caption": "mean yield_kg by crop · sample data", "bars": [ { "label": "potato", "value": 530.2 }, { "label": "cabbage", "value": 404.8 }, { "label": "carrot", "value": 288.5 } ] } ] },
+    { "id": "yvr-2", "count": 4, "state": "idle", "outputs": [ { "type": "table", "columns": ["term", "coef", "p"], "rows": [ ["Intercept", 212.4, 0.001], ["rain_mm", 18.7, 0.004], ["crop[potato]", 104.9, 0.012] ] } ] }
+  ]
+}

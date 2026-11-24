@@ -1,0 +1,9 @@
+{
+  "ok": true, "label": "Ran · 3 cells passed", "duration_s": 1.2,
+  "cells": [
+    { "id": "hcs-1", "count": 1, "state": "idle", "outputs": [ { "type": "result", "tone": "success", "text": "2 tests passed · 1,251 rows · 0.3s" } ] },
+    { "id": "hcs-2", "count": 2, "state": "idle", "outputs": [ { "type": "table", "caption": "preview · 4 of 1,251 rows · sample data", "columns": ["plot_id", "crop", "yield_kg", "rain_mm", "temp_c"], "total_rows": 1251,
+      "rows": [ ["P-0117", "cabbage", 412.0, 6.8, 17.9], ["P-0118", "carrot", 288.5, 6.8, 17.9], ["P-0203", "potato", 530.2, 9.1, 16.4], ["P-0204", "cabbage", 397.6, 9.1, 16.4] ] } ] },
+    { "id": "hcs-3", "count": 3, "state": "idle", "outputs": [ { "type": "result", "tone": "success", "text": "yield_model saved · r² 0.41" } ] }
+  ]
+}

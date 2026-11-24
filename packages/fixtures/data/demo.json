@@ -1,0 +1,61 @@
+{
+  "step_ms": 1100,
+  "personas": [
+    {
+      "id": "analyst", "label": "Data analyst", "caption": "Analysts: query a versioned table, chart it, export it.",
+      "notebook": { "title": "Harvest 2026", "path": "analysis/harvest_by_barangay.py", "heading": "Which barangays out-yielded the rest?", "body": "Harvest 2026, one row per plot.",
+        "cells": [
+          { "id": "da-1", "kind": "sql", "label": "sql", "block": null, "count": 1, "state": "idle", "state_label": null,
+            "source": "select barangay, avg(yield_kg) as avg_yield\nfrom analytics.harvest_2026 group by 1 order by 2 desc",
+            "outputs": [ { "type": "table", "columns": ["barangay", "avg_yield"], "rows": [ ["[BARANGAY A]", 512.4], ["[BARANGAY B]", 414.9], ["[BARANGAY C]", 338.2] ] } ] },
+          { "id": "da-2", "kind": "python", "label": "chart", "block": null, "count": 2, "state": "idle", "state_label": null,
+            "source": "_.bar(x=\"barangay\", y=\"avg_yield\")",
+            "outputs": [ { "type": "bars", "bars": [ { "label": "[BARANGAY A]", "value": 512.4 }, { "label": "[BARANGAY B]", "value": 414.9 }, { "label": "[BARANGAY C]", "value": 338.2 }, { "label": "[BARANGAY D]", "value": 266.0 } ] } ] },
+          { "id": "da-3", "kind": "python", "label": "python", "block": null, "count": 3, "state": "idle", "state_label": null,
+            "source": "_.export(\"exports/harvest.csv\")",
+            "outputs": [ { "type": "result", "tone": "success", "text": "4 rows written to exports/harvest.csv" } ] }
+        ] },
+      "side": { "kind": "schema", "table": "analytics.harvest_2026", "meta": "1,251 rows · snapshot 41",
+        "columns": [ { "name": "plot_id", "type": "text" }, { "name": "barangay", "type": "text" }, { "name": "crop", "type": "text" }, { "name": "yield_kg", "type": "double" }, { "name": "harvested_on", "type": "date" } ],
+        "idle": "no exports yet", "done": "✓ exports/harvest.csv · 4 rows" }
+    },
+    {
+      "id": "engineer", "label": "Data engineer", "caption": "Engineers: every SQL cell is a tested pipeline block, and lineage updates as cells run.",
+      "notebook": { "title": "Highland crop survey", "path": "pipelines/highland_crop_survey.py", "heading": "Survey plots, joined to weekly rain", "body": "Each SQL cell is a tested block. Lineage on the right follows the run.",
+        "cells": [
+          { "id": "de-1", "kind": "sql", "label": "sql · block clean_survey", "block": "clean_survey", "count": 1, "state": "idle", "state_label": null,
+            "source": "select plot_id, lower(crop) as crop, yield_kg\nfrom ref('crop_survey_forms') where consent = 'yes'",
+            "outputs": [ { "type": "result", "tone": "success", "text": "not_null(plot_id) · yield_kg >= 0 · 1,251 rows" } ] },
+          { "id": "de-2", "kind": "sql", "label": "sql · block join_weather", "block": "join_weather", "count": 2, "state": "idle", "state_label": null,
+            "source": "select s.*, avg(w.rain_mm) as rain_mm\nfrom ref('clean_survey') s join ref('weather_logger') w using (survey_week)",
+            "outputs": [ { "type": "table", "columns": ["plot_id", "crop", "yield_kg", "rain_mm"], "rows": [ ["P-0117", "cabbage", 412.0, 6.8], ["P-0203", "potato", 530.2, 9.1] ] } ] },
+          { "id": "de-3", "kind": "python", "label": "python · block", "block": null, "count": 3, "state": "idle", "state_label": null,
+            "source": "outpost.commit(\"clean.join_weather\")",
+            "outputs": [ { "type": "result", "tone": "success", "text": "snapshot 41 committed · schedule nightly 02:00" } ] }
+        ] },
+      "side": { "kind": "lineage", "nodes": [
+        { "id": "crop_survey_forms", "name": "crop_survey_forms", "kind": "source", "status": "done", "detail": "source" },
+        { "id": "weather_logger", "name": "weather_logger", "kind": "source", "status": "done", "detail": "source" },
+        { "id": "clean_survey", "name": "clean_survey", "kind": "cell", "status": "pending", "detail": "cell 1" },
+        { "id": "join_weather", "name": "join_weather", "kind": "cell", "status": "pending", "detail": "cell 2" },
+        { "id": "clean.join_weather", "name": "clean.join_weather", "kind": "snapshot", "status": "pending", "detail": "snapshot" }
+      ] }
+    },
+    {
+      "id": "scientist", "label": "Data scientist", "caption": "Scientists: model on a pinned snapshot and log every run.",
+      "notebook": { "title": "Yield vs rainfall", "path": "notebooks/yield_vs_rainfall.py", "heading": "Does weekly rainfall explain yield?", "body": "Pinned to snapshot 41 so the numbers hold still.",
+        "cells": [
+          { "id": "ds-1", "kind": "python", "label": "python", "block": null, "count": 1, "state": "idle", "state_label": null,
+            "source": "df = outpost.table(\"clean.join_weather\", snapshot=41)\ndf.group_by(\"crop\").yield_kg.mean()",
+            "outputs": [ { "type": "bars", "bars": [ { "label": "potato", "value": 530.2 }, { "label": "cabbage", "value": 404.8 }, { "label": "carrot", "value": 288.5 } ] } ] },
+          { "id": "ds-2", "kind": "python", "label": "python", "block": null, "count": 2, "state": "idle", "state_label": null,
+            "source": "m = ols(\"yield_kg ~ rain_mm + crop\", df).fit()",
+            "outputs": [ { "type": "table", "columns": ["term", "coef", "p"], "rows": [ ["rain_mm", 18.7, 0.004], ["crop[potato]", 104.9, 0.012] ] } ] },
+          { "id": "ds-3", "kind": "python", "label": "python", "block": null, "count": 3, "state": "idle", "state_label": null,
+            "source": "outpost.log(model=m, r2=m.rsquared)",
+            "outputs": [ { "type": "result", "tone": "success", "text": "logged as run 7" } ] }
+        ] },
+      "side": { "kind": "runs", "columns": ["run", "r²", "data"], "rows": [ ["run 5", "0.33", "snap 38"], ["run 6", "0.38", "snap 41"], ["run 7", "0.41", "snap 41"] ], "appears_on_finish": 2 }
+    }
+  ]
+}

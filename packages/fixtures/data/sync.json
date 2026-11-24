@@ -1,0 +1,21 @@
+{
+  "targets": [
+    { "id": "hub", "kind": "hub", "name": "main-campus", "state": "waiting", "state_label": "waiting for link", "detail": "last contact 6 days ago · resumable" },
+    { "id": "bucket", "kind": "bucket", "name": "S3 bucket", "state": "not_configured", "state_label": "not configured", "detail": "add a key while online" },
+    { "id": "usb", "kind": "usb", "name": "USB · field-ssd", "state": "connected", "state_label": "connected", "detail": "/media/field-ssd · 118 GB free" }
+  ],
+  "queue": [
+    { "id": "b-0043", "tables": "crop_survey · snap 41", "size_bytes": 18000000, "size_label": "18 MB", "created_at": "2026-11-24T18:00:00+08:00", "created_label": "today 18:00", "destination": "main-campus" },
+    { "id": "b-0042", "tables": "weather_logger · snap 12", "size_bytes": 3000000, "size_label": "3 MB", "created_at": "2026-11-24T17:42:00+08:00", "created_label": "today 17:42", "destination": "main-campus" },
+    { "id": "b-0041", "tables": "notebooks · 2 changed", "size_bytes": 400000, "size_label": "0.4 MB", "created_at": "2026-11-24T15:20:00+08:00", "created_label": "today 15:20", "destination": "main-campus" }
+  ],
+  "history": [
+    { "id": "b-0040", "route": "usb → main-campus", "sent_label": "Nov 11", "result": "verified", "result_label": "verified" },
+    { "id": "b-0039", "route": "link → main-campus", "sent_label": "Nov 9", "result": "verified", "result_label": "verified" },
+    { "id": "b-0038", "route": "link → main-campus", "sent_label": "Nov 9", "result": "verified", "result_label": "verified after 3 resumes" }
+  ],
+  "never_synced": [
+    { "table": "raw.crop_survey_forms", "reason": "PII · never sync" },
+    { "table": "raw.community_maps", "reason": "community-owned · never sync" }
+  ]
+}

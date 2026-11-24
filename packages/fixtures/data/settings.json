@@ -1,0 +1,56 @@
+{
+  "account": { "name": "[USER NAME]", "role": "admin" },
+  "modules": {
+    "total_ram_gb": 16,
+    "base_ram_gb": 1,
+    "items": [
+      { "id": "core", "name": "Core", "description": "Control plane, scheduler, worker, table catalog, object storage.", "ram_gb": 1, "ram_label": "~1 GB idle", "enabled": true, "locked": "always on" },
+      { "id": "nb", "name": "Reactive notebooks", "description": "Python notebooks stored as plain files.", "ram_gb": 0.3, "ram_label": "~300 MB", "enabled": true, "locked": null },
+      { "id": "exp", "name": "Experiment tracking", "description": "Log runs, metrics and models.", "ram_gb": 0.75, "ram_label": "~750 MB", "enabled": true, "locked": null },
+      { "id": "ai", "name": "Local AI assist", "description": "Small local model for SQL and Python help. Slow on CPU.", "ram_gb": 6.5, "ram_label": "5–8 GB", "enabled": true, "locked": null },
+      { "id": "classic", "name": "Classic notebooks", "description": "Cell-by-cell notebooks for people who prefer them.", "ram_gb": 0.3, "ram_label": "~300 MB", "enabled": false, "locked": null },
+      { "id": "dash", "name": "Dashboards", "description": "Charts and dashboards over lakehouse tables.", "ram_gb": 1, "ram_label": "~1 GB", "enabled": false, "locked": null },
+      { "id": "cluster", "name": "Cluster SQL", "description": "Run the same SQL on a cluster at the hub.", "ram_gb": 0, "ram_label": "cluster", "enabled": false, "locked": "needs a hub" }
+    ]
+  },
+  "system": [
+    { "label": "Version", "value": "0.4.2" },
+    { "label": "Storage", "value": "412 GB free of 1 TB" },
+    { "label": "Notebook kernels", "value": "one container per user · no network" },
+    { "label": "Lakehouse", "value": "188 GB" },
+    { "label": "UPS", "value": "detected · LiFePO4 · USB status" },
+    { "label": "Shut down cleanly below", "value": "15%" },
+    { "label": "Defer scheduled runs below", "value": "30%" },
+    { "label": "Last integrity check", "value": "today 06:02 · passed" }
+  ],
+  "backups": {
+    "targets": [
+      { "kind": "usb", "name": "USB · field-ssd", "configured": true },
+      { "kind": "second_disk", "name": "[SECOND DISK]", "configured": false }
+    ],
+    "items": [
+      { "label": "Target", "value": "USB · field-ssd" },
+      { "label": "Schedule", "value": "daily 03:00" },
+      { "label": "Last backup", "value": "today 03:00 · 188 GB" }
+    ],
+    "last_restore_test": null
+  },
+  "updates": { "installed": "0.4.2", "channel": "signed USB bundle" },
+  "support": { "email": "[SUPPORT EMAIL]" },
+  "tokens": [
+    { "id": "t-1", "name": "cli · ana-laptop", "scope": "read + run", "last_used_label": "last used today", "revoked": false },
+    { "id": "t-2", "name": "ci · nightly-export", "scope": "read", "last_used_label": "last used Nov 20", "revoked": false }
+  ],
+  "logs": {
+    "retention_days": 30,
+    "entries": [
+      { "id": "e-1", "at_label": "10:03", "source": "soil_samples", "level": "error", "message": "Test not_null(plot_id) failed on 3 rows." },
+      { "id": "e-2", "at_label": "09:41", "source": "sync", "level": "warning", "message": "Hub unreachable, retrying every 10 min." },
+      { "id": "e-3", "at_label": "Nov 22", "source": "kernel ana", "level": "error", "message": "Out of memory at 6 GB; kernel restarted." }
+    ]
+  },
+  "deletion": [
+    { "id": "d-1", "kind": "user", "label": "user · [FORMER RESEARCHER]", "purge": { "snapshots": 14, "queued_bundles": 1 } },
+    { "id": "d-2", "kind": "dataset", "label": "dataset · raw.consent_withdrawn", "purge": { "snapshots": 14, "queued_bundles": 1 } }
+  ]
+}

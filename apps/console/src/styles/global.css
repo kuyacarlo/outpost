@@ -1,0 +1,5 @@
+@import '@outpost/tokens/fonts.css';
+@import '@outpost/tokens/tokens.css';
+@import '@outpost/tokens/base.css';
+
+main { padding: var(--space-6); max-inline-size: 90rem; margin-inline: auto; }

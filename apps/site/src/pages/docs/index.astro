@@ -1,0 +1,13 @@
+---
+// Docs landing: lists every page in the docs collection. site-pages lane adds the sidebar filter.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const pages = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title="Docs" current="docs" description="Install, write blocks, sync to a hub, and the CLI reference.">
+  <main class="wrap">
+    <h1>Docs</h1>
+    <ul>{pages.map((p) => <li><a href={`/docs/${p.id}`}>{p.data.title}</a></li>)}</ul>
+  </main>
+</BaseLayout>

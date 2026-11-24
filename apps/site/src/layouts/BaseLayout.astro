@@ -1,0 +1,39 @@
+---
+// Base page: head with OG tags, shared header and footer. Every site page uses this.
+import { PRODUCT_NAME } from '@outpost/ui/brand';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** Page title without the product name; omit on the landing page. */
+  title?: string;
+  description: string;
+  ogImage?: string;
+  current?: 'platform' | 'docs' | 'pilot';
+}
+const { title, description, ogImage = '/og/outpost.png', current } = Astro.props;
+const fullTitle = title ? `${title} · ${PRODUCT_NAME}` : PRODUCT_NAME;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <SiteHeader current={current} />
+    <slot />
+    <SiteFooter />
+  </body>
+</html>
