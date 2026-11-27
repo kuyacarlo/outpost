@@ -1,0 +1,438 @@
+/* Shared console bits: mono meta lines, status text, small forms, toast. */
+
+.meta {
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-subtle);
+}
+
+.metaMuted {
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.mono {
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.subtle {
+  color: var(--text-subtle);
+}
+
+.statusOk { color: var(--success); }
+.statusBad { color: var(--danger); }
+.statusWarn { color: var(--text-muted); }
+.statusInfo { color: var(--info); }
+
+/* Inline form controls matching the canvas input style */
+.input {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 0.0625rem solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 1rem var(--font-family-sans);
+}
+
+.input::placeholder {
+  color: var(--text-subtle);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.fieldLabel {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+/* Ghost link-button (underline accent) */
+.linkButton {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: 1rem var(--font-family-sans);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.linkButton:hover {
+  color: var(--text);
+}
+
+/* Row of key/value pairs inside panels */
+.kv {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.625rem;
+}
+
+.kvLabel {
+  color: var(--text-muted);
+}
+
+.kvValue {
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+}
+
+/* Tag chips row (Tables header) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.3125rem;
+  border: 0.0625rem solid var(--text-muted);
+  color: var(--text-muted);
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.chipOk {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.chipInfo {
+  border-color: var(--info);
+  color: var(--info);
+}
+
+/* Small bordered action button */
+.smallButton {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 0.0625rem solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font: 500 1rem var(--font-family-sans);
+  cursor: pointer;
+}
+
+.smallButton:hover:not(:disabled) {
+  border-color: var(--text-subtle);
+}
+
+.smallButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Danger outline button */
+.dangerButton {
+  min-height: 2.75rem;
+  min-width: 15rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  border: 0.0625rem solid var(--danger);
+  background: transparent;
+  color: var(--danger);
+  font: 500 1rem var(--font-family-sans);
+  cursor: pointer;
+}
+
+/* Dashed empty-state card */
+.emptyCard {
+  flex: 1 1 17.5rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 0.0625rem dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.emptyCard h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.emptyCard p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.emptyCard a {
+  font-size: 1rem;
+}
+
+/* Tab strip inside a panel */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.tab {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-sm);
+  font: 500 1rem var(--font-family-sans);
+  cursor: pointer;
+  border: 0.0625rem solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.tabActive {
+  border-color: var(--border-strong);
+  background: var(--border);
+  color: var(--text);
+}
+
+.tabPanel {
+  height: 22rem;
+  overflow-y: auto;
+}
+
+/* Settings left nav */
+.settingsNav {
+  flex: 1 1 12.5rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 1rem;
+}
+
+.settingsNav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text-muted);
+}
+
+.settingsNav a:hover {
+  color: var(--text);
+}
+
+.settingsNav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--border);
+}
+
+/* Error/log list items */
+.logList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.logItem {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+/* Inline toast / status line */
+.toast {
+  padding: 0.75rem 0.875rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.toastOk {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+/* Catalog tree (Tables left column) */
+.catalog {
+  flex: 1 1 15rem;
+  min-width: 0;
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 0.75rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.catalogNs {
+  padding: 0.3125rem 0.625rem;
+}
+
+.catalogTable {
+  padding: 0.3125rem 0.625rem 0.3125rem 1.625rem;
+  border-radius: 0.3125rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  display: block;
+}
+
+.catalogTable:hover {
+  color: var(--text);
+}
+
+.catalogTableActive {
+  background: var(--border);
+  color: var(--text);
+}
+
+/* Welcome checklist rows */
+.checkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1.5rem;
+  padding: 1rem 1.125rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.checkRow:last-child {
+  border-bottom: 0;
+}
+
+.checkBody {
+  flex: 1 1 22.5rem;
+  min-width: 0;
+  display: flex;
+  gap: 0.875rem;
+}
+
+.checkGlyph {
+  font-family: var(--font-family-mono);
+  color: var(--text-subtle);
+}
+
+.checkGlyphDone {
+  color: var(--success);
+}
+
+.checkTitle {
+  font-weight: 600;
+}
+
+.checkDetail {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* Sync target cards */
+.targetCards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.targetCard {
+  flex: 1 1 16.25rem;
+  padding: 1.125rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.targetHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.targetDetail {
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-subtle);
+}
+
+/* Module toggle row */
+.moduleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.moduleInfo {
+  flex: 1 1 20rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.moduleName {
+  font-weight: 600;
+}
+
+.moduleDesc {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.moduleRam {
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-subtle);
+  min-width: 5.625rem;
+}
+
+.moduleToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  min-width: 7rem;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.moduleToggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--accent);
+}
+
+.moduleStatus {
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.3125rem;
+  border: 0.0625rem solid var(--text-subtle);
+  color: var(--text-subtle);
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  white-space: nowrap;
+}
