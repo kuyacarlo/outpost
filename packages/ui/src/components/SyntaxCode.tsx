@@ -68,7 +68,6 @@ const KEYWORDS: Record<string, Set<string>> = {
 
 const FUNCTION_CALL = /[A-Za-z_][A-Za-z0-9_]*(?=\()/;
 const STRING_RE = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g;
-const COMMENT_RE = /(--[^\n]*|#[^\n]*|\/\/[^\n]*)/g;
 const NUMBER_RE = /\b\d+(?:\.\d+)?\b/g;
 
 function tokenizeLine(line: string, lang: SyntaxLang): Token[] {

@@ -60,7 +60,7 @@ export function Cell({
   const kindLabel = kind ?? (typeof label === "string" ? label.split("·")[0].trim() : undefined);
 
   return (
-    <div className={cls} data-cell-state={state} data-kind={kind}>
+    <div className={cls} data-cell-state={state} data-kind={kind} {...rest}>
       <span className={styles.count} aria-hidden="true">
         {formatCount(count)}
       </span>
