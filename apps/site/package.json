@@ -1,0 +1,16 @@
+{
+  "name": "@outpost/site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "@outpost/tokens": "workspace:*",
+    "astro": "^5.0.0"
+  }
+}
