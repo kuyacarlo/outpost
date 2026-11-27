@@ -1,6 +1,7 @@
 // /overview — 24h run timeline, needs attention, recent runs, freshness.
 
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, RunTimeline, Button, type TimelineRun } from "@outpost/ui";
 import { api } from "../api/client";
@@ -53,6 +54,31 @@ function statusColor(status: RunEntry["status"]): string {
   }
 }
 
+function RunAllButton() {
+  const [label, setLabel] = useState("Run all pipelines");
+  const [busy, setBusy] = useState(false);
+  const runAll = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await api.get<{ data: { id: string }[] }>("/api/pipelines");
+      await Promise.all(
+        (res.data ?? []).map((p) => api.post(`/api/pipelines/${p.id}/run`, {})),
+      );
+      setLabel(`Queued ${(res.data ?? []).length} pipelines`);
+    } catch {
+      setLabel("Run all pipelines");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button variant="primary" onClick={() => void runAll()} loading={busy} minWidth="15rem">
+      {label}
+    </Button>
+  );
+}
+
 export function OverviewPage() {
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["overview"],
@@ -81,9 +107,7 @@ export function OverviewPage() {
         <Link to="/pipelines" className="smallButton" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
           New pipeline
         </Link>
-        <Button variant="primary" onClick={() => { /* run-all queued via pipeline endpoints; visual pass */ }} minWidth="15rem">
-          Run all pipelines
-        </Button>
+        <RunAllButton />
       </PageHead>
 
       <Panel
