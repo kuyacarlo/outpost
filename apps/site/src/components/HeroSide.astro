@@ -1,0 +1,41 @@
+---
+// Side panels for the hero notebook personas.
+---
+
+<div class="side-schema">
+  <h4 class="side-title">analytics.harvest_2026</h4>
+  <span class="side-sub">1,251 rows · snapshot 41</span>
+  <ul class="schema-list">
+    <li><span class="col">plot_id</span><span class="type">text</span></li>
+    <li><span class="col">barangay</span><span class="type">text</span></li>
+    <li><span class="col">crop</span><span class="type">text</span></li>
+    <li><span class="col">yield_kg</span><span class="type">double</span></li>
+    <li><span class="col">harvested_on</span><span class="type">date</span></li>
+  </ul>
+  <span class="side-note" data-da-note>no exports yet</span>
+</div>
+
+<div class="side-lineage">
+  <h4 class="side-title">Lineage</h4>
+  <ol class="lineage">
+    <li><span class="lineage-dot done"></span><span class="lineage-label"><span class="name">crop_survey_forms</span><span class="kind">source</span></span></li>
+    <li><span class="lineage-dot done"></span><span class="lineage-label"><span class="name">weather_logger</span><span class="kind">source</span></span></li>
+    <li><span class="lineage-dot"></span><span class="lineage-label"><span class="name">clean_survey</span><span class="kind">cell 1</span></span></li>
+    <li><span class="lineage-dot"></span><span class="lineage-label"><span class="name">join_weather</span><span class="kind">cell 2</span></span></li>
+    <li><span class="lineage-dot"></span><span class="lineage-label"><span class="name">clean.join_weather</span><span class="kind">snapshot</span></span></li>
+  </ol>
+</div>
+
+<div class="side-exp">
+  <h4 class="side-title">Experiment runs</h4>
+  <table class="exp-table">
+    <thead>
+      <tr><th>run</th><th class="num">r²</th><th class="num">data</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>run 5</td><td class="num">0.33</td><td class="num">snap 38</td></tr>
+      <tr><td>run 6</td><td class="num">0.38</td><td class="num">snap 41</td></tr>
+      <tr data-run7 style="opacity:0;transition:opacity 0.3s"><td>run 7</td><td class="num">0.41</td><td class="num">snap 41</td></tr>
+    </tbody>
+  </table>
+</div>

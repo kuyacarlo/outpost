@@ -1,0 +1,115 @@
+---
+// Install command popover: opens on hover/focus/click, copy button.
+---
+
+<div class="install" data-install>
+  <button
+    type="button"
+    class="install-btn"
+    data-install-btn
+    aria-expanded="false"
+    aria-controls="install-pop"
+  >
+    Install Outpost
+  </button>
+  <div class="install-pop" id="install-pop" role="dialog" aria-label="Install command" data-install-pop hidden>
+    <div class="install-cmd">
+      <span class="prompt">$</span>
+      <span class="cmd-text">./outpost install</span>
+      <button type="button" class="copy-btn" data-copy>Copy</button>
+    </div>
+    <a href="/docs/install" class="install-link">Read the install guide</a>
+  </div>
+</div>
+
+<style>
+  .install { position: relative; }
+  .install-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.375rem;
+    border-radius: 0.5rem;
+    border: 0.0625rem solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+  }
+  .install-btn:hover { border-color: var(--text-subtle); }
+  .install-pop {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: min(26rem, 90vw);
+    box-sizing: border-box;
+    padding: 0.875rem;
+    border: 0.0625rem solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .install-cmd {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .prompt { color: var(--text-subtle); }
+  .cmd-text {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .copy-btn {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 0.0625rem solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+  }
+  .install-link { font-size: 1rem; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-install]").forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>("[data-install-btn]");
+    const pop = root.querySelector<HTMLElement>("[data-install-pop]");
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy]");
+    if (!btn || !pop) return;
+
+    let open = false;
+    function setOpen(v: boolean) {
+      open = v;
+      pop.hidden = !v;
+      btn.setAttribute("aria-expanded", v ? "true" : "false");
+    }
+    btn.addEventListener("click", () => setOpen(!open));
+    root.addEventListener("mouseenter", () => setOpen(true));
+    root.addEventListener("mouseleave", () => setOpen(false));
+    root.addEventListener("focusin", () => setOpen(true));
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains((e as FocusEvent).relatedTarget as Node)) setOpen(false);
+    });
+    copy?.addEventListener("click", () => {
+      try {
+        navigator.clipboard?.writeText("./outpost install");
+      } catch {}
+      copy.textContent = "Copied";
+      setTimeout(() => { copy.textContent = "Copy"; }, 1500);
+    });
+  });
+</script>

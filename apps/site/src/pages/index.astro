@@ -1,0 +1,385 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroNotebook from "../components/HeroNotebook.astro";
+import InstallPopover from "../components/InstallPopover.astro";
+import StepTabs from "../components/StepTabs.astro";
+import CodeTabs from "../components/CodeTabs.astro";
+import Faq from "../components/Faq.astro";
+import PilotForm from "../components/PilotForm.astro";
+---
+
+<Base title="Outpost: self-hosted data workspace" currentPath="/">
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title">Notebooks that run your pipelines, on your own hardware.</h1>
+      <p class="hero-sub">Write SQL and Python in cells, see output under every cell, and ship the same notebook as a tested, scheduled pipeline. Plain files in git, versioned tables, no cloud account.</p>
+      <div class="hero-ctas">
+        <a href="#pilot" class="btn-primary btn-lg">Request a pilot</a>
+        <InstallPopover />
+      </div>
+      <HeroNotebook />
+    </div>
+  </section>
+
+  <!-- STANDARDS STRIP -->
+  <section class="standards" aria-label="Built on">
+    <div class="standards-inner">
+      <span class="standards-lead">Built on open standards</span>
+      <span>SQL</span><span>Python</span><span>R</span><span>Parquet</span><span>CSV</span><span>GeoPackage</span><span>S3</span><span>Git</span>
+    </div>
+  </section>
+
+  <!-- PLATFORM -->
+  <section id="platform" class="section">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2 class="section-title">Ingest, transform, analyze and sync on one machine</h2>
+        <p class="section-sub">Every step runs on your own hardware, with code in git and every table versioned.</p>
+      </div>
+      <StepTabs />
+    </div>
+  </section>
+
+  <!-- CODE -->
+  <section id="code" class="section section-alt">
+    <div class="section-inner code-grid">
+      <div class="code-copy">
+        <h2 class="section-title">Pipelines as plain files in git</h2>
+        <p class="section-sub">Every block is a file. Edit it in the browser, in your own editor or with a coding agent, and Outpost reloads it and keeps the DAG in sync.</p>
+        <ul class="code-list">
+          <li><span class="arrow" aria-hidden="true">→</span>Dependencies inferred from <code class="tok-ref">ref()</code>, so you never wire edges by hand</li>
+          <li><span class="arrow" aria-hidden="true">→</span>Dev and prod environments without copying data</li>
+          <li><span class="arrow" aria-hidden="true">→</span>Same SQL runs on the node today and on a cluster engine at the hub</li>
+          <li><span class="arrow" aria-hidden="true">→</span>MCP server built in, for agents that run on the box</li>
+        </ul>
+      </div>
+      <CodeTabs />
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section section-alt">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2 class="section-title">Runs without a reliable network</h2>
+      </div>
+      <div class="feature-list">
+        <div class="feature-row">
+          <h3 class="feature-title">Works from first boot</h3>
+          <p class="feature-body">Images, package mirror and docs ship on the box. Updates arrive as one file on a USB drive.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Survives brownouts</h3>
+          <p class="feature-body">Reads your UPS or solar controller, shuts down cleanly on low battery, checks integrity on boot.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Syncs over anything</h3>
+          <p class="feature-body">Resumable transfers over the weakest link, or signed bundles carried by hand. Same result.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Stays where it belongs</h3>
+          <p class="feature-body">Tag personal, health or community-owned data. Never-sync flags and an audit log for your ethics review.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Rerun anything, exactly</h3>
+          <p class="feature-body">Every result pins pipeline code, data snapshot and environment together.</p>
+        </div>
+        <div class="feature-row">
+          <h3 class="feature-title">Open formats out</h3>
+          <p class="feature-body">Open-format tables and Parquet files. FAIR exports with metadata. Your data leaves cleanly, always.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPLOY -->
+  <section id="deploy" class="section">
+    <div class="section-inner">
+      <div class="section-head">
+        <h2 class="section-title">Deployment options</h2>
+      </div>
+      <div class="deploy-grid">
+        <article class="deploy-card deploy-card-raised">
+          <h3 class="deploy-title">The Outpost box</h3>
+          <p class="deploy-body">Pre-loaded mini PC with a battery. Plug into the lab network and open a browser. Recommended for pilots.</p>
+          <div class="deploy-meta">
+            <span>x86 mini PC · 16 GB · 1 TB NVMe</span>
+            <span>LiFePO4 UPS · solar-ready</span>
+            <span class="deploy-price">[PRICE]</span>
+          </div>
+        </article>
+        <article class="deploy-card">
+          <h3 class="deploy-title">Your hardware</h3>
+          <p class="deploy-body">Flash the image onto any x86 machine you already have. Same software, same features, free forever.</p>
+          <div class="deploy-meta">
+            <span>8 GB RAM minimum</span>
+            <span>16 GB recommended</span>
+            <span>Containers under the hood</span>
+          </div>
+        </article>
+        <article class="deploy-card">
+          <h3 class="deploy-title">The hub</h3>
+          <p class="deploy-body">Collect snapshots from every field node into one lakehouse. Scale out when you need to.</p>
+          <div class="deploy-meta">
+            <span>single server or a cluster</span>
+            <span>targets: any S3-compatible store</span>
+            <span>cluster SQL engines optional</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section section-alt">
+    <div class="section-inner faq-grid">
+      <h2 class="section-title faq-heading">FAQ</h2>
+      <Faq />
+    </div>
+  </section>
+
+  <!-- PILOT CTA -->
+  <section id="pilot" class="pilot">
+    <div class="pilot-inner">
+      <h2 class="pilot-title">Pilot program</h2>
+      <p class="pilot-sub">We’re setting up pilots with a few research centers and field teams. Each pilot needs one researcher with a real project.</p>
+      <PilotForm />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .hero-inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 6rem 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.75rem;
+  }
+  .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    max-width: 61.25rem;
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .hero-sub {
+    margin: 0;
+    max-width: 42.5rem;
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  .btn-lg { min-height: 3rem; padding: 0 1.375rem; }
+
+  .standards {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .standards-inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.875rem 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .standards-lead { color: var(--text-muted); }
+
+  .section {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 7.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+  .section-inner { width: 100%; }
+  .section-alt {
+    max-width: none;
+    background: var(--surface);
+  }
+  .section-alt .section-inner { max-width: var(--wrap); margin: 0 auto; }
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 45rem;
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: clamp(2.125rem, 4.5vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .section-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .code-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3.5rem;
+    align-items: center;
+  }
+  .code-copy {
+    flex: 1 1 25rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.375rem;
+  }
+  .code-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 1rem;
+  }
+  .code-list li { display: flex; gap: 0.75rem; }
+  .arrow { color: var(--text-subtle); }
+  .code-list code { color: var(--success); }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .feature-row {
+    padding: 1.5rem 0;
+    border-top: 0.0625rem solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 3rem;
+  }
+  .feature-title {
+    flex: 1 1 17.5rem;
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+  }
+  .feature-body {
+    flex: 2 1 26.25rem;
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .deploy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18.75rem, 1fr));
+    gap: 1rem;
+  }
+  .deploy-card {
+    padding: 2rem;
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius-xl);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .deploy-card-raised { background: var(--surface); }
+  .deploy-title {
+    margin: 0;
+    font-size: 1.625rem;
+  }
+  .deploy-body {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .deploy-meta {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 0.0625rem solid var(--border);
+  }
+  .deploy-price { color: var(--text); }
+
+  .faq-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3.5rem;
+  }
+  .faq-heading {
+    flex: 1 1 20rem;
+    margin: 0;
+  }
+
+  .pilot {
+    border-top: 0.0625rem solid var(--border);
+  }
+  .pilot-inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 8rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.75rem;
+  }
+  .pilot-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    max-width: 56.25rem;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .pilot-sub {
+    margin: 0;
+    max-width: 38.75rem;
+    color: var(--text-muted);
+    font-size: 1.1875rem;
+    line-height: 1.6;
+  }
+  .pilot-inner :global(.pilot-form-wrap) {
+    text-align: left;
+  }
+</style>
