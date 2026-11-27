@@ -23,10 +23,9 @@ const queryClient = new QueryClient({
 });
 
 async function enableMocks() {
-  if (import.meta.env.DEV || import.meta.env.MODE === "test") {
-    const { worker } = await import("./api/msw/browser");
-    await worker.start({ onUnhandledRequest: "bypass" });
-  }
+  // This pass has no backend; MSW is the API in dev, preview and tests.
+  const { worker } = await import("./api/msw/browser");
+  await worker.start({ onUnhandledRequest: "bypass" });
 }
 
 const rootEl = document.getElementById("root");
