@@ -1,0 +1,134 @@
+---
+// Code tabs: sql / py / yaml / cli with syntax-colored <pre> blocks.
+const tabs = [
+  {
+    id: "sql",
+    label: "clean_survey.sql",
+    html: `<span class="tok-com">-- blocks/clean_survey.sql</span>
+<span class="tok-com">-- @materialize: table   @test: not_null(plot_id)</span>
+<span class="tok-kw">select</span>
+  plot_id,
+  <span class="tok-fn">lower</span>(<span class="tok-fn">trim</span>(crop))        <span class="tok-kw">as</span> crop,
+  <span class="tok-fn">try_cast</span>(yield_kg <span class="tok-kw">as</span> double) <span class="tok-kw">as</span> yield_kg,
+  <span class="tok-fn">date_trunc</span>(<span class="tok-str">'week'</span>, submitted_at) <span class="tok-kw">as</span> survey_week
+<span class="tok-kw">from</span> <span class="tok-ref">ref('crop_survey_forms')</span>
+<span class="tok-kw">where</span> consent = <span class="tok-str">'yes'</span>`,
+  },
+  {
+    id: "py",
+    label: "yield_model.py",
+    html: `<span class="tok-com"># blocks/yield_model.py</span>
+<span class="tok-kw">from</span> outpost.stats <span class="tok-kw">import</span> ols
+
+<span class="tok-kw">def</span> <span class="tok-fn">run</span>(ctx, join_weather):
+    df = join_weather.to_pandas()
+    model = ols(<span class="tok-str">"yield_kg ~ rain_mm + crop"</span>, df).fit()
+    ctx.log_metrics(r2=model.rsquared)
+    <span class="tok-kw">return</span> model.summary2().tables[<span class="tok-kw">1</span>]`,
+  },
+  {
+    id: "yaml",
+    label: "pipeline.yaml",
+    html: `<span class="tok-com"># pipelines/highland_crop_survey.yaml</span>
+<span class="tok-fn">name</span>: highland_crop_survey
+<span class="tok-fn">schedule</span>: <span class="tok-str">"0 18 * * *"</span>      <span class="tok-com"># after field teams return</span>
+<span class="tok-fn">blocks</span>: [clean_survey, join_weather, yield_model]
+<span class="tok-fn">sync</span>:
+  <span class="tok-fn">hub</span>: main-campus
+  <span class="tok-fn">exclude</span>: [crop_survey_raw]   <span class="tok-com"># PII never leaves</span>
+<span class="tok-fn">power</span>:
+  <span class="tok-fn">skip_below_battery</span>: <span class="tok-kw">30</span>`,
+  },
+  {
+    id: "cli",
+    label: "terminal",
+    html: `<span class="tok-com">$</span> outpost run highland_crop_survey
+  <span class="tok-ref">✓</span> clean_survey     1,251 rows   0.3s
+  <span class="tok-ref">✓</span> join_weather     1,251 rows   0.4s
+  <span class="tok-ref">✓</span> yield_model      r2 logged    1.1s
+  snapshot 41 committed
+
+<span class="tok-com">$</span> outpost sync --to usb:/media/field-ssd
+  <span class="tok-kw">→</span> 3 bundles signed · 21 MB · ready to carry`,
+  },
+];
+---
+
+<div class="codetabs" data-codetabs>
+  <div class="tabbar" role="group" aria-label="Code examples">
+    {tabs.map((t, i) => (
+      <button type="button" class="tab-btn" data-tab={t.id} aria-pressed={i === 0 ? "true" : "false"}>
+        {t.label}
+      </button>
+    ))}
+  </div>
+  {tabs.map((t, i) => (
+    <pre class="tab-panel" data-panel={t.id} hidden={i !== 0} set:html={t.html}></pre>
+  ))}
+</div>
+
+<style>
+  .codetabs {
+    flex: 1 1 32.5rem;
+    min-width: 0;
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .tabbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border-bottom: 0.0625rem solid var(--border);
+    background: var(--surface);
+  }
+  .tab-btn {
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: 0.4375rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    cursor: pointer;
+    border: 0.0625rem solid transparent;
+    background: transparent;
+    color: var(--text-subtle);
+  }
+  .tab-btn[aria-pressed="true"] {
+    border-color: var(--border-strong);
+    background: #2e2b26;
+    color: var(--text);
+  }
+  :root[data-theme="light"] .tab-btn[aria-pressed="true"],
+  :root:not([data-theme="dark"]) .tab-btn[aria-pressed="true"] {
+    background: var(--surface);
+  }
+  .tab-panel {
+    margin: 0;
+    padding: 1.5rem;
+    height: 18.75rem;
+    box-sizing: border-box;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--code-text);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .tab-panel[hidden] { display: none; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-codetabs]").forEach((root) => {
+    const btns = root.querySelectorAll<HTMLButtonElement>("[data-tab]");
+    const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.tab;
+        btns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        panels.forEach((p) => { p.hidden = p.dataset.panel !== id; });
+      });
+    });
+  });
+</script>

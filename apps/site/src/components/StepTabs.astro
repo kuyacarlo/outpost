@@ -1,0 +1,366 @@
+---
+// Platform live view: 4 steps auto-advance every ~6s with pause + progress rail.
+const steps = [
+  {
+    title: "Ingest",
+    desc: "Pull mobile survey forms, logger CSVs and GeoPackages off the local network. Schemas are tracked.",
+    path: "raw / ingest log",
+    panel: "ingest",
+  },
+  {
+    title: "Transform",
+    desc: "SQL and Python blocks as files in git, with tests and column lineage.",
+    path: "blocks / clean_survey.sql",
+    panel: "transform",
+  },
+  {
+    title: "Analyze",
+    desc: "Notebooks on pinned lakehouse snapshots, with the science stack on board.",
+    path: "notebooks / yield_vs_rainfall.py",
+    panel: "analyze",
+  },
+  {
+    title: "Sync and publish",
+    desc: "Table commits queue as signed bundles for any S3-compatible hub, over a link or USB.",
+    path: "sync / queue",
+    panel: "sync",
+  },
+];
+---
+
+<div class="steptabs" data-steptabs>
+  <div class="step-layout">
+    <div class="step-list-col">
+      <div class="step-rail-row">
+        <div class="step-list" role="tablist" aria-label="Platform steps">
+          {steps.map((s, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="step-btn"
+              data-step={i}
+              aria-selected={i === 0 ? "true" : "false"}
+              aria-controls="step-panel"
+            >
+              <span class="step-title">{s.title}</span>
+              <span class="step-desc">{s.desc}</span>
+            </button>
+          ))}
+        </div>
+        <div class="progress-rail" role="progressbar" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-rail>
+          <span class="rail-fill" data-rail-fill></span>
+        </div>
+      </div>
+      <button type="button" class="step-toggle" data-step-toggle aria-pressed="false">Pause</button>
+    </div>
+
+    <div class="step-panel" id="step-panel" role="tabpanel" data-step-panel>
+      <div class="panel-bar">
+        <span data-panel-path>{steps[0].path}</span>
+        <span>field-station-01</span>
+      </div>
+      <div class="panel-body">
+        {steps.map((s, i) => (
+          <div class="panel-step" data-panel={s.panel} hidden={i !== 0}>
+            {s.panel === "ingest" && (
+              <div class="mono-log">
+                <div class="log-row"><span class="log-time">16:15:02</span><span class="log-name">crop_survey_forms</span><span class="log-ok">✓ +142 rows · 3 tablets</span></div>
+                <div class="log-row"><span class="log-time">16:15:04</span><span class="log-name">crop_survey_forms</span><span class="log-muted">schema: added soil_moisture DOUBLE</span></div>
+                <div class="log-row"><span class="log-time">17:42:10</span><span class="log-name">weather_logger.csv</span><span class="log-ok">✓ +288 rows · USB drop</span></div>
+                <div class="log-row"><span class="log-time">17:42:11</span><span class="log-name">plots.gpkg</span><span class="log-ok">✓ 64 features · field GIS app</span></div>
+                <div class="log-row"><span class="log-time">17:42:12</span><span class="log-name">raw namespace</span><span class="log-muted">3 table commits · 1.2 MB</span></div>
+              </div>
+            )}
+            {s.panel === "transform" && (
+              <>
+                <pre class="panel-code"><span class="tok-com">-- blocks/clean_survey.sql   @test not_null(plot_id)</span>
+<span class="tok-kw">select</span> plot_id, <span class="tok-fn">lower</span>(crop) <span class="tok-kw">as</span> crop,
+  <span class="tok-fn">try_cast</span>(yield_kg <span class="tok-kw">as</span> double) <span class="tok-kw">as</span> yield_kg
+<span class="tok-kw">from</span> <span class="tok-ref">ref('crop_survey_forms')</span>
+<span class="tok-kw">where</span> consent = <span class="tok-str">'yes'</span></pre>
+                <div class="panel-lines">
+                  <span class="line-ok">✓ not_null(plot_id) passed</span>
+                  <span class="line-ok">✓ yield_kg &gt;= 0 passed</span>
+                  <span class="line-muted">1,251 rows · preview 0.3s · column lineage updated</span>
+                </div>
+              </>
+            )}
+            {s.panel === "analyze" && (
+              <>
+                <pre class="panel-code">df = outpost.table(<span class="tok-str">"clean.join_weather"</span>, snapshot=41)
+df.group_by(<span class="tok-str">"crop"</span>).agg(pl.col(<span class="tok-str">"yield_kg"</span>).<span class="tok-fn">mean</span>())</pre>
+                <div class="panel-bars">
+                  <div class="bar-row"><span class="bar-name">potato</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-value">530.2</span></div>
+                  <div class="bar-row"><span class="bar-name">cabbage</span><span class="bar-track"><span class="bar-fill" style="width:76%"></span></span><span class="bar-value">404.8</span></div>
+                  <div class="bar-row"><span class="bar-name">carrot</span><span class="bar-track"><span class="bar-fill" style="width:54%"></span></span><span class="bar-value">288.5</span></div>
+                  <span class="line-muted">mean yield_kg · snapshot 41 · sample data · kernel local</span>
+                </div>
+              </>
+            )}
+            {s.panel === "sync" && (
+              <div class="mono-log">
+                <div class="log-row"><span class="log-name">b-0043 · crop_survey snap 41</span><span class="log-muted">18 MB · queued</span></div>
+                <div class="log-row"><span class="log-name">b-0042 · weather_logger snap 12</span><span class="log-muted">3 MB · queued</span></div>
+                <div class="log-row"><span class="log-name">raw.crop_survey_forms</span><span class="log-info">PII · never synced</span></div>
+                <div class="log-row"><span class="log-name">hub · s3://campus-lake</span><span class="log-muted">no link · retrying every 10 min</span></div>
+                <div class="log-row"><span class="log-name">usb · /media/field-ssd</span><span class="log-ok">✓ 2 bundles signed and written</span></div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .steptabs { width: 100%; }
+  .step-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: stretch;
+  }
+  .step-list-col {
+    flex: 1 1 20rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .step-rail-row {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .step-list {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .step-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 1rem 1.125rem;
+    border-radius: 0.625rem;
+    cursor: pointer;
+    font: inherit;
+    border: 0.0625rem solid transparent;
+    background: transparent;
+  }
+  .step-btn[aria-selected="true"] {
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .step-btn:hover { border-color: var(--border); }
+  .step-title {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .step-desc {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .progress-rail {
+    flex: 0 0 0.1875rem;
+    border-radius: 0.125rem;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .rail-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 0%;
+    background: var(--text);
+    transition: height 0.15s linear;
+  }
+  .step-toggle {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 0.0625rem solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+  }
+
+  .step-panel {
+    flex: 2 1 40rem;
+    min-width: 0;
+    height: 28rem;
+    border: 0.0625rem solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 0.0625rem solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .panel-step[hidden] { display: none; }
+  .mono-log {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .log-row {
+    display: flex;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 0.0625rem solid var(--cell-deep);
+  }
+  .log-row:last-child { border-bottom: 0; }
+  .log-time { color: var(--text-subtle); }
+  .log-name { flex: 1; }
+  .log-ok { color: var(--success); }
+  .log-muted { color: var(--text-muted); }
+  .log-info { color: var(--info); }
+  .panel-code {
+    margin: 0;
+    padding: 1rem 1.125rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--code-text);
+    overflow-x: auto;
+    border-bottom: 0.0625rem solid var(--border);
+    white-space: pre;
+  }
+  .panel-lines {
+    padding: 0.75rem 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .line-ok { color: var(--success); }
+  .line-muted { color: var(--text-muted); }
+  .panel-bars {
+    padding: 1rem 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .bar-name { width: 5rem; color: var(--text-muted); }
+  .bar-track {
+    flex: 1;
+    height: 0.75rem;
+    border-radius: 0.1875rem;
+    background: var(--cell-deep);
+    overflow: hidden;
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0.1875rem;
+    background: var(--info);
+  }
+  .bar-value { width: 3.5rem; text-align: right; }
+</style>
+
+<script>
+  const STEP_MS = 6000;
+  const TICK_MS = 150;
+
+  document.querySelectorAll<HTMLElement>("[data-steptabs]").forEach((root) => {
+    const btns = root.querySelectorAll<HTMLButtonElement>("[data-step]");
+    const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
+    const pathEl = root.querySelector<HTMLElement>("[data-panel-path]");
+    const rail = root.querySelector<HTMLElement>("[data-rail]");
+    const railFill = root.querySelector<HTMLElement>("[data-rail-fill]");
+    const toggle = root.querySelector<HTMLButtonElement>("[data-step-toggle]");
+    const paths = ["raw / ingest log", "blocks / clean_survey.sql", "notebooks / yield_vs_rainfall.py", "sync / queue"];
+    const ids = ["ingest", "transform", "analyze", "sync"];
+
+    let step = 0;
+    let tick = 0;
+    let playing = true;
+    let reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch {}
+    if (reduce) { playing = false; step = 0; tick = 40; }
+
+    function render() {
+      btns.forEach((b, i) => b.setAttribute("aria-selected", i === step ? "true" : "false"));
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== ids[step]; });
+      if (pathEl) pathEl.textContent = paths[step];
+      const frac = (step + (playing ? tick / 40 : 1)) / 4;
+      const pct = Math.round(frac * 100);
+      if (rail) rail.setAttribute("aria-valuenow", String(pct));
+      if (railFill) railFill.style.height = `${pct}%`;
+      if (toggle) {
+        toggle.textContent = playing ? "Pause" : "Play";
+        toggle.setAttribute("aria-pressed", playing ? "false" : "true");
+      }
+    }
+
+    function advance() {
+      tick += 1;
+      if (tick >= 40) {
+        tick = 0;
+        step = (step + 1) % 4;
+      }
+      render();
+    }
+
+    btns.forEach((btn, i) => {
+      btn.addEventListener("click", () => {
+        step = i;
+        tick = 0;
+        playing = false;
+        render();
+      });
+    });
+    toggle?.addEventListener("click", () => {
+      playing = !playing;
+      tick = 0;
+      render();
+    });
+
+    render();
+    if (playing) window.setInterval(advance, TICK_MS);
+  });
+</script>

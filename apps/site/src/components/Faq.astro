@@ -1,0 +1,70 @@
+---
+const items = [
+  {
+    q: "Does it really work with no internet at all?",
+    a: "Yes. Install, updates, packages, docs and the optional AI assistant all ship on the box. A connection only matters when you want to sync to a hub.",
+    open: true,
+  },
+  {
+    q: "How is this different from cloud data platforms?",
+    a: "Cloud data platforms assume a reliable connection. Outpost runs on one modest machine you own, keeps working without a connection, and treats sync as a step you control.",
+  },
+  {
+    q: "Do I have to replace my survey app?",
+    a: "No. Keep collecting the way you do. Outpost picks up where collection stops: cleaning, modeling, analysis and sync.",
+  },
+  {
+    q: "Is it free?",
+    a: "The software is fully open source under [LICENSE]. You can buy a pre-configured box, support or training, but no feature is locked.",
+  },
+  {
+    q: "Who owns the data?",
+    a: "You do. It lives on your hardware in open formats, and nothing leaves the box unless you sync it.",
+  },
+];
+---
+
+<div class="faq-list">
+  {items.map((it) => (
+    <details class="faq-item" open={it.open}>
+      <summary class="faq-q">
+        <span>{it.q}</span>
+        <span class="faq-plus" aria-hidden="true">+</span>
+      </summary>
+      <p class="faq-a">{it.a}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq-list {
+    flex: 2 1 35rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .faq-item {
+    border-top: 0.0625rem solid var(--border);
+    padding: 1.375rem 0;
+  }
+  .faq-item:last-child {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .faq-q {
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-plus { color: var(--text-subtle); }
+  details[open] .faq-plus { /* keep +; canvas uses + always */ }
+  .faq-a {
+    margin: 0.875rem 0 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+</style>
