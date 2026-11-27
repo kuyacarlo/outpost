@@ -1,7 +1,7 @@
 .output {
   min-height: 2.75rem;
   padding: 0.25rem 0 0.25rem 1rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
   line-height: 1.5;
   color: var(--text);

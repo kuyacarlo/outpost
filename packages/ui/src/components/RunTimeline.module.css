@@ -19,7 +19,7 @@
 
 .label {
   flex: 0 0 13rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
   color: var(--text);
   overflow: hidden;
@@ -64,7 +64,7 @@ a.mark:focus-visible {
   display: flex;
   gap: 1rem;
   padding-top: 0.5rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
   color: var(--text-subtle);
 }

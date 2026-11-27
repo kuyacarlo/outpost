@@ -25,7 +25,7 @@
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg);
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
 }
 

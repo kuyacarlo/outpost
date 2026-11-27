@@ -73,7 +73,7 @@
 }
 
 .name {
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
   color: var(--text);
   overflow: hidden;
@@ -82,7 +82,7 @@
 }
 
 .status {
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
   color: var(--text-subtle);
 }

@@ -6,7 +6,7 @@
   min-height: 2.75rem;
   padding: 0 1.125rem;
   border-radius: var(--radius-sm);
-  font: 500 1rem var(--font-sans);
+  font: 500 1rem var(--font-family-sans);
   cursor: pointer;
   transition:
     background-color 0.15s ease,

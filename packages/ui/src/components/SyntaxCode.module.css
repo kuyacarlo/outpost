@@ -1,6 +1,6 @@
 .pre {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
   line-height: 1.7;
   color: var(--text);

@@ -1,6 +1,6 @@
-/* @outpost/ui theme. Expects @outpost/tokens CSS to define the custom
-   properties below on :root / [data-theme]. Fallback values mirror
-   tokens.json so components render before the tokens package lands. */
+/* @outpost/ui theme. Consumes @outpost/tokens CSS custom properties.
+   Font stack names match the generated tokens (--font-family-*).
+   Fallback values mirror tokens.json so components render standalone. */
 
 :root {
   color-scheme: dark;
@@ -18,9 +18,9 @@
   --success: #6CC48A;
   --info: #7AA7F0;
   --danger: #F07A6B;
-  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Geist", "Inter", system-ui, sans-serif;
-  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-family-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-family-sans: "Geist", "Inter", system-ui, sans-serif;
+  --font-family-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-4: 1rem;

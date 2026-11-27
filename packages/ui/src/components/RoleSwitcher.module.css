@@ -15,7 +15,7 @@
   border-radius: 0.375rem;
   background: transparent;
   color: var(--text-muted);
-  font: 500 1rem var(--font-sans);
+  font: 500 1rem var(--font-family-sans);
   cursor: pointer;
   transition:
     background-color 0.15s ease,

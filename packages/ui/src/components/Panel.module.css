@@ -40,6 +40,6 @@
   display: flex;
   align-items: center;
   color: var(--text-subtle);
-  font-family: var(--font-mono);
+  font-family: var(--font-family-mono);
   font-size: 1rem;
 }
