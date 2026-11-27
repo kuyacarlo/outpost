@@ -1,0 +1,46 @@
+---
+title: Your first pipeline
+description: Write a block, test it, schedule it.
+order: 3
+group: "Getting started"
+---
+
+A pipeline is a notebook whose cells are blocks. This guide builds one that cleans a survey export and joins it to weekly weather.
+
+## 1. Create the pipeline
+
+In the console, open **Pipelines** and choose **New pipeline**. Name it `highland_crop_survey`. Outpost creates `pipelines/highland_crop_survey.yaml` in git:
+
+```yaml
+name: highland_crop_survey
+schedule: "0 18 * * *"
+blocks: []
+```
+
+## 2. Add a block
+
+Add a cell of kind `sql` and name the block `clean_survey`. The cell body is a file, `blocks/clean_survey.sql`:
+
+```sql
+-- @materialize: table   @test: not_null(plot_id)
+select plot_id, lower(trim(crop)) as crop,
+  try_cast(yield_kg as double) as yield_kg
+from ref('crop_survey_forms')
+where consent = 'yes'
+```
+
+`ref('crop_survey_forms')` is the dependency. Outpost reads it and puts `crop_survey_forms` upstream of `clean_survey` in the DAG. You never wire edges by hand.
+
+## 3. Run it
+
+Press **Run all**. Each cell shows `[*]` while it runs, then its execution count and output underneath. The lineage rail on the right fills in as each block finishes.
+
+## 4. Schedule it
+
+Set `schedule` in the pipeline file to a cron expression. The pipeline runs on the node at that time, commits a new table snapshot, and queues sync bundles if a hub is configured.
+
+## What just happened
+
+- `crop_survey_forms` was read as a source table.
+- `clean_survey` ran, its tests passed, and a snapshot was committed.
+- The pipeline file in git now describes the whole thing.

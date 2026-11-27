@@ -1,0 +1,199 @@
+---
+import Base from "../layouts/Base.astro";
+import PilotForm from "../components/PilotForm.astro";
+---
+
+<Base title="Pilot program · Outpost" currentPath="/pilot">
+  <section class="pilot-hero">
+    <div class="pilot-hero-inner">
+      <h1 class="pilot-title">Pilot program for research centers</h1>
+      <p class="pilot-sub">We set up a node with one research team for [PILOT LENGTH], on a real project. You keep the data, and the software stays free.</p>
+    </div>
+  </section>
+
+  <section class="pilot-body">
+    <div class="pilot-cols">
+      <div class="pilot-col">
+        <h2 class="pilot-h">What you get</h2>
+        <ul class="pilot-list">
+          <li class="pilot-item">
+            <span class="pilot-item-title">A configured node</span>
+            <span class="pilot-item-body">The reference box or your own hardware, installed for your project. [HARDWARE TERMS]</span>
+          </li>
+          <li class="pilot-item">
+            <span class="pilot-item-title">Your first pipelines</span>
+            <span class="pilot-item-body">We connect your survey forms and loggers to tested pipelines during the setup visit.</span>
+          </li>
+          <li class="pilot-item">
+            <span class="pilot-item-title">Training for your team</span>
+            <span class="pilot-item-body">A hands-on session for researchers and RAs, plus offline docs on the box.</span>
+          </li>
+          <li class="pilot-item">
+            <span class="pilot-item-title">Direct support</span>
+            <span class="pilot-item-body">A line to the developer for the length of the pilot.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="pilot-col">
+        <h2 class="pilot-h">What we need from you</h2>
+        <ul class="pilot-list">
+          <li class="pilot-item">
+            <span class="pilot-item-title">One researcher who owns a project</span>
+            <span class="pilot-item-body">They use Outpost on that project day to day.</span>
+          </li>
+          <li class="pilot-item">
+            <span class="pilot-item-title">A real dataset</span>
+            <span class="pilot-item-body">Field surveys, sensor logs or lab results you already collect.</span>
+          </li>
+          <li class="pilot-item">
+            <span class="pilot-item-title">A spot on the lab network</span>
+            <span class="pilot-item-body">Power, a network port, and a shelf for a small box.</span>
+          </li>
+          <li class="pilot-item">
+            <span class="pilot-item-title">Feedback</span>
+            <span class="pilot-item-body">A short check-in every [CHECK-IN CADENCE].</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pilot-form-section">
+    <div class="pilot-form-cols">
+      <div class="pilot-how">
+        <h2 class="pilot-h-lg">How a pilot runs</h2>
+        <ol class="pilot-steps">
+          <li><strong>Scoping call.</strong> We look at your project, data and connectivity.</li>
+          <li><strong>Setup visit.</strong> We install the node and build the first pipelines with your team.</li>
+          <li><strong>Daily use.</strong> Your team works on it and syncs to your main campus when it can.</li>
+          <li><strong>Review.</strong> We decide together whether to keep it running.</li>
+        </ol>
+      </div>
+      <div class="pilot-card">
+        <PilotForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pilot-hero {
+    margin: 0 auto;
+    padding: 6rem 1.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.375rem;
+    max-width: var(--wrap);
+    box-sizing: border-box;
+  }
+  .pilot-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    max-width: 56.25rem;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .pilot-sub {
+    margin: 0;
+    max-width: 40rem;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .pilot-body {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4rem;
+  }
+  .pilot-col {
+    flex: 1 1 22.5rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .pilot-h {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: 1.75rem;
+    letter-spacing: -0.015em;
+  }
+  .pilot-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pilot-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.125rem 0;
+    border-top: 0.0625rem solid var(--border);
+  }
+  .pilot-item-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .pilot-item-body {
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .pilot-form-section {
+    border-top: 0.0625rem solid var(--border);
+    background: var(--surface);
+  }
+  .pilot-form-cols {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 6rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4rem;
+  }
+  .pilot-how {
+    flex: 1 1 22.5rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .pilot-h-lg {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .pilot-steps {
+    margin: 0;
+    padding-left: 1.375rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .pilot-steps strong { color: var(--text); }
+  .pilot-card {
+    flex: 1 1 26.25rem;
+    min-width: 0;
+    min-height: 36rem;
+    padding: 1.75rem;
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--bg);
+    box-sizing: border-box;
+  }
+  .pilot-card :global(.pilot-form-wrap) {
+    min-height: 0;
+  }
+</style>

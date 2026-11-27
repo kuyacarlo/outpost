@@ -1,0 +1,25 @@
+---
+title: Tests and assertions
+description: "@test headers, run failures, and what gets committed."
+order: 7
+group: "Guides"
+---
+
+Every block can carry tests in its header. Tests run after the block and before the snapshot commits.
+
+## SQL assertions
+
+```sql
+-- @test: not_null(plot_id)
+-- @test: yield_kg >= 0
+```
+
+`not_null(col)` fails if any row has a null. A bare comparison like `yield_kg >= 0` fails if any row violates it.
+
+## What a failure does
+
+A failed test marks the run failed in the console, keeps the snapshot from committing, and shows the failing rows in the output under the cell. Downstream blocks do not run.
+
+## Python blocks
+
+Raise inside `run()` to fail the block. `ctx.log_metrics` values appear on the run record whether the block passes or fails.

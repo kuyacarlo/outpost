@@ -213,8 +213,6 @@ const personaMeta = {
 
 ---
 
-<script>
-
 <style>
   .hero-demo {
     width: 100%;
@@ -251,12 +249,8 @@ const personaMeta = {
   }
   .role-btn[aria-pressed="true"] {
     border-color: var(--border-strong);
-    background: #2e2b26;
+    background: var(--control-on);
     color: var(--text);
-  }
-  :root[data-theme="light"] .role-btn[aria-pressed="true"],
-  :root:not([data-theme="dark"]) .role-btn[aria-pressed="true"] {
-    background: var(--surface);
   }
   .demo-toggle {
     min-height: 2.75rem;
@@ -652,7 +646,7 @@ const personaMeta = {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       state.playing = false;
-      state.phase = 3; // all three cells done for current persona
+      state.phase = 9; // finished state: all cells done
     }
 
     const personaEls = root.querySelectorAll<HTMLElement>(".persona");

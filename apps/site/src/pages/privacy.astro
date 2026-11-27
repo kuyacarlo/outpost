@@ -1,0 +1,78 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Privacy notice · Outpost" currentPath="/privacy">
+  <article class="legal">
+    <h1 class="legal-title">Privacy notice</h1>
+    <p class="legal-meta">Draft for legal review. Last updated [DATE].</p>
+
+    <h2>What we collect on this website</h2>
+    <p>When you request a pilot, we collect:</p>
+    <ul>
+      <li>Your name and work email</li>
+      <li>Your institution and campus</li>
+      <li>The connectivity where your data is</li>
+      <li>What you tell us about your project</li>
+    </ul>
+
+    <h2>Why we collect it</h2>
+    <p>To reply to your request and plan a pilot with you. We don’t sell it or use it for advertising.</p>
+
+    <h2>Where it’s stored and for how long</h2>
+    <p>[STORAGE LOCATION]. We keep it for [RETENTION PERIOD], then delete it.</p>
+
+    <h2>Data on an Outpost node</h2>
+    <p>Data you put on a node stays on your hardware. It leaves only when you sync it to a hub you control or export it yourself. The software sends nothing to us. [CONFIRM: no telemetry]</p>
+
+    <h2>Your rights</h2>
+    <p>Under the Data Privacy Act of 2012 you can ask to access, correct or delete your data, and object to how we use it.</p>
+
+    <h2>Contact</h2>
+    <p>Data protection officer: [DPO NAME], [DPO EMAIL].</p>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .legal-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.015em;
+    line-height: 1.05;
+  }
+  .legal-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .legal h2 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 1.5rem 0 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+  }
+  .legal p,
+  .legal li {
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .legal p { margin: 0; }
+  .legal ul {
+    margin: 0;
+    padding-left: 1.375rem;
+    line-height: 1.9;
+  }
+</style>

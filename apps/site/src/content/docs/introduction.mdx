@@ -1,0 +1,23 @@
+---
+title: Introduction
+description: What Outpost is and how it fits together.
+order: 1
+group: "Getting started"
+---
+
+Outpost is a self-hosted data workspace. You write SQL and Python in cells, see the output under every cell, and schedule the same notebook as a tested pipeline. Everything runs on your own hardware.
+
+A notebook is a document, not an IDE. There is no file tree, no tab strip, no line-number gutter. Each cell has an execution count in a mono gutter on the left; outputs sit directly under the cell that produced them.
+
+## The pieces
+
+- **Blocks** are plain files: `.sql` and `.py`, each a step in a pipeline.
+- **Pipelines** are notebooks whose cells are blocks. They have a schedule, tests, and a lineage graph derived from `ref()` calls.
+- **Tables** are versioned. Every run commits a snapshot; you can pin a notebook or pipeline to one.
+- **Sync** moves signed bundles to a hub you control, over whatever link exists, or to a USB drive by hand.
+
+## Where to go next
+
+- [Install Outpost offline](/docs/install/) to get a node running with no network.
+- [Your first pipeline](/docs/first-pipeline/) to write, test and schedule one.
+- [Concepts](/docs/concepts/) for the model underneath.

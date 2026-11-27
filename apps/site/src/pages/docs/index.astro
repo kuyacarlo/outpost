@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import { getCollection } from "astro:content";
+
+const all = await getCollection("docs");
+const sorted = all
+  .map((e) => ({ ...e, data: { ...e.data, slug: e.id } }))
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const first = sorted[0];
+return Astro.redirect(`/docs/${first?.id ?? "introduction"}/`);
+---

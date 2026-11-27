@@ -97,12 +97,8 @@ const tabs = [
   }
   .tab-btn[aria-pressed="true"] {
     border-color: var(--border-strong);
-    background: #2e2b26;
+    background: var(--control-on);
     color: var(--text);
-  }
-  :root[data-theme="light"] .tab-btn[aria-pressed="true"],
-  :root:not([data-theme="dark"]) .tab-btn[aria-pressed="true"] {
-    background: var(--surface);
   }
   .tab-panel {
     margin: 0;

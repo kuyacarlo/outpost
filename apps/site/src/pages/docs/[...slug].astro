@@ -1,0 +1,257 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+
+const all = await getCollection("docs");
+const sorted = all
+  .map((e) => ({ ...e, data: { ...e.data, slug: e.id } }))
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+
+// group preserving order
+const groups: { name: string; items: typeof sorted }[] = [];
+for (const entry of sorted) {
+  const g = entry.data.group ?? "Reference";
+  let grp = groups.find((x) => x.name === g);
+  if (!grp) {
+    grp = { name: g, items: [] };
+    groups.push(grp);
+  }
+  grp.items.push(entry);
+}
+
+export async function getStaticPaths() {
+  const entries = await getCollection("docs");
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const currentSlug = entry.id;
+---
+
+<Base title={`${entry.data.title} · Outpost docs`} description={entry.data.description} currentPath="/docs">
+  <div class="docs-wrap">
+    <nav class="docs-nav" aria-label="Docs">
+      <label for="dsearch" class="docs-filter-label">Filter pages</label>
+      <input id="dsearch" type="search" class="docs-filter" placeholder="usb" data-docs-filter />
+      <div class="docs-list" data-docs-list>
+        {groups.map((g) => (
+          <div class="docs-group" data-group>
+            <p class="docs-group-name">{g.name}</p>
+            {g.items.map((it) => (
+              <a
+                href={`/docs/${it.id}/`}
+                class:list={["docs-link", { active: it.id === currentSlug }]}
+                data-name={it.data.title.toLowerCase()}
+                aria-current={it.id === currentSlug ? "page" : undefined}
+              >
+                {it.data.title}
+              </a>
+            ))}
+          </div>
+        ))}
+        <p class="docs-empty" data-docs-empty hidden>No pages match.</p>
+      </div>
+    </nav>
+
+    <article class="docs-article">
+      <h1 class="docs-title">{entry.data.title}</h1>
+      {entry.data.description && <p class="docs-desc">{entry.data.description}</p>}
+      <div class="docs-body">
+        <Content />
+      </div>
+      <div class="docs-pager">
+        {(() => {
+          const idx = sorted.findIndex((e) => e.id === currentSlug);
+          const prev = idx > 0 ? sorted[idx - 1] : null;
+          const next = idx < sorted.length - 1 ? sorted[idx + 1] : null;
+          return (
+            <>
+              {prev ? <a href={`/docs/${prev.id}/`} class="pager-link">← {prev.data.title}</a> : <span />}
+              {next ? <a href={`/docs/${next.id}/`} class="pager-link">{next.data.title} →</a> : <span />}
+            </>
+          );
+        })()}
+      </div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .docs-wrap {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 2rem 1.5rem 5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    align-items: flex-start;
+  }
+  .docs-nav {
+    flex: 1 1 13.75rem;
+    min-width: 0;
+    position: sticky;
+    top: 1rem;
+  }
+  .docs-filter-label {
+    display: block;
+    padding: 0 0.625rem 0.375rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+  .docs-filter {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0.0625rem solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: 1rem var(--font-sans);
+  }
+  .docs-list { min-height: 30rem; }
+  .docs-group-name {
+    margin: 1.125rem 0 0.375rem;
+    padding: 0 0.625rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .docs-group[hidden] { display: none; }
+  .docs-link {
+    display: block;
+    padding: 0.625rem;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    text-decoration: none;
+    color: var(--text-muted);
+  }
+  .docs-link:hover { color: var(--text); }
+  .docs-link.active {
+    background: var(--border);
+    color: var(--text);
+  }
+  .docs-empty {
+    margin: 1.125rem 0 0;
+    padding: 0 0.625rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+  .docs-empty[hidden] { display: none; }
+
+  .docs-article {
+    flex: 999 1 35rem;
+    min-width: 0;
+    max-width: 47.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+  .docs-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: 2.75rem;
+    letter-spacing: -0.015em;
+    line-height: 1.05;
+  }
+  .docs-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .docs-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .docs-body :global(h2) {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 1rem 0 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .docs-body :global(p) { margin: 0; }
+  .docs-body :global(ul),
+  .docs-body :global(ol) {
+    margin: 0;
+    padding-left: 1.375rem;
+    line-height: 1.9;
+  }
+  .docs-body :global(a) { color: var(--accent); }
+  .docs-body :global(code) {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .docs-body :global(pre) {
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin: 0;
+  }
+  .docs-body :global(pre code) {
+    display: block;
+    padding: 0.875rem 1rem;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--code-text);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .docs-body :global(.callout) {
+    padding: 0.875rem 1rem;
+    border: 0.0625rem solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .docs-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 0.0625rem solid var(--border);
+    font-size: 1rem;
+  }
+  .pager-link { color: var(--text-muted); text-decoration: none; }
+  .pager-link:hover { color: var(--text); }
+</style>
+
+<script>
+  const filter = document.querySelector<HTMLInputElement>("[data-docs-filter]");
+  const list = document.querySelector<HTMLElement>("[data-docs-list]");
+  const empty = document.querySelector<HTMLElement>("[data-docs-empty]");
+  filter?.addEventListener("input", () => {
+    const q = filter.value.toLowerCase();
+    let any = false;
+    list?.querySelectorAll<HTMLElement>("[data-group]").forEach((group) => {
+      let groupAny = false;
+      group.querySelectorAll<HTMLElement>(".docs-link").forEach((a) => {
+        const name = a.dataset.name ?? "";
+        const show = name.includes(q);
+        a.style.display = show ? "" : "none";
+        if (show) groupAny = true;
+      });
+      const gname = group.querySelector(".docs-group-name");
+      if (gname) gname.style.display = groupAny ? "" : "none";
+      group.style.display = groupAny ? "" : "none";
+      if (groupAny) any = true;
+    });
+    if (empty) empty.hidden = any;
+  });
+</script>

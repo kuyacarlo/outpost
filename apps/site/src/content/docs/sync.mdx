@@ -1,0 +1,32 @@
+---
+title: Sync to a hub
+description: Signed bundles, queues, retries and exclusions.
+order: 8
+group: "Guides"
+---
+
+Sync moves table snapshots from a node to a hub you control. It is a step you configure, not something that happens by itself.
+
+## Configure a hub
+
+In `pipelines/<name>.yaml`:
+
+```yaml
+sync:
+  hub: main-campus
+  exclude: [crop_survey_raw]
+```
+
+The hub is any S3-compatible store. Excluded tables never leave the node.
+
+## The queue
+
+When a pipeline commits a snapshot, bundles queue for sync. If there is no link, they wait and retry on an interval. When the link returns, transfers resume where they stopped.
+
+## The Sync screen
+
+The console's Sync page shows the hub, bucket and USB targets, the current queue, and the history of completed bundles. Bundles marked `PII · never synced` are excluded tables; they are listed so the exclusion is visible.
+
+## USB bundles
+
+`outpost sync --to usb:/media/field-ssd` writes signed bundles to a drive. Carry it to the hub and import there; the signature proves the bundle came from your node unmodified.

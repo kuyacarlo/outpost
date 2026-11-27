@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Terms of use · Outpost" currentPath="/terms">
+  <article class="legal">
+    <h1 class="legal-title">Terms of use</h1>
+    <p class="legal-meta">Draft for legal review. Last updated [DATE].</p>
+
+    <h2>The software</h2>
+    <p>Outpost is open source under [LICENSE]. The license, not these terms, governs how you use, change and share the code.</p>
+
+    <h2>Pilot program</h2>
+    <p>[PILOT TERMS]</p>
+
+    <h2>Hardware</h2>
+    <p>[HARDWARE TERMS]</p>
+
+    <h2>Warranty and liability</h2>
+    <p>[WARRANTY AND LIABILITY TERMS]</p>
+
+    <h2>Contact</h2>
+    <p>[CONTACT EMAIL]</p>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 4.5rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .legal-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.015em;
+    line-height: 1.05;
+  }
+  .legal-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .legal h2 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 1.5rem 0 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+  }
+  .legal p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+</style>

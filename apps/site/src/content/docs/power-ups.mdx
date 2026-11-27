@@ -1,0 +1,20 @@
+---
+title: Power and UPS
+description: Clean shutdowns on low battery, integrity checks on boot.
+order: 10
+group: "Guides"
+---
+
+Field nodes lose power. Outpost is built for it.
+
+## Reading the UPS
+
+Point Outpost at your UPS or solar controller's status port (USB or network). It reads state of charge and load.
+
+## Low-battery behavior
+
+When charge drops below the threshold, Outpost stops starting new runs, waits for in-flight cells to finish or times them out, and shuts down cleanly. On boot it checks snapshot integrity before serving.
+
+## Per-pipeline guard
+
+`power.skip_below_battery: 30` in a pipeline file skips that pipeline's scheduled run when the node is below 30%. Use it for jobs that can wait a cycle.

@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found · Outpost" currentPath="/404">
+  <section class="nf">
+    <div class="nf-inner">
+      <h1 class="nf-title">Page not found</h1>
+      <p class="nf-sub">The page you asked for doesn’t exist or has moved.</p>
+      <div class="nf-links">
+        <a href="/">Platform</a>
+        <a href="/docs/">Docs</a>
+        <a href="/pilot">Pilot program</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 7.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .nf-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    margin: 0;
+    font-size: 3.5rem;
+    letter-spacing: -0.015em;
+    line-height: 1;
+  }
+  .nf-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: 1.0625rem;
+  }
+</style>

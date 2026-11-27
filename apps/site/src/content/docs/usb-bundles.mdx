@@ -1,0 +1,25 @@
+---
+title: USB bundles
+description: Carry data by hand, signed and verifiable.
+order: 9
+group: "Guides"
+---
+
+When there is no link at all, sync by hand. A bundle is a signed package of table snapshots that a drive can carry.
+
+## Write a bundle
+
+```bash
+$ outpost sync --to usb:/media/field-ssd
+  → 3 bundles signed · 21 MB · ready to carry
+```
+
+Each bundle is signed with the node's key. The receiving side verifies the signature before importing, so a tampered or stale bundle is rejected.
+
+## What is in a bundle
+
+Only tables the pipeline allows to sync. Excluded tables (`sync.exclude`, never-sync flags) are not written to the drive.
+
+## Import at the hub
+
+On the hub, point the importer at the drive. It verifies signatures, checks for gaps against what it already has, and commits the snapshots.
