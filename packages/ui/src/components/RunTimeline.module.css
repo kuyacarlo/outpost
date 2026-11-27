@@ -1,0 +1,80 @@
+.section {
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.body {
+  padding: 0.5rem 1.125rem 1rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.label {
+  flex: 0 0 13rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 2.75rem;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.0625rem;
+  background: var(--border);
+}
+
+.mark {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 0.75rem;
+  height: 1.5rem;
+  border-radius: 0.1875rem;
+  display: block;
+}
+
+a.mark {
+  text-decoration: none;
+}
+
+a.mark:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.axis {
+  display: flex;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-subtle);
+}
+
+.labelSpacer {
+  flex: 0 0 13rem;
+}
+
+.axisLabels {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+}

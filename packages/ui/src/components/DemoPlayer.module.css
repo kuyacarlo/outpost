@@ -1,0 +1,32 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.progress {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.progress span {
+  width: 0.5rem;
+  height: 0.125rem;
+  border-radius: 0.0625rem;
+  background: var(--border-strong);
+}
+
+.progress span[data-active="true"] {
+  background: var(--accent);
+}
+
+.stage {
+  min-width: 0;
+}
