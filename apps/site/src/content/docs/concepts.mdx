@@ -1,0 +1,42 @@
+---
+title: Concepts
+description: Blocks, pipelines, tables, snapshots and sync.
+order: 4
+group: "Getting started"
+---
+
+## Blocks
+
+A block is one step: a `.sql` or `.py` file with an optional header of `@` annotations. Blocks are the units pipelines are made of.
+
+```sql
+-- @materialize: table   @test: not_null(plot_id)
+select ...
+```
+
+`@materialize: table` writes the result as a versioned table. `@test` names an assertion that runs after the block; a failed test marks the run failed and keeps the snapshot from being committed.
+
+## Pipelines
+
+A pipeline is a notebook whose cells are blocks. The file `pipelines/<name>.yaml` lists the blocks and the schedule:
+
+```yaml
+name: highland_crop_survey
+schedule: "0 18 * * *"
+blocks: [clean_survey, join_weather, yield_model]
+sync:
+  hub: main-campus
+  exclude: [crop_survey_raw]
+power:
+  skip_below_battery: 30
+```
+
+Dependencies come from `ref()` calls inside blocks, so the DAG is always in sync with the code.
+
+## Tables and snapshots
+
+Every table is versioned. A run commits a **snapshot**: the table's contents at that point, pinned to the pipeline code and environment that produced it. Notebooks read `outpost.table("clean.join_weather", snapshot=41)` to pin a result; without a snapshot they read the latest.
+
+## Sync
+
+Sync moves signed bundles to a hub you control. Bundles queue when there is no link and resume when one appears. `exclude` keeps tables (like PII) on the node. A USB target writes the same signed bundles to a drive you carry by hand.

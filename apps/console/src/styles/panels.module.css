@@ -1,0 +1,81 @@
+/* Small shared helpers: page section stack, panel body spacing. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.stackTight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panelBody {
+  padding: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  font-size: 1rem;
+}
+
+.panelBodyTight {
+  padding: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 1rem;
+}
+
+.panelRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.panelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.panelRow:last-child {
+  border-bottom: 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+}
+
+.dataTable th {
+  padding: 0.625rem 1.125rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--text-subtle);
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.dataTable td {
+  padding: 0.625rem 1.125rem;
+  border-bottom: 0.0625rem solid var(--border);
+}
+
+.dataTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dataTable .num,
+.dataTable th.num {
+  text-align: right;
+}

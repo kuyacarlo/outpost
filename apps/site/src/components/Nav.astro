@@ -1,0 +1,114 @@
+---
+import Logo from "./Logo.astro";
+
+interface Props {
+  size?: number;
+  currentPath?: string;
+}
+const { size = 22, currentPath = "/" } = Astro.props;
+
+const links = [
+  { href: "/", label: "Platform", path: "/" },
+  { href: "/docs/", label: "Docs", path: "/docs" },
+  { href: "/pilot", label: "Pilot program", path: "/pilot" },
+];
+
+function isActive(href: string, cur: string) {
+  if (href === "/") return cur === "/";
+  return cur.startsWith(href.replace(/\/$/, ""));
+}
+---
+
+<header class="nav-header">
+  <nav aria-label="Main" class="nav">
+    <div class="nav-left">
+      <a href="/" class="brand" aria-label="Outpost home">
+        <Logo size={26} />
+        <span class="wordmark">Outpost</span>
+      </a>
+      <div class="nav-links">
+        {links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={isActive(l.href, currentPath) ? "page" : undefined}
+            class:list={["nav-link", { active: isActive(l.href, currentPath) }]}
+          >
+            {l.label}
+          </a>
+        ))}
+      </div>
+    </div>
+    <a href="/pilot" class="btn-primary nav-cta">Request a pilot</a>
+  </nav>
+</header>
+
+<style>
+  .nav-header {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .nav {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .nav-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.25rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .wordmark {
+    font-weight: 600;
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+    font-size: 1rem;
+  }
+  .nav-link {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .nav-link:hover {
+    color: var(--text);
+  }
+  .nav-link.active {
+    color: var(--text);
+  }
+  .nav-cta {
+    min-height: 2.75rem;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    color: var(--accent-ink);
+    background: var(--accent-hover);
+  }
+</style>

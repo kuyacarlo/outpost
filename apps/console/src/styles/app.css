@@ -1,0 +1,86 @@
+/* App shell layout: flex column, top bar, main. All rem. */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Page heading row shared by console routes */
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 1.875rem;
+  letter-spacing: -0.03em;
+}
+
+.pageTitleSmall {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 0.75rem);
+}
+
+/* Two-column body: main column + right rail; stacks under 40rem */
+.twoCol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+.colMain {
+  flex: 999 1 40rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.colSide {
+  flex: 1 1 18rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.colSideWide {
+  flex: 1 1 18.75rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (max-width: 40rem) {
+  .main {
+    padding: var(--space-4);
+  }
+  .pageTitle {
+    font-size: 1.5rem;
+  }
+}

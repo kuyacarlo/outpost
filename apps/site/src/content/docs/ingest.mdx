@@ -1,0 +1,22 @@
+---
+title: Ingest from survey apps
+description: Pull forms, CSVs and GeoPackages off the local network.
+order: 5
+group: "Guides"
+---
+
+Outpost ingests from whatever collects the data, without replacing it. Mobile survey forms, logger CSVs and field GIS exports all land in the `raw` namespace, and Outpost tracks their schemas as they change.
+
+## Sources
+
+- **Survey forms** sync to a local endpoint and land as tables. New columns appear as `schema: added <col> <type>` entries in the ingest log.
+- **CSV drops** on a watched folder or USB drive are picked up on a schedule.
+- **GeoPackages** from field GIS apps are read directly; geometry columns stay queryable.
+
+## What lands where
+
+Everything lands in `raw.<name>` first. Cleaning happens in blocks, not at ingest, so the raw data stays inspectable and re-runnable.
+
+## Consent and exclusion
+
+Tag tables that must never leave the node with a never-sync flag, or list them under `sync.exclude` in the pipeline file. The sync screen shows the never-synced list so an ethics review can check it.

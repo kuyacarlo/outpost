@@ -1,0 +1,41 @@
+---
+title: Write blocks
+description: SQL and Python blocks, headers and dependencies.
+order: 6
+group: "Guides"
+---
+
+Blocks are plain files. A `.sql` block is a query; a `.py` block is a function `run(ctx, ...)` that takes upstream tables as arguments.
+
+## SQL blocks
+
+```sql
+-- @materialize: table   @test: not_null(plot_id)
+select plot_id, lower(crop) as crop
+from ref('crop_survey_forms')
+where consent = 'yes'
+```
+
+Header annotations:
+
+- `@materialize: table` writes the result as a versioned table.
+- `@test: not_null(plot_id)` asserts a column is never null after the run.
+- `@depends_on: other_block` forces an edge when `ref()` cannot express it.
+
+## Python blocks
+
+```python
+from outpost.stats import ols
+
+def run(ctx, join_weather):
+    df = join_weather.to_pandas()
+    model = ols("yield_kg ~ rain_mm + crop", df).fit()
+    ctx.log_metrics(r2=model.rsquared)
+    return model.summary2().tables[1]
+```
+
+Upstream tables arrive as arguments by name. `ctx.log_metrics` records numbers on the run.
+
+## Dependencies
+
+`ref('name')` in SQL and named arguments in Python are the only wiring. Outpost reads them and builds the DAG; rename a block and the edges follow.

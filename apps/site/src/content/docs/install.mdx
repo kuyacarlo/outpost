@@ -1,0 +1,41 @@
+---
+title: Install offline
+description: Put the installer on a USB drive, then install on any x86 machine with no network.
+order: 2
+group: "Getting started"
+---
+
+Put the installer on a USB drive while you have a connection, then install on any x86 machine with no network at all. Takes about [INSTALL TIME].
+
+<div class="callout">
+Every image, package and model the installer needs is on the drive. The node never reaches for the network during install.
+</div>
+
+## What you need
+
+- An x86 machine with 8 GB RAM (16 GB recommended) and 256 GB of free disk
+- A USB drive of [DRIVE SIZE] or more
+- Optional: a UPS with a USB or network status port, for clean shutdowns
+
+## 1. Write the installer to USB
+
+Do this once, anywhere with internet.
+
+```bash title="terminal · online machine"
+$ outpost bundle create --target /media/usb
+```
+
+## 2. Install on the node
+
+Plug the drive into the node and run the installer. It loads every container image from the drive and starts the core services in containers.
+
+```bash title="terminal · node"
+$ sudo /media/usb/outpost install --offline
+  ✓ images loaded from bundle
+  ✓ core services started
+  open http://outpost.local
+```
+
+## 3. Open the console
+
+Any laptop on the same network can open `http://outpost.local`. Create the first admin user, then continue with [Your first pipeline](/docs/first-pipeline/).

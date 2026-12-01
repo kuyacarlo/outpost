@@ -1,0 +1,28 @@
+---
+title: pipeline.yaml
+description: Fields for name, schedule, blocks, sync and power.
+order: 13
+group: "Reference"
+---
+
+`pipelines/<name>.yaml` describes a pipeline. Blocks are listed by name; dependencies come from `ref()` calls, not this file.
+
+```yaml
+name: highland_crop_survey
+schedule: "0 18 * * *"      # cron; omit for manual runs only
+blocks: [clean_survey, join_weather, yield_model]
+sync:
+  hub: main-campus
+  exclude: [crop_survey_raw]   # PII never leaves
+power:
+  skip_below_battery: 30
+```
+
+## Fields
+
+- `name`: the pipeline's name; matches the file name.
+- `schedule`: cron expression, evaluated on the node's clock.
+- `blocks`: ordered list of block names. Order is documentation; execution follows the DAG.
+- `sync.hub`: target hub for signed bundles.
+- `sync.exclude`: tables that never sync.
+- `power.skip_below_battery`: percent; skips scheduled runs below it.

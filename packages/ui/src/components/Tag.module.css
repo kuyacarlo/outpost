@@ -1,0 +1,35 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.3125rem;
+  border: 0.0625rem solid var(--border-strong);
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.glyph {
+  font-weight: 600;
+}
+
+.success {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.info {
+  color: var(--info);
+  border-color: var(--info);
+}
+
+.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.muted {
+  color: var(--text-subtle);
+}

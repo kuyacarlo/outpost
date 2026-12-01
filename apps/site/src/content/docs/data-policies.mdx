@@ -1,0 +1,25 @@
+---
+title: Data policies
+description: Tags, never-sync flags and the audit log.
+order: 11
+group: "Guides"
+---
+
+Outpost keeps governance on the node, where the data lives.
+
+## Tags
+
+Tag tables and columns as `personal`, `health` or `community` to mark sensitivity classes for your ethics review.
+
+## Never-sync
+
+Two ways to keep data on the node:
+
+- `sync.exclude` in the pipeline file lists tables that must not sync.
+- A never-sync flag on a table excludes it from every bundle, USB included.
+
+The Sync screen lists never-synced tables so the exclusion is auditable.
+
+## Audit log
+
+Every ingest, run, snapshot commit, sync and export writes an audit entry. Settings › Error log and the audit view keep the last [RETENTION PERIOD] of entries on the node.

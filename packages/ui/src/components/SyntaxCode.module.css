@@ -1,0 +1,52 @@
+.pre {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.code {
+  display: block;
+}
+
+.line {
+  display: flex;
+  min-height: 1.7em;
+}
+
+.lineNo {
+  flex: 0 0 2.5rem;
+  text-align: right;
+  padding-right: 0.75rem;
+  color: var(--text-subtle);
+  user-select: none;
+}
+
+.lineText {
+  flex: 1;
+  min-width: 0;
+}
+
+.keyword {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.function {
+  color: var(--info);
+}
+
+.string {
+  color: var(--success);
+}
+
+.comment {
+  color: var(--text-subtle);
+}
+
+.number {
+  color: var(--info);
+}

@@ -1,0 +1,815 @@
+---
+import HeroSide from "./HeroSide.astro";
+
+// Live demo: three notebook personas, each with a notebook body and a side panel.
+// Vanilla TS in <script> below drives phases; prefers-reduced-motion lands on the finished state.
+const personas = {
+  da: {
+    title: "Harvest 2026",
+    path: "analysis/harvest_by_barangay.py",
+    kernel: "python 3.12",
+    heading: "Which barangays out-yielded the rest?",
+    sub: "Harvest 2026, one row per plot.",
+    cells: [
+      {
+        label: "sql",
+        code: [
+          "select barangay, avg(yield_kg) as avg_yield",
+          "from analytics.harvest_2026",
+          "group by 1 order by 2 desc",
+        ],
+        output: "table",
+      },
+      {
+        label: "chart",
+        code: ["_.bar(x=\"barangay\", y=\"avg_yield\")"],
+        output: "bars",
+      },
+      {
+        label: "python",
+        code: ["_.export(\"exports/harvest.csv\")"],
+        output: "line",
+        outputText: "✓ 4 rows written to exports/harvest.csv",
+      },
+    ],
+    side: "schema",
+    caption:
+      "Analysts: query a versioned table, chart it, export it.",
+  },
+  de: {
+    title: "Highland crop survey",
+    path: "pipelines/highland_crop_survey.py",
+    kernel: "python 3.12",
+    heading: "Survey plots, joined to weekly rain",
+    sub: "Each SQL cell is a tested block. Lineage on the right follows the run.",
+    cells: [
+      {
+        label: "sql · block clean_survey",
+        code: [
+          "select plot_id, lower(crop) as crop, yield_kg",
+          "from ref('crop_survey_forms')",
+          "where consent = 'yes'",
+        ],
+        output: "line",
+        outputText: "✓ not_null(plot_id) · yield_kg >= 0 · 1,251 rows",
+      },
+      {
+        label: "sql · block join_weather",
+        code: [
+          "select s.*, avg(w.rain_mm) as rain_mm",
+          "from ref('clean_survey') s",
+          "join ref('weather_logger') w using (survey_week)",
+        ],
+        output: "table",
+        tableHead: ["plot_id", "crop", "yield_kg", "rain_mm"],
+        tableRows: [
+          ["P-0117", "cabbage", "412.0", "6.8"],
+          ["P-0203", "potato", "530.2", "9.1"],
+        ],
+      },
+      {
+        label: "python · block",
+        code: ["outpost.commit(\"clean.join_weather\")"],
+        output: "line",
+        outputText: "✓ snapshot 41 committed · schedule nightly 02:00",
+      },
+    ],
+    side: "lineage",
+    caption:
+      "Engineers: every SQL cell is a tested pipeline block, and lineage updates as cells run.",
+  },
+  ds: {
+    title: "Yield vs rainfall",
+    path: "notebooks/yield_vs_rainfall.py",
+    kernel: "python 3.12",
+    heading: "Does weekly rainfall explain yield?",
+    sub: "Pinned to snapshot 41 so the numbers hold still.",
+    cells: [
+      {
+        label: "python",
+        code: [
+          "df = outpost.table(\"clean.join_weather\", snapshot=41)",
+          "df.group_by(\"crop\").yield_kg.mean()",
+        ],
+        output: "bars",
+        bars: [
+          { name: "potato", value: "530.2", width: 100 },
+          { name: "cabbage", value: "404.8", width: 76 },
+          { name: "carrot", value: "288.5", width: 54 },
+        ],
+      },
+      {
+        label: "python",
+        code: ['m = ols("yield_kg ~ rain_mm + crop", df).fit()'],
+        output: "table",
+        tableHead: ["term", "coef", "p"],
+        tableRows: [
+          ["rain_mm", "18.7", "0.004"],
+          ["crop[potato]", "104.9", "0.012"],
+        ],
+        alignRight: [1, 2],
+      },
+      {
+        label: "python",
+        code: ["outpost.log(model=m, r2=m.rsquared)"],
+        output: "line",
+        outputText: "✓ logged as run 7",
+      },
+    ],
+    side: "experiments",
+    caption: "Scientists: model on a pinned snapshot and log every run.",
+  },
+};
+
+// Tiny server-side syntax highlighter: keywords, functions, strings/refs, comments.
+function esc(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function highlight(line: string): string {
+  let out = esc(line);
+  out = out.replace(/(--|#).*$/, (m) => `<span class="tok-com">${m}</span>`);
+  out = out.replace(/'[^']*'|"[^"]*"/g, (m) => `<span class="tok-str">${m}</span>`);
+  out = out.replace(/\b(avg|lower|min|max|sum|count|try_cast|date_trunc|trim|mean|ols|log|commit|group_by|export|table|agg|to_pandas|fit|rsquared|bar)\b/g, (m) => `<span class="tok-fn">${m}</span>`);
+  out = out.replace(/\b(select|from|where|group|by|order|desc|as|join|using|def|return|import|with|for|not|and|or|in|is)\b/g, (m) => `<span class="tok-kw">${m}</span>`);
+  out = out.replace(/\b(ref|outpost|analytics|clean|snap|exports|raw|blocks|notebooks|pipelines|sync)\b/g, (m) => `<span class="tok-ref">${m}</span>`);
+  return out;
+}
+
+const personaMeta = {
+  da: { label: "Data analyst", hint: "Search queries, dashboards, exports…", ms: "0.2" },
+  de: { label: "Data engineer", hint: "Search tables, blocks, runs…", ms: "0.4" },
+  ds: { label: "Data scientist", hint: "Search notebooks, models, experiments…", ms: "1.1" },
+};
+---
+
+<div class="hero-demo" data-hero-demo>
+  <div class="demo-controls">
+    <div class="role-switch" role="group" aria-label="Show Outpost for">
+      {Object.entries(personaMeta).map(([key, p], i) => (
+        <button
+          type="button"
+          class="role-btn"
+          data-role={key}
+          aria-pressed={i === 0 ? "true" : "false"}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+    <button type="button" class="demo-toggle" data-hero-toggle aria-pressed="false">
+      Pause demo
+    </button>
+  </div>
+
+  <div class="notebook-frame">
+    {Object.entries(personas).map(([key, nb], pi) => (
+      <div class="persona" data-persona={key} hidden={pi !== 0}>
+        <div class="nb-header">
+          <div class="nb-title">
+            <span class="nb-name">{nb.title}</span>
+            <span class="nb-path">{nb.path}</span>
+          </div>
+          <div class="nb-actions">
+            <span class="kernel" role="status">python 3.12 · idle</span>
+            <button type="button" class="run-btn" data-run={key} aria-label={`Run all for ${personaMeta[key as keyof typeof personaMeta].label}`}>
+              Run all
+            </button>
+          </div>
+        </div>
+        <div class="nb-body">
+          <div class="nb-doc">
+            <div class="md-cell">
+              <span class="gutter" aria-hidden="true"></span>
+              <div class="md-text">
+                <h3 class="md-heading">{nb.heading}</h3>
+                <p class="md-sub">{nb.sub}</p>
+              </div>
+            </div>
+            {nb.cells.map((cell, ci) => (
+              <div class="cell-block" data-cell={ci}>
+                <div class="cell-row">
+                  <span class="gutter" aria-hidden="true" data-count={ci}></span>
+                  <div class="cell">
+                    <div class="cell-label">{cell.label}</div>
+                    <pre class="cell-code">{cell.code.map((line, li) => <span class="cl" set:html={highlight(line)} />)}</pre>
+                  </div>
+                </div>
+                <div class="out-row">
+                  <span class="gutter" aria-hidden="true"></span>
+                  <div class="output" data-output={ci} aria-live="polite"></div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <aside class="nb-side" data-side={nb.side}>
+            <HeroSide />
+          </aside>
+        </div>
+      </div>
+    ))}
+  </div>
+  <p class="demo-caption" data-caption>{personas.da.caption}</p>
+</div>
+
+---
+
+<style>
+  .hero-demo {
+    width: 100%;
+    margin-top: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .role-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 0.0625rem solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--bg);
+  }
+  .role-btn {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 0.375rem;
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+    border: 0.0625rem solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+  }
+  .role-btn[aria-pressed="true"] {
+    border-color: var(--border-strong);
+    background: var(--control-on);
+    color: var(--text);
+  }
+  .demo-toggle {
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border-radius: 0.375rem;
+    border: 0.0625rem solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+  }
+  .demo-toggle:hover { color: var(--text); }
+
+  .notebook-frame {
+    width: 100%;
+    border: 0.0625rem solid var(--border-strong);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--surface-raised);
+    overflow: hidden;
+    text-align: left;
+  }
+  .persona {
+    display: flex;
+    flex-direction: column;
+    height: 40rem;
+  }
+  .persona[hidden] { display: none; }
+
+  .nb-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .nb-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.875rem;
+    min-width: 0;
+  }
+  .nb-name {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    color: var(--text);
+  }
+  .nb-path {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .nb-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .kernel {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .run-btn {
+    min-height: 2.75rem;
+    min-width: 7.5rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-sm);
+    border: 0.0625rem solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font: 500 1rem var(--font-sans);
+    cursor: pointer;
+  }
+  .run-btn:hover { border-color: var(--text-subtle); }
+
+  .nb-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-wrap: wrap;
+    overflow-y: auto;
+  }
+  .nb-doc {
+    flex: 999 1 34rem;
+    min-width: 0;
+    padding: 1.25rem 1.25rem 1.25rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+  .md-cell { display: flex; gap: 0.875rem; }
+  .md-text { flex: 1; padding: 0 0.875rem; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+  .md-heading {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .md-sub {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .cell-block { display: flex; flex-direction: column; gap: 0.375rem; }
+  .cell-row, .out-row { display: flex; gap: 0.875rem; }
+  .gutter {
+    flex: 0 0 3.5rem;
+    padding-top: 0.5rem;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+    white-space: nowrap;
+  }
+  .cell {
+    flex: 1;
+    min-width: 0;
+    border-radius: var(--radius-sm);
+    background: var(--cell);
+    box-shadow: inset 0.1875rem 0 0 transparent;
+    transition: box-shadow 0.3s;
+  }
+  .cell.running { box-shadow: inset 0.1875rem 0 0 var(--accent); }
+  .cell-label {
+    padding: 0.4375rem 0.875rem 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .cell-code {
+    margin: 0;
+    padding: 0.375rem 0.875rem 0.5625rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--code-text);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .cl { display: block; }
+  .tok-kw { color: var(--text); font-weight: 500; }
+  .tok-fn { color: var(--info); }
+  .tok-str, .tok-ref { color: var(--success); }
+  .tok-com { color: var(--text-subtle); }
+
+  .output {
+    flex: 1;
+    min-width: 0;
+    padding-left: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--code-text);
+    transition: opacity 0.3s;
+    min-height: 1.6em;
+  }
+  .output:empty::before { content: ""; }
+  .out-table {
+    border-collapse: collapse;
+    min-width: 100%;
+    font-size: 1rem;
+  }
+  .out-table th {
+    padding: 0.25rem 0.625rem;
+    font-weight: 400;
+    color: var(--text-subtle);
+    text-align: left;
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .out-table td {
+    padding: 0.25rem 0.625rem;
+    border-bottom: 0.0625rem solid var(--cell-deep);
+    text-align: left;
+  }
+  .out-table .num { text-align: right; }
+  .out-line { display: block; }
+  .out-line .ok { color: var(--success); }
+  .out-bars { display: flex; flex-direction: column; gap: 0.1875rem; }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.1875rem 0;
+  }
+  .bar-name {
+    width: 5rem;
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-track {
+    flex: 1;
+    height: 0.75rem;
+    border-radius: 0.125rem;
+    background: var(--cell-deep);
+    overflow: hidden;
+  }
+  .bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0.125rem;
+    background: var(--info);
+  }
+  .bar-value {
+    width: 3.5rem;
+    text-align: right;
+  }
+  .bar-name.wide { width: 8.5rem; }
+
+  .nb-side {
+    flex: 1 1 17rem;
+    min-width: 0;
+    border-left: 0.0625rem solid var(--border);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .nb-side > div { display: none; }
+  .nb-side[data-side="schema"] > .side-schema,
+  .nb-side[data-side="lineage"] > .side-lineage,
+  .nb-side[data-side="experiments"] > .side-exp { display: flex; flex-direction: column; gap: 0.875rem; }
+  .side-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .side-sub {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .schema-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .schema-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    border-bottom: 0.0625rem solid var(--cell-deep);
+  }
+  .schema-list .col { color: var(--text); }
+  .schema-list .type { color: var(--text-subtle); }
+  .side-note {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+
+  .lineage {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lineage li {
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    padding-bottom: 0.875rem;
+  }
+  .lineage li::before {
+    content: "";
+    position: absolute;
+    left: 0.34rem;
+    top: 1.1rem;
+    bottom: -0.5rem;
+    width: 0.0625rem;
+    background: var(--border-strong);
+  }
+  .lineage li:last-child::before { display: none; }
+  .lineage-dot {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-top: 0.3rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 0.125rem solid var(--border-strong);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .lineage-dot.done {
+    background: var(--success);
+    border-color: var(--success);
+  }
+  .lineage-dot.running {
+    background: var(--bg);
+    border-color: var(--text);
+  }
+  .lineage-label {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+  }
+  .lineage-label .name { color: var(--text); }
+  .lineage-label .kind { color: var(--text-subtle); }
+
+  .exp-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--code-text);
+  }
+  .exp-table th {
+    text-align: left;
+    font-weight: 400;
+    padding-bottom: 0.25rem;
+    color: var(--text-subtle);
+  }
+  .exp-table td {
+    padding: 0.3125rem 0;
+    border-bottom: 0.0625rem solid var(--cell-deep);
+  }
+  .exp-table .num { text-align: right; }
+  .exp-table .new td { color: var(--text); }
+
+  .demo-caption {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+</style>
+
+<script>
+  // Render static content into each persona's outputs once the DOM is ready.
+  // The demo script (below) then drives execution counts and visibility.
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll<HTMLElement>("[data-hero-demo]").forEach((root) => {
+      root.querySelectorAll<HTMLElement>(".persona").forEach((persona) => {
+        const key = persona.dataset.persona;
+        persona.querySelectorAll<HTMLElement>(".cell-block").forEach((block) => {
+          const ci = Number(block.dataset.cell);
+          const out = block.querySelector<HTMLElement>(`.output[data-output="${ci}"]`);
+          if (!out) return;
+          const spec = OUTPUT_SPECS[key]?.[ci];
+          if (spec) out.innerHTML = spec;
+        });
+      });
+    });
+  });
+
+  const OUTPUT_SPECS: Record<string, string[]> = {
+    da: [
+      `<table class="out-table"><thead><tr><th>barangay</th><th class="num">avg_yield</th></tr></thead><tbody><tr><td>[BARANGAY A]</td><td class="num">512.4</td></tr><tr><td>[BARANGAY B]</td><td class="num">414.9</td></tr><tr><td>[BARANGAY C]</td><td class="num">338.2</td></tr></tbody></table>`,
+      `<div class="out-bars"><div class="bar-row"><span class="bar-name wide">[BARANGAY A]</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-value">512.4</span></div><div class="bar-row"><span class="bar-name wide">[BARANGAY B]</span><span class="bar-track"><span class="bar-fill" style="width:81%"></span></span><span class="bar-value">414.9</span></div><div class="bar-row"><span class="bar-name wide">[BARANGAY C]</span><span class="bar-track"><span class="bar-fill" style="width:66%"></span></span><span class="bar-value">338.2</span></div><div class="bar-row"><span class="bar-name wide">[BARANGAY D]</span><span class="bar-track"><span class="bar-fill" style="width:52%"></span></span><span class="bar-value">266.0</span></div></div>`,
+      `<span class="out-line"><span class="ok">✓</span> 4 rows written to exports/harvest.csv</span>`,
+    ],
+    de: [
+      `<span class="out-line"><span class="ok">✓</span> not_null(plot_id) · yield_kg &gt;= 0 · 1,251 rows</span>`,
+      `<table class="out-table"><thead><tr><th>plot_id</th><th>crop</th><th class="num">yield_kg</th><th class="num">rain_mm</th></tr></thead><tbody><tr><td>P-0117</td><td>cabbage</td><td class="num">412.0</td><td class="num">6.8</td></tr><tr><td>P-0203</td><td>potato</td><td class="num">530.2</td><td class="num">9.1</td></tr></tbody></table>`,
+      `<span class="out-line"><span class="ok">✓</span> snapshot 41 committed · schedule nightly 02:00</span>`,
+    ],
+    ds: [
+      `<div class="out-bars"><div class="bar-row"><span class="bar-name">potato</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="bar-value">530.2</span></div><div class="bar-row"><span class="bar-name">cabbage</span><span class="bar-track"><span class="bar-fill" style="width:76%"></span></span><span class="bar-value">404.8</span></div><div class="bar-row"><span class="bar-name">carrot</span><span class="bar-track"><span class="bar-fill" style="width:54%"></span></span><span class="bar-value">288.5</span></div></div>`,
+      `<table class="out-table"><thead><tr><th>term</th><th class="num">coef</th><th class="num">p</th></tr></thead><tbody><tr><td>rain_mm</td><td class="num">18.7</td><td class="num">0.004</td></tr><tr><td>crop[potato]</td><td class="num">104.9</td><td class="num">0.012</td></tr></tbody></table>`,
+      `<span class="out-line"><span class="ok">✓</span> logged as run 7</span>`,
+    ],
+  };
+
+  // Persona switching + phase stepping.
+  type PersonaKey = "da" | "de" | "ds";
+  const ORDER: PersonaKey[] = ["da", "de", "ds"];
+  const STEP_MS = 1100;
+
+  interface DemoState {
+    persona: PersonaKey;
+    phase: number; // 0..7 across 3 cells: cell i runs at phases 3i..3i+2
+    playing: boolean;
+    auto: boolean;
+    running: boolean;
+  }
+
+  function initDemo(root: HTMLElement) {
+    const state: DemoState = { persona: "da", phase: 0, playing: true, auto: true, running: false };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      state.playing = false;
+      state.phase = 9; // finished state: all cells done
+    }
+
+    const personaEls = root.querySelectorAll<HTMLElement>(".persona");
+    const roleBtns = root.querySelectorAll<HTMLButtonElement>(".role-btn");
+    const toggleBtn = root.querySelector<HTMLButtonElement>("[data-hero-toggle]");
+    const caption = root.querySelector<HTMLElement>("[data-caption]");
+    const captions: Record<PersonaKey, string> = {
+      da: "Analysts: query a versioned table, chart it, export it.",
+      de: "Engineers: every SQL cell is a tested pipeline block, and lineage updates as cells run.",
+      ds: "Scientists: model on a pinned snapshot and log every run.",
+    };
+
+    function currentPersona(): HTMLElement | null {
+      return root.querySelector<HTMLElement>(`.persona[data-persona="${state.persona}"]`);
+    }
+
+    function render() {
+      const persona = currentPersona();
+      if (!persona) return;
+      const ph = state.phase;
+      const playing = state.playing;
+
+      // persona visibility
+      personaEls.forEach((el) => {
+        el.hidden = el.dataset.persona !== state.persona;
+      });
+      roleBtns.forEach((b) => {
+        b.setAttribute("aria-pressed", b.dataset.role === state.persona ? "true" : "false");
+      });
+      if (caption) caption.textContent = captions[state.persona];
+      if (toggleBtn) {
+        toggleBtn.textContent = playing ? "Pause demo" : "Play demo";
+        toggleBtn.setAttribute("aria-pressed", playing ? "false" : "true");
+      }
+
+      // kernel status
+      const kernel = persona.querySelector<HTMLElement>(".kernel");
+      const busy = playing && ph < 9;
+      if (kernel) kernel.textContent = `python 3.12 · ${busy ? "busy" : "idle"}`;
+
+      // cells: 3 cells, phases 0-2 cell0, 3-5 cell1, 6-8 cell2; phase>=9 all done
+      persona.querySelectorAll<HTMLElement>(".cell-block").forEach((block, ci) => {
+        const cellPhase = ph - ci * 3;
+        const gutter = block.querySelector<HTMLElement>(".gutter");
+        const cell = block.querySelector<HTMLElement>(".cell");
+        const output = block.querySelector<HTMLElement>(".output");
+        const isRunning = playing && cellPhase === 0;
+        const isDone = ph >= (ci + 1) * 3;
+        const isPending = ph < ci * 3;
+
+        if (gutter) {
+          gutter.textContent = isRunning ? "[*]" : isDone ? `[${ci + 1}]` : "[ ]";
+        }
+        if (cell) cell.classList.toggle("running", isRunning);
+        if (output) {
+          output.style.opacity = isDone || isRunning ? "1" : "0";
+          // outputs are pre-rendered; hide pending ones
+          output.style.visibility = isPending ? "hidden" : "visible";
+        }
+      });
+
+      // side panels
+      renderSide(persona, ph, playing);
+    }
+
+    function renderSide(persona: HTMLElement, ph: number, playing: boolean) {
+      const side = persona.querySelector<HTMLElement>(".nb-side");
+      if (!side) return;
+
+      if (state.persona === "da") {
+        const note = side.querySelector<HTMLElement>("[data-da-note]");
+        if (note) {
+          const done = ph >= 9;
+          note.textContent = done ? "✓ exports/harvest.csv · 4 rows" : "no exports yet";
+          note.style.opacity = done || playing ? "1" : "0.4";
+        }
+      } else if (state.persona === "de") {
+        const dots = side.querySelectorAll<HTMLElement>(".lineage-dot");
+        // dots: sources always done; cell1 done at ph>=3, cell2 at ph>=6, snapshot at ph>=9
+        const thresholds = [0, 0, 3, 6, 9];
+        dots.forEach((d, i) => {
+          const t = thresholds[i] ?? 0;
+          const isDone = ph >= t;
+          const isRunning = playing && ph === t && t > 0;
+          d.classList.toggle("done", isDone);
+          d.classList.toggle("running", isRunning);
+        });
+      } else if (state.persona === "ds") {
+        const run7 = side.querySelector<HTMLElement>("[data-run7]");
+        if (run7) {
+          const show = ph >= 9;
+          run7.style.opacity = show ? "1" : "0";
+        }
+      }
+    }
+
+    function step() {
+      if (!state.playing) return;
+      state.phase += 1;
+      if (state.phase > 9) {
+        if (state.auto) {
+          state.phase = 0;
+          const idx = ORDER.indexOf(state.persona);
+          state.persona = ORDER[(idx + 1) % ORDER.length];
+        } else {
+          state.phase = 9;
+          state.playing = false;
+        }
+      }
+      render();
+    }
+
+    // timers
+    let heroTimer: number | null = null;
+    function startHero() {
+      if (heroTimer) return;
+      heroTimer = window.setInterval(step, STEP_MS);
+    }
+    function stopHero() {
+      if (heroTimer) {
+        clearInterval(heroTimer);
+        heroTimer = null;
+      }
+    }
+
+    // role buttons
+    roleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.role as PersonaKey;
+        if (key === state.persona) return;
+        state.persona = key;
+        state.phase = 0;
+        state.auto = false;
+        state.playing = true;
+        render();
+        startHero();
+      });
+    });
+
+    // pause/play
+    toggleBtn?.addEventListener("click", () => {
+      state.playing = !state.playing;
+      if (state.playing && state.phase >= 9) state.phase = 0;
+      render();
+      if (state.playing) startHero(); else stopHero();
+    });
+
+    // run all per persona
+    root.querySelectorAll<HTMLButtonElement>("[data-run]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.run as PersonaKey;
+        state.persona = key;
+        state.phase = 0;
+        state.auto = false;
+        state.playing = true;
+        render();
+        startHero();
+      });
+    });
+
+    render();
+    if (state.playing) startHero();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-hero-demo]").forEach(initDemo);
+</script>

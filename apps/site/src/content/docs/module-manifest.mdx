@@ -1,0 +1,22 @@
+---
+title: Module manifest
+description: module.yaml for optional add-on modules.
+order: 15
+group: "Reference"
+---
+
+Modules extend a node with optional capabilities: ingest connectors, export formats, extra kernels.
+
+A module ships a `module.yaml` manifest:
+
+```yaml
+name: geo-ingest
+version: 0.1.0
+description: Ingest GeoPackage layers as tables
+requires:
+  ram_mb: 512
+```
+
+Install from Settings › Modules. Toggling a module updates the RAM estimate on the System panel. Modules run inside the node's container boundary; they cannot reach the network unless the node has a link.
+
+[BRACKET: module repository location and signing policy]

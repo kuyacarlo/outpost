@@ -1,0 +1,100 @@
+---
+import Logo from "./Logo.astro";
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <Logo size={22} />
+        <span class="footer-wordmark">Outpost</span>
+      </div>
+      <p class="footer-note">Made in the Philippines for the last mile.</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <p class="footer-head">Product</p>
+        <a href="/#platform" class="footer-link">Platform</a>
+        <a href="/#deploy" class="footer-link">Deploy</a>
+        <a href="/#faq" class="footer-link">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-head">Developers</p>
+        <a href="/docs/" class="footer-link">Docs</a>
+        <a href="/#code" class="footer-link">Examples</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-head">Contact</p>
+        <span class="footer-static">[CONTACT EMAIL]</span>
+        <a href="/pilot" class="footer-link">Pilot program</a>
+        <a href="/privacy" class="footer-link">Privacy</a>
+        <a href="/terms" class="footer-link">Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 0.0625rem solid var(--border);
+  }
+  .footer-inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+  .footer-brand {
+    flex: 1 1 16.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .footer-wordmark {
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: -0.03em;
+  }
+  .footer-note {
+    margin: 0;
+    color: var(--text-subtle);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 17.5rem;
+  }
+  .footer-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4rem;
+    font-size: 1rem;
+  }
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .footer-head {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-subtle);
+  }
+  .footer-link {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .footer-link:hover {
+    color: var(--text);
+  }
+  .footer-static {
+    color: var(--text-muted);
+  }
+</style>

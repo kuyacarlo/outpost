@@ -1,0 +1,38 @@
+---
+title: CLI
+description: outpost commands for runs, sync and bundles.
+order: 12
+group: "Reference"
+---
+
+The `outpost` CLI runs on the node or any machine that can reach it.
+
+## Run
+
+```bash
+$ outpost run highland_crop_survey
+  ✓ clean_survey     1,251 rows   0.3s
+  ✓ join_weather     1,251 rows   0.4s
+  ✓ yield_model      r2 logged    1.1s
+  snapshot 41 committed
+```
+
+## Sync
+
+```bash
+$ outpost sync --to s3://campus-lake
+$ outpost sync --to usb:/media/field-ssd
+```
+
+## Bundles
+
+```bash
+$ outpost bundle create --target /media/usb
+$ outpost install --offline   # on the node, from a bundle drive
+```
+
+## Other commands
+
+- `outpost tables list` shows namespaces, tables and snapshot counts.
+- `outpost pipeline show <name>` prints the resolved DAG.
+- `outpost logs <run-id>` tails a run's cell outputs.

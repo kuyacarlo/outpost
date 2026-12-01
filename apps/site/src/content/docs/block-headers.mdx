@@ -1,0 +1,25 @@
+---
+title: Block headers
+description: "@materialize, @test and @depends_on annotations."
+order: 14
+group: "Reference"
+---
+
+Block headers are comment lines at the top of a `.sql` or `.py` file.
+
+## SQL headers
+
+```sql
+-- @materialize: table
+-- @test: not_null(plot_id)
+-- @test: yield_kg >= 0
+-- @depends_on: other_block
+```
+
+- `@materialize: table`: write the result as a versioned table. Without it the result is a preview only.
+- `@test: <assertion>`: run after the block. `not_null(col)` and `col >= value` are supported.
+- `@depends_on: <name>`: force a DAG edge when `ref()` cannot express it.
+
+## Python headers
+
+Python blocks take dependencies as `run()` arguments, so `@depends_on` is rarely needed. `@materialize` and `@test` work the same way.

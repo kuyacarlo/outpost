@@ -1,0 +1,121 @@
+.row {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.count {
+  flex: 0 0 var(--gutter);
+  padding-top: 0.625rem;
+  text-align: right;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.cellCol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.cell {
+  border-radius: var(--radius-sm);
+  background: var(--cell);
+  min-width: 0;
+}
+
+.active .cell {
+  box-shadow: inset 0.1875rem 0 0 var(--accent);
+}
+
+.running .cell {
+  box-shadow: inset 0.1875rem 0 0 var(--accent);
+}
+
+.error .cell {
+  box-shadow: inset 0.1875rem 0 0 var(--danger);
+}
+
+.stale .cell {
+  box-shadow: inset 0.1875rem 0 0 var(--text-subtle);
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.5rem 1rem 0;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text-subtle);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labelRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.runningDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.body {
+  padding: 0.625rem 1rem 0.75rem;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.body pre {
+  margin: 0;
+  white-space: pre;
+}
+
+/* Output sits on the page ground; min-height keeps runs from shifting layout. */
+.output {
+  min-height: 2.75rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runningDot {
+    animation: none;
+  }
+}

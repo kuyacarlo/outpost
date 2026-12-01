@@ -1,0 +1,46 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.pop {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: min(26rem, 90vw);
+  box-sizing: border-box;
+  padding: 0.875rem;
+  border: 0.0625rem solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.commandRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: var(--font-family-mono);
+  font-size: 1rem;
+}
+
+.prompt {
+  color: var(--text-subtle);
+}
+
+.command {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.copy {
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+}
