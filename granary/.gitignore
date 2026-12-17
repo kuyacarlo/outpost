@@ -1,0 +1,19 @@
+# Binaries
+/bin/
+/dist/
+
+# Local data
+/data/
+*.db
+*.sqlite*
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
