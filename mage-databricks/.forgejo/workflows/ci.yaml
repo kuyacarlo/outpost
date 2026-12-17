@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  pipeline:
+    runs-on: native
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pre-flight Artifact Policy (Lenient Warning)
+        run: |
+          echo "=== Step 1: Pre-flight Audit (Lenient Warning) ==="
+          DOC_ONLY_ARTIFACTS=$(git ls-files | grep -E '(^|/)docs/dist/|(^|/)docs/node_modules/|(^|/)\.astro/' || true)
+          if [ -n "$DOC_ONLY_ARTIFACTS" ]; then
+            echo "::warning title=Doc Artifacts Detected::$DOC_ONLY_ARTIFACTS"
+            echo "WARNING: Tracked documentation build artifacts detected in git tree."
+          else
+            echo "✓ Pre-flight passed: Clean repository state."
+          fi
+
+      - name: Run Go Vet, Tests & Build (Control Plane Gateway & DAG Engine)
+        run: |
+          go vet ./...
+          go test ./...
+          go build ./...
+
+      - name: Run Python Worker Tests (Data Plane Worker Engine)
+        run: |
+          PYTHONPATH=. python3 -m pytest pkg/worker/ examples/python_pipeline/ -v
+
+      - name: Strict Fail-Fast Policy Enforcement
+        run: |
+          echo "=== Step 4: Strict Final Policy Verification ==="
+          DOC_ONLY_ARTIFACTS=$(git ls-files | grep -E '(^|/)docs/dist/|(^|/)docs/node_modules/|(^|/)\.astro/' || true)
+          if [ -n "$DOC_ONLY_ARTIFACTS" ]; then
+            echo "ERROR: Tracked doc-only build artifacts violate repository cleanliness standards:"
+            echo "$DOC_ONLY_ARTIFACTS"
+            echo "Failing fast..."
+            exit 1
+          fi
+          echo "✓ Strict policy passed: No forbidden doc artifacts tracked."
