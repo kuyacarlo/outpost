@@ -12,15 +12,20 @@ jurisdictions: [PH]          # Data Privacy Act 2012 (RA 10173); NCIP FPIC / PHR
 stack:
   framework: "Astro (site) + React/TS/Vite (console)"   # from build handoff
   backend: "FastAPI + Postgres"                         # from earlier architecture research, not yet confirmed
-  auth: unknown
+  auth: "local accounts (owner default 2026-11-24)"
   db: "Postgres (metadata) + DuckDB/Iceberg (lakehouse)"
   deploy: "Podman on a single x86 node; USB update bundles"
 unknowns:
-  - auth: local accounts only, or OIDC to the campus IdP when online?
-  - email: nodes are offline, so how do verification and password reset reach users? (admin-issued reset codes?)
-  - license: AGPL vs Apache-2.0 for the server (placeholder [LICENSE] on the site)
-  - telemetry: confirm "none, ever" so the site can say so
-  - backup target: second local disk, USB, or hub-only?
-  - HTTPS on a LAN with no internet: local CA shipped in the bundle, or HTTP on a trusted LAN?
-  - does the marketing site collect pilot-form submissions, and where are they stored?
+  - email: nodes are offline, so password reset uses admin-issued reset codes (as drawn); confirm no email path is needed
+owner_answers:               # asked 2026-11-24; owner: "most free license; defaults for the rest"
+  auth: local accounts only          # default; campus IdP (OIDC) deferred
+  lockout: {attempts: 5, minutes: 15} # default; mockup says 15 min
+  license: Apache-2.0                # owner: most permissive, free for others to use fully
+  telemetry: none_ever               # default; privacy page may say so
+  backup_target: [second_disk, usb]  # default (offline-first); hub copy optional when online
+  lan_https: local_ca                # default: node ships a local CA in the install/USB bundle; HTTP not offered
+  pilot_submissions: "[PILOT ENDPOINT]" # default: mocked this pass; destination stays a visible placeholder until a host exists
+  type_floor: 1rem                   # default
+  notebook_format: py_cell_markers   # default: plain .py (and .sql) with cell markers, outputs stored separately
+  remote_repo: none                  # default: none; orchestrator asks before adding one or pushing
 attestations: {}             # human-only, e.g. last_restore_test: 2026-12-01
