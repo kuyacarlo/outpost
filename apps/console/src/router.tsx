@@ -23,6 +23,7 @@ import { SyncPage } from "./routes/Sync";
 import { SettingsPage } from "./routes/Settings";
 import { Error500Page } from "./routes/Error500";
 import { NotFoundPage } from "./routes/NotFound";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const PUBLIC_PATHS = ["/login", "/500", "/404"];
 
@@ -59,9 +60,9 @@ function AuthGate() {
 
 const rootRoute = createRootRoute({
   component: () => (
-    <>
+    <ErrorBoundary>
       <AuthGate />
-    </>
+    </ErrorBoundary>
   ),
 });
 

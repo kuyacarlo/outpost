@@ -61,11 +61,12 @@ function RunAllButton() {
     if (busy) return;
     setBusy(true);
     try {
-      const res = await api.get<{ data: { id: string }[] }>("/api/pipelines");
-      await Promise.all(
-        (res.data ?? []).map((p) => api.post(`/api/pipelines/${p.id}/run`, {})),
+      const res = await api.get<{ id: string }[]>("/api/pipelines");
+      const results = await Promise.allSettled(
+        res.map((p) => api.post(`/api/pipelines/${p.id}/run`, {})),
       );
-      setLabel(`Queued ${(res.data ?? []).length} pipelines`);
+      const queued = results.filter((r) => r.status === "fulfilled").length;
+      setLabel(`Queued ${queued} of ${res.length} pipelines`);
     } catch {
       setLabel("Run all pipelines");
     } finally {

@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useParams, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@outpost/ui";
 import { api } from "../api/client";
+import { backendIsReal } from "../api/mode";
 import { NotebookView } from "../components/NotebookView";
 import { LineageRailView } from "../components/LineageBits";
 import { useRunEngine } from "../run/useRunEngine";
@@ -24,6 +25,9 @@ export function PipelineDetailPage() {
   const [askA, setAskA] = useState<string | null>(null);
   const [askBusy, setAskBusy] = useState(false);
   const [lineageLive, setLineageLive] = useState<Record<string, LineageNode["status"]> | undefined>();
+  const [realRunning, setRealRunning] = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   // Map lineage nodes to cell-ish statuses: pending → running → done while engine runs.
   const liveStatus = useMemo(() => {
@@ -40,7 +44,40 @@ export function PipelineDetailPage() {
     return next;
   }, [pipeline, engine.running, lineageLive]);
 
+  const runReal = async () => {
+    setRealRunning(true);
+    setRunError(null);
+    try {
+      const res = await api.post<{ run_id?: string }>(`/api/pipelines/${id}/run`, {});
+      const runId = res?.run_id;
+      if (runId) {
+        const deadline = Date.now() + 15 * 60 * 1000;
+        for (;;) {
+          await new Promise((r) => setTimeout(r, 1000));
+          try {
+            const run = await api.get<{ status: string }>(`/api/runs/${runId}`);
+            await queryClient.invalidateQueries({ queryKey: ["pipeline", id] });
+            if (["passed", "failed", "cancelled"].includes(run.status)) break;
+          } catch {
+            break;
+          }
+          if (Date.now() > deadline) break;
+        }
+      }
+      await queryClient.invalidateQueries();
+    } catch (e) {
+      setRunError(e instanceof Error ? e.message : "Run failed");
+    } finally {
+      setRealRunning(false);
+    }
+  };
+
   const runPipeline = () => {
+    if (backendIsReal()) {
+      void runReal();
+      return;
+    }
+    void api.post(`/api/pipelines/${id}/run`, {}).catch(() => undefined);
     engine.runAll();
     // When run completes, flip stale lineage nodes to done.
     const check = setInterval(() => {
@@ -79,10 +116,11 @@ export function PipelineDetailPage() {
     <>
       <PageHead title={pipeline?.name ?? id}>
         {pipeline ? (
-          <Button variant="primary" onClick={runPipeline} loading={engine.running} minWidth="14rem">
-            {engine.running ? "Running…" : "Run pipeline"}
+          <Button variant="primary" onClick={runPipeline} loading={engine.running || realRunning} minWidth="14rem">
+            {engine.running || realRunning ? "Running…" : "Run pipeline"}
           </Button>
         ) : null}
+        {runError ? <span className="muted" style={{ alignSelf: "center" }}>{runError}</span> : null}
       </PageHead>
 
       <QueryGate

@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "./router";
 import { AuthProvider } from "./auth/AuthContext";
 import { initTheme } from "./theme";
+import { setBackendReal } from "./api/mode";
 
 initTheme();
 
@@ -22,8 +23,21 @@ const queryClient = new QueryClient({
   },
 });
 
+async function realBackendAvailable(): Promise<boolean> {
+  try {
+    const res = await fetch("/api/healthz", { headers: { Accept: "application/json" } });
+    if (!res.ok) return false;
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) return false;
+    const body = (await res.json()) as { ok?: boolean };
+    return body.ok === true;
+  } catch {
+    return false;
+  }
+}
+
 async function enableMocks() {
-  // This pass has no backend; MSW is the API in dev, preview and tests.
+  // MSW is the fallback API when no local backend answers.
   const { worker } = await import("./api/msw/browser");
   await worker.start({ onUnhandledRequest: "bypass" });
 }
@@ -31,8 +45,13 @@ async function enableMocks() {
 const rootEl = document.getElementById("root");
 if (!rootEl) throw new Error("Missing #root");
 
-void enableMocks().then(() => {
-  createRoot(rootEl).render(
+async function boot() {
+  const realBackend = await realBackendAvailable();
+  setBackendReal(realBackend);
+  if (!realBackend) {
+    await enableMocks();
+  }
+  createRoot(rootEl!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
@@ -41,4 +60,6 @@ void enableMocks().then(() => {
       </QueryClientProvider>
     </StrictMode>,
   );
-});
+}
+
+void boot();
