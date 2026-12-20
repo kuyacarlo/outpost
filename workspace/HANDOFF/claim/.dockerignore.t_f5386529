@@ -1,0 +1,39 @@
+# Docker ignore file for Outpost
+
+# Dependencies
+node_modules
+.yarn/cache
+.pnpm-store
+
+# Production artifacts
+dist
+build
+
+# TypeScript
+*.tsbuildinfo
+
+# Tests
+tests
+
+# Documentation
+docs
+
+# Environment
+.env
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Swap
+*.swp
+
+# Cache
+.cache
+
+# Output
+outpost
