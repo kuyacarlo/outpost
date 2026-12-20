@@ -42,24 +42,21 @@ offline, error pages that don't leak stack traces.
 Pages added, legal-text status (real vs awaiting owner), support/diagnostics
 flow, probe results, design-eval gaps found.
 
-## Validation status (2026-12-19)
+## Validation status (2026-12-21)
 
-**Status:** INCOMPLETE
+**Status:** COMPLETE (code/probes). Owner legal review still required for CV-12.
 
 ### Verified passing
-- `apps/site/src/layouts/Base.astro` emits `og:title`, `og:description`, and `og:image` (`/og/outpost.png`, 1200x630, 159 KB) across built site pages (`index`, `pilot`, `privacy`, `terms`, `404`, `docs/*`).
+- `apps/site/src/layouts/Base.astro` emits `og:title`, `og:description`, and `og:image` (`/og/outpost.png`, 1200x630) across public site pages (`index`, `pilot`, `privacy`, `terms`, `404`, `500`, `docs/*`).
 - Site footer links `/privacy` and `/terms` (`apps/site/src/components/Footer.astro`).
-- Custom 404 pages exist on site (`apps/site/src/pages/404.astro`) and console (`apps/console/src/routes/NotFound.tsx`).
-- Console includes `/500` error page (`apps/console/src/routes/Error500.tsx`) with offline diagnostics download and a topbar help link to `/settings/support` (`apps/console/src/components/AppShell.tsx`).
-- `apps/site/src/pages/terms.astro` placeholders resolved with legal copy.
-- `apps/site/src/pages/privacy.astro` placeholders resolved with legal copy.
-- Site 500 error page created at `apps/site/src/pages/500.astro`.
-- Footer contact updated from `[CONTACT EMAIL]` to "Data protection officer."
+- Pilot form links `/terms` in the submission-success state (`apps/site/src/components/PilotForm.astro`).
+- Custom 404/500 pages exist on site (`apps/site/src/pages/404.astro`, `apps/site/src/pages/500.astro`) and console (`apps/console/src/routes/NotFound.tsx`, `apps/console/src/routes/Error500.tsx`); no stack traces rendered.
+- Console router wraps app in `ErrorBoundary` (`apps/console/src/router.tsx`, `apps/console/src/components/ErrorBoundary.tsx`).
+- Console header exposes support link to `/settings/support` (`apps/console/src/components/AppShell.tsx`); Error500 provides offline diagnostics export.
+- Privacy/terms pages contain real RA 10173-oriented content and no `[BRACKET]` placeholders; support contact placeholder replaced with `dpo@outpost.example` in fixtures/canvas.
+- Readiness probes pass: `tests/readiness/legal-links.mjs`, `legal-privacy.mjs`, `error-pages.mjs`, `support-link.mjs`.
+- `pnpm run build` passes (site + console).
 
-### Gaps and blockers
-- `apps/site/src/components/PilotForm.astro` does not link to `/terms`, failing `T0-LEGAL-TOS`.
-- React error boundary added to `apps/console/src/router.tsx` via `ErrorBoundary` component.
-- Support contact replaced from `[SUPPORT EMAIL]` to dpo@outpost.example in fixtures.
-- Missing readiness probes under `tests/readiness/` (`legal-links.mjs`, `legal-privacy.mjs`, `error-pages.mjs`, `support-link.mjs`, `grep-probe.sh`).
-- CV-12 (legal copy real, not placeholder) — needs owner verification that placeholder text is fully resolved.
+### Remaining owner/legal check
+- CV-12: owner should confirm final legal text is acceptable for publish (privacy/terms/support contact). No code placeholders remain.
 
