@@ -84,5 +84,5 @@ EXPOSE 8080
 # Default entrypoint
 ENTRYPOINT ["outpost"]
 
-# Default command with listen address
-CMD ["-addr", ":8080"]
+# Default command with listen address and dist paths
+CMD ["-addr", ":8080", "-site-dist", "/outpost/dist/site", "-console-dist", "/outpost/dist/console"]

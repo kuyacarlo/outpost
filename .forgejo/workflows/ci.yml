@@ -7,63 +7,102 @@ on:
     branches: [main]
 
 jobs:
-  build-test:
+  unit-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
         with:
           version: 10.33.0
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r build
+      - run: pnpm run test:unit
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+  integration-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r build
+      - run: pnpm run test:integration
 
-      - name: Build all packages
-        env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-        run: pnpm -r build
+  e2e-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r build
+      - run: pnpm run test:e2e
 
-      - name: Test all packages
-        env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-        run: pnpm -r test
-
-      - name: Build site (static output)
-        env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-        run: pnpm --filter @outpost/site build
-
-      - name: Build console (vite)
-        env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-        run: pnpm --filter @outpost/console build
-
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r build
       - name: Run offline egress scan
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: node scripts/check-offline.mjs
-
       - name: Run readiness probe
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: node tests/readiness/no-egress.mjs
-
-      - name: Build production Docker image
+      - name: Build Docker/OCI image
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: |
           podman build -t outpost:ci .
-          podman run --rm -p 8080:8080 outpost:ci GET /api/healthz
-          podman run --rm -p 8080:8080 outpost:ci GET /
-
+      - name: Run container for smoke test
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: |
+          podman run -d --rm --name outpost-smoke -p 8080:8080 outpost:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/api/healthz >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "container did not become healthy" >&2
+          podman logs outpost-smoke || true
+          exit 1
+      - name: Smoke test - GET /api/healthz
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: curl -sf http://localhost:8080/api/healthz
+      - name: Smoke test - GET /
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: curl -sf http://localhost:8080/
+      - name: Stop smoke-test container
+        if: always()
+        run: podman rm -f outpost-smoke || true
       - name: Mirror to GitHub Actions workflow (if applicable)
         run: |
           mkdir -p .github/workflows
