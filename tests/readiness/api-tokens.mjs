@@ -8,6 +8,7 @@ const server = await createOutpostServer({
   siteDist: undefined,
   consoleDist: undefined,
 });
+
 const port = await new Promise(resolve => server.listen(0, resolve));
 const base = `http://localhost:${port}`;
 
@@ -49,7 +50,7 @@ async function run() {
     // Create token
     const tokenRes = await fetch(`${base}/api/settings/api-tokens`, {
       method: "POST",
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
         "Cookie": "outpost_session=" + cookie
       },
@@ -80,7 +81,7 @@ async function run() {
 
     const tokenRes = await fetch(`${base}/api/settings/api-tokens`, {
       method: "POST",
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
         "Cookie": "outpost_session=" + cookie
       },
@@ -121,7 +122,7 @@ async function run() {
       server.close();
       return; // Skip if no tokens
     }
-    
+
     const tokenId = listData.data[0].id;
     // Revoke the token
     const revokeRes = await fetch(`${base}/api/settings/api-tokens/${tokenId}/revoke`, {
