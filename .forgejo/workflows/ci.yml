@@ -27,13 +27,31 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build all packages
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
         run: pnpm -r build
 
       - name: Test all packages
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
         run: pnpm -r test
 
       - name: Build site (static output)
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
         run: pnpm --filter @outpost/site build
 
       - name: Build console (vite)
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
         run: pnpm --filter @outpost/console build
+
+      - name: Run offline egress scan
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: node scripts/check-offline.mjs
+
+      - name: Run readiness probe
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: node tests/readiness/no-egress.mjs

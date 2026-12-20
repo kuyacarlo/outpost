@@ -16,9 +16,10 @@ const {
   currentPath = "/",
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://outpost.example.com");
-const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL("/og/outpost.png", site).href;
+// Use relative URLs for offline capability
+const canonical = Astro.url.pathname;
+const ogImage = "/og/outpost.png";
+
 ---
 
 <!doctype html>
@@ -32,7 +33,6 @@ const ogImage = new URL("/og/outpost.png", site).href;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Dark warm default; honor prefers-color-scheme until the user picks.
@@ -42,7 +42,7 @@ const ogImage = new URL("/og/outpost.png", site).href;
         const theme = saved ?? (prefersLight ? "light" : "dark");
         document.documentElement.dataset.theme = theme;
       } catch (e) {
-        document.documentElement.dataset.theme = "dark";
+        document.documentOCLE.data-theme = "dark";
       }
     </script>
   </head>

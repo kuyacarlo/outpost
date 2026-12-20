@@ -8,8 +8,8 @@ import { useAuth } from "../auth/AuthContext";
 import { common } from "@outpost/fixtures";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api/client";
+import { backendIsReal } from "../api/mode";
 import type { SyncQueueItem } from "@outpost/fixtures";
-
 
 const TABS: TopBarTab[] = [
   { label: "Overview", href: "/overview" },
@@ -39,8 +39,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     queryFn: () => api.get<{ queue: SyncQueueItem[] }>("/api/sync"),
   });
   const queued = syncData?.queue.filter((q) => q.status === "queued").length;
+  const isMockMode = !backendIsReal();
+  const demoBadge = isMockMode;
   const tabs = TABS.map((t) =>
-    t.label === "Sync" && queued !== undefined ? { ...t, count: queued } : t,
+    t.label === "Sync" && queued !== undefined
+      ? { ...t, count: queued }
+      : t,
   );
 
   const onHeaderClick = (e: React.MouseEvent) => {
@@ -58,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className={"shell"}>
+    <div className="shell">
       {/* TopBar renders plain anchors; header click handler routes them. */}
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
       <div onClick={onHeaderClick}>
@@ -72,8 +76,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           logoHref="/overview"
           signOutHref="#signout"
         />
+        {demoBadge && (
+          <span
+            className="demo-badge"
+            aria-label="Demo data indicator: mock mode is active"
+          >
+            Demo data
+          </span>
+        )}
       </div>
-      <main className={"main"}>{children}</main>
+      <main className="main">{children}</main>
     </div>
   );
 }

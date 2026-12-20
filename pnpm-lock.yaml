@@ -12,6 +12,8 @@ importers:
         specifier: 1.58.2
         version: 1.58.2
 
+  apps/api: {}
+
   apps/console:
     dependencies:
       '@codemirror/commands':

@@ -84,3 +84,19 @@
     font-size: 1.5rem;
   }
 }
+
+
+/* Demo data badge when running in mock/MSW mode */
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-left: 0.5rem;
+}

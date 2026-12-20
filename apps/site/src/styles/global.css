@@ -1,48 +1,70 @@
 /* Token values come from @outpost/tokens/tokens.css (imported in Base.astro).
- * This file only adds aliases and derived values; no hex literals. */
+ * This file only adds aliases and derived values; no hex literals.
+ * Local @font-face rules for self-hosted @fontsource/* fonts.
+ */
 
-:root {
-  --font-serif: var(--font-family-serif);
-  --font-sans: var(--font-family-sans);
-  --font-mono: var(--font-family-mono);
-
-  /* Derived colors (no hex; mixed from tokens) */
-  --accent-hover: color-mix(in srgb, var(--accent) 82%, var(--text));
-  --cell-deep: color-mix(in srgb, var(--cell) 78%, var(--border));
-  --code-text: color-mix(in srgb, var(--text) 82%, var(--bg));
-  --control-on: color-mix(in srgb, var(--surface) 55%, var(--cell));
-  --selection: color-mix(in srgb, var(--accent) 22%, var(--bg));
-
-  --radius-xl: 0.875rem;
-  --wrap: 77.5rem;
+@font-face {
+  font-family: 'Geist Sans';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/geist-sans/files/geist-sans-latin-400-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-400-normal.woff') format('woff');
+  font-weight: 400;
 }
 
-* { box-sizing: border-box; }
-
-html { color-scheme: dark; }
-html[data-theme="light"] { color-scheme: light; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.6;
+@font-face {
+  font-family: 'Geist Sans';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/geist-sans/files/geist-sans-latin-500-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-500-normal.woff') format('woff');
+  font-weight: 500;
 }
 
-::selection { background: var(--selection); }
-
-a { color: var(--accent); text-decoration: none; }
-a:hover { color: var(--accent-hover); }
-
-h1, h2, h3 { font-weight: 600; text-wrap: balance; }
-p { text-wrap: pretty; }
-kbd { font-family: var(--font-mono); }
-
-code {
-  font-family: var(--font-mono);
-  font-size: 1rem;
+@font-face {
+  font-family: 'Geist Sans';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/geist-sans/files/geist-sans-latin-600-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-600-normal.woff') format('woff');
+  font-weight: 600;
 }
 
-button { font: inherit; }
+@font-face {
+  font-family: 'Geist Sans';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/geist-sans/files/geist-sans-latin-700-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-700-normal.woff') format('woff');
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/geist-mono/files/geist-mono-latin-400-normal.woff2') format('woff2'), url('../public/fonts/geist-mono/files/geist-mono-latin-400-normal.woff') format('woff');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/geist-mono/files/geist-mono-latin-500-normal.woff2') format('woff2'), url('../public/fonts/geist-mono/files/geist-mono-latin-500-normal.woff') format('woff');
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/newsreader/files/newsreader-latin-400-normal.woff2') format('woff2'), url('../public/fonts/newsreader/files/newsreader-latin-400-normal.woff') format('woff');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  src: url('../public/fonts/newsreader/files/newsreader-latin-500-normal.woff2') format('woff2'), url('../public/fonts/newsreader/files/newsreader-latin-500-normal.woff') format('woff');
+  font-weight: 500;
+}
+
+/* Derived colors (no hex; mixed from tokens) */
