@@ -55,3 +55,16 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: node tests/readiness/no-egress.mjs
+
+      - name: Build production Docker image
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: |
+          podman build -t outpost:ci .
+          podman run --rm -p 8080:8080 outpost:ci GET /api/healthz
+          podman run --rm -p 8080:8080 outpost:ci GET /
+
+      - name: Mirror to GitHub Actions workflow (if applicable)
+        run: |
+          mkdir -p .github/workflows
+          cp .forgejo/workflows/ci.yml .github/workflows/ci.yml
