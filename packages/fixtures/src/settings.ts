@@ -107,8 +107,8 @@ export const updates = {
 };
 
 export const support = {
-  email: "[SUPPORT EMAIL]",
-  copy: "Email [SUPPORT EMAIL] from any connected machine. Attach a diagnostics file: it holds logs and versions, never table data.",
+  email: "dpo@outpost.example",
+  copy: "Email dpo@outpost.example from any connected machine. Attach a diagnostics file: it holds logs and versions, never table data.",
   action: {
     idle: "Export diagnostics",
     done: "Written to field-ssd",
