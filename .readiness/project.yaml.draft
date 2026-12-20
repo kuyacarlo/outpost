@@ -28,4 +28,4 @@ owner_answers:               # asked 2026-11-24; owner: "most free license; defa
   type_floor: 1rem                   # default
   notebook_format: py_cell_markers   # default: plain .py (and .sql) with cell markers, outputs stored separately
   remote_repo: none                  # default: none; orchestrator asks before adding one or pushing
-attestations: {}             # human-only, e.g. last_restore_test: 2026-12-01
+attestations: {}             # human-only, e.g. last_restore_test: 2026-12-21

@@ -293,8 +293,17 @@ export function createOutpostServer(options = {}) {
   }
 
   function currentUser(req) {
-    const session = currentSession(req);
-    return session ? findUser(session.userId) : null;
+      const session = currentSession(req);
+      return session ? findUser(session.userId) : null;
+  }
+
+  // Helper: get the current user's session username from cookies
+  function currentUserSessionUsername(req) {
+    const sid = parseCookies(req)[COOKIE];
+    if (!sid) return null;
+    const list = sessions();
+    const session = list.find((s) => s.id === sid);
+    return session ? session.userId : null;
   }
 
   function createSession(req, user) {
@@ -665,13 +674,76 @@ export function createOutpostServer(options = {}) {
       if (section === "error-log" && rest.length === 1 && method === "GET") {
         return sendData(res, kv.get("errorLog", []));
       }
+      if (section === "error-log" && rest.length === 2 && rest[1] === "rotate" && method === "POST") {
+        const body = await readBody(req);
+        const maxEntries = Number(body.maxEntries ?? 100);
+        const entries = kv.get("errorLog", []);
+        // Keep only the last maxEntries entries
+        const capped = entries.slice(-maxEntries);
+        kv.set("errorLog", capped);
+        return sendData(res, { ok: true, cappedEntries: capped.length, previousCount: entries.length });
+      }
+      if (section === "error-log" && rest.length === 2 && rest[1] === "export" && method === "GET") {
+        const entries = kv.get("errorLog", []);
+        return sendData(res, { ok: true, entries });
+      }
       if (section === "users") {
         if (rest.length === 1 && method === "GET") {
           return sendData(res, kv.get("users", []));
         }
+        if (rest.length === 3 && rest[2] === "add" && method === "POST") {
+          const body = await readBody(req);
+          const username = String(body.username ?? "");
+          const displayName = String(body.displayName ?? username);
+          const role = String(body.role ?? "viewer");
+          if (!username) {
+            return sendError(res, 400, { ok: false, message: "username is required." });
+          }
+          const users = kv.get("users", []);
+          const existing = users.find((u) => u.username === username);
+          if (existing) {
+            return sendError(res, 409, { ok: false, message: "Username already exists." });
+          }
+          const newUser = {
+            id: `u-${randomUUID()}`,
+            username,
+            displayName,
+            role,
+            status: "active",
+            createdAt: nowIso(),
+          };
+          users.push(newUser);
+          kv.set("users", users);
+          return sendData(res, { ok: true, user: newUser });
+        }
+        if (rest.length === 3 && rest[2] === "disable" && method === "POST") {
+          const username = String(rest[1]);
+          if (!username) {
+            return sendError(res, 400, { ok: false, message: "username is required." });
+          }
+          const users = kv.get("users", []);
+          const user = users.find((u) => u.username === username);
+          if (!user) {
+            return sendError(res, 404, { ok: false, message: "User not found." });
+          }
+          user.status = "disabled";
+          kv.set("users", users);
+          // Revoke user's sessions
+          const sessions = kv.get("sessions", []);
+          kv.set("sessions", sessions.filter((s) => s.userId !== user.id));
+          return sendData(res, { ok: true, user });
+        }
         if (rest.length === 3 && rest[2] === "reset-code" && method === "POST") {
-          const user = kv.get("users", []).find((u) => u.username === rest[1] || u.id === rest[1]);
-          if (!user) return sendError(res, 404, "Not found");
+          const body = await readBody(req);
+          const username = String(body.username ?? rest[1]);
+          if (!username) {
+            return sendError(res, 400, { ok: false, message: "username is required." });
+          }
+          const users = kv.get("users", []);
+          const user = users.find((u) => u.username === username);
+          if (!user) {
+            return sendError(res, 404, { ok: false, message: "User not found." });
+          }
           return sendData(res, {
             ok: true,
             code: fx.auth.passwordResetByCode.code,
@@ -680,10 +752,50 @@ export function createOutpostServer(options = {}) {
         }
       }
       if (section === "password" && rest.length === 1 && method === "POST") {
+        const body = await readBody(req);
+        const password = String(body.password ?? "");
+        const confirm = String(body.confirm ?? "");
+        if (password !== confirm) {
+          return sendError(res, 400, { ok: false, message: "Passwords do not match." });
+        }
+        // Hash password using node:crypto (built-in)
+        let hash = "";
+        try {
+          const { createHash } = await import("node:crypto");
+          if (password) hash = createHash("sha256").update(password).digest("hex");
+        } catch {
+          return sendError(res, 500, { ok: false, message: "Hashing unavailable." });
+        }
+        // Update user's password hash (current session user, or admin fallback for bootstrap flows)
+        const users = kv.get("users", []);
+        const sessionUserId = currentUserSessionUsername(req);
+        const user = users.find((u) => u.username === sessionUserId || u.id === sessionUserId)
+          ?? users.find((u) => u.username === "admin");
+        if (user && hash) {
+          user.passwordHash = hash;
+          kv.set("users", users);
+        }
+        // Revoke all existing sessions (user must re-login after password change)
+        kv.set("sessions", []);
         return sendData(res, {
           ok: true,
-          message: fx.settings.account.passwordChange.doneMessage,
+          message: "Password changed. Your other sessions were signed out.",
         });
+      }
+      if (section === "display-name" && rest.length === 1 && method === "POST") {
+        const body = await readBody(req);
+        const displayName = String(body.displayName ?? "");
+        if (!displayName) {
+          return sendError(res, 400, { ok: false, message: "displayName is required." });
+        }
+        const users = kv.get("users", []);
+        const user = users.find((u) => u.username === currentUserSessionUsername(req) || u.id === currentUserSessionUsername(req));
+        if (!user) {
+          return sendError(res, 404, { ok: false, message: "User not found." });
+        }
+        user.displayName = displayName;
+        kv.set("users", users);
+        return sendData(res, { ok: true, displayName });
       }
       if (section === "delete-data" && rest.length === 1 && method === "DELETE") {
         const body = await readBody(req);

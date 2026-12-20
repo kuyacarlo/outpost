@@ -68,6 +68,11 @@ function Row({ label, value, accent }: { label: string; value: ReactNode; accent
 function AccountSection() {
   const [pwOpen, setPwOpen] = useState(true);
   const [pwDone, setPwDone] = useState(false);
+  const [pwError, setPwError] = useState("");
+  const [displayName, setDisplayName] = useState(settingsFx.account.user.displayName);
+  const [nameEditing, setNameEditing] = useState(false);
+  const [nameDraft, setNameDraft] = useState(settingsFx.account.user.displayName);
+  const [nameMsg, setNameMsg] = useState("");
   const [theme, setTheme] = useState<"dark" | "light">(
     () => (document.documentElement.dataset.theme as "dark" | "light") ?? "dark",
   );
@@ -81,16 +86,60 @@ function AccountSection() {
       /* ignore */
     }
   };
-  const onPw = async (e: FormEvent) => {
+
+  const onSaveName = async (e: FormEvent) => {
     e.preventDefault();
-    await api.post("/api/settings/password", {});
-    setPwOpen(false);
-    setPwDone(true);
+    setNameMsg("");
+    try {
+      const res = await api.post<{ ok: boolean; displayName?: string }>("/api/settings/display-name", {
+        displayName: nameDraft,
+      });
+      if (res.ok) {
+        setDisplayName(res.displayName ?? nameDraft);
+        setNameEditing(false);
+        setNameMsg("Display name updated.");
+      }
+    } catch {
+      setNameMsg("Could not update display name.");
+    }
+  };
+
+  const onPw = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setPwError("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const password = String(fd.get("password") ?? "");
+    const confirm = String(fd.get("confirm") ?? "");
+    try {
+      await api.post("/api/settings/password", { password, confirm });
+      setPwOpen(false);
+      setPwDone(true);
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : "Could not change password.");
+    }
   };
   return (
     <Panel title="Your account">
       <div className="panelBody" style={{ minHeight: "18rem" }}>
-        <Row label="Name" value={settingsFx.account.user.displayName} />
+        <div className="kv">
+          <span className="kvLabel">Name</span>
+          <span className="kvValue">
+            {nameEditing ? (
+              <form onSubmit={onSaveName} style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                <input className="input" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} aria-label="Display name" style={{ maxWidth: "16rem" }} />
+                <Button type="submit" variant="secondary">Save</Button>
+                <Button type="button" variant="secondary" onClick={() => { setNameEditing(false); setNameDraft(displayName); }}>Cancel</Button>
+              </form>
+            ) : (
+              <span style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                {displayName}
+                <button type="button" className="smallButton" onClick={() => setNameEditing(true)}>Edit</button>
+              </span>
+            )}
+          </span>
+        </div>
+        {nameMsg ? <p role="status" className="muted" style={{ margin: 0 }}>{nameMsg}</p> : null}
         <Row label="Role" value={settingsFx.account.user.role} />
         <Row label="Theme" value={theme} />
         <Button variant="secondary" onClick={toggleTheme} style={{ alignSelf: "flex-start" }}>
@@ -102,9 +151,10 @@ function AccountSection() {
             {["Current password", "New password", "Repeat new password"].map((label, i) => (
               <div key={label} className="field">
                 <label className="fieldLabel" htmlFor={`pw-${i}`}>{label}</label>
-                <input id={`pw-${i}`} type="password" required className="input" autoComplete={i === 0 ? "current-password" : "new-password"} />
+                <input id={`pw-${i}`} name={i === 1 ? "password" : i === 2 ? "confirm" : "current"} type="password" required={i !== 0} className="input" autoComplete={i === 0 ? "current-password" : "new-password"} />
               </div>
             ))}
+            {pwError ? <p role="alert" style={{ color: "var(--danger)", margin: 0 }}>{pwError}</p> : null}
             <Button type="submit" variant="secondary" style={{ alignSelf: "flex-start" }}>
               Change password
             </Button>
@@ -113,7 +163,7 @@ function AccountSection() {
         {pwDone ? (
           <p role="status" style={{ margin: 0, display: "flex", gap: "0.625rem" }}>
             <span style={{ color: "var(--success)" }} aria-hidden="true">✓</span>
-            {settingsFx.account.passwordChange.doneMessage}
+            Password changed. Your other sessions were signed out.
           </p>
         ) : null}
       </div>
@@ -122,17 +172,49 @@ function AccountSection() {
 }
 
 function UsersSection() {
+  const qc = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["settings-users"],
     queryFn: () => api.get<{ data: User[] }>("/api/settings/users"),
   });
   const [issued, setIssued] = useState<Record<string, string>>({});
-  const [inviteLabel, setInviteLabel] = useState("Add user");
+  const [showAdd, setShowAdd] = useState(false);
+  const [newUser, setNewUser] = useState({ username: "", displayName: "", role: "viewer" });
+  const [actionMsg, setActionMsg] = useState("");
   const users = data?.data ?? authFx.users;
 
   const issueCode = async (username: string) => {
-    const res = await api.post<{ code: string }>(`/api/settings/users/${encodeURIComponent(username)}/reset-code`);
+    const res = await api.post<{ code: string }>(`/api/settings/users/${encodeURIComponent(username)}/reset-code`, { username });
     setIssued((p) => ({ ...p, [username]: res.code }));
+  };
+
+  const addUser = async (e: FormEvent) => {
+    e.preventDefault();
+    setActionMsg("");
+    try {
+      await api.post("/api/settings/users/new/add", {
+        username: newUser.username,
+        displayName: newUser.displayName || newUser.username,
+        role: newUser.role,
+      });
+      setNewUser({ username: "", displayName: "", role: "viewer" });
+      setShowAdd(false);
+      setActionMsg("User added.");
+      void qc.invalidateQueries({ queryKey: ["settings-users"] });
+    } catch (err) {
+      setActionMsg(err instanceof Error ? err.message : "Could not add user.");
+    }
+  };
+
+  const disableUser = async (username: string) => {
+    setActionMsg("");
+    try {
+      await api.post(`/api/settings/users/${encodeURIComponent(username)}/disable`, { username });
+      setActionMsg(`Disabled ${username}.`);
+      void qc.invalidateQueries({ queryKey: ["settings-users"] });
+    } catch (err) {
+      setActionMsg(err instanceof Error ? err.message : "Could not disable user.");
+    }
   };
 
   return (
@@ -141,13 +223,34 @@ function UsersSection() {
       actions={
         <Button
           variant="secondary"
-          onClick={() => setInviteLabel(settingsFx.users.invite.issued)}
+          onClick={() => setShowAdd((v) => !v)}
         >
-          {inviteLabel}
+          {showAdd ? "Cancel" : "Add user"}
         </Button>
       }
     >
       <QueryGate isPending={isPending} isError={isError} error={error} isEmpty={!users.length} empty="No users.">
+        {showAdd ? (
+          <form onSubmit={addUser} style={{ padding: "1rem 1.125rem", borderBottom: "0.0625rem solid var(--border)", display: "grid", gap: "0.75rem", maxWidth: "30rem" }}>
+            <div className="field">
+              <label className="fieldLabel" htmlFor="new-username">Username</label>
+              <input id="new-username" className="input" value={newUser.username} onChange={(e) => setNewUser({ ...newUser, username: e.target.value })} required />
+            </div>
+            <div className="field">
+              <label className="fieldLabel" htmlFor="new-display-name">Display name</label>
+              <input id="new-display-name" className="input" value={newUser.displayName} onChange={(e) => setNewUser({ ...newUser, displayName: e.target.value })} />
+            </div>
+            <div className="field">
+              <label className="fieldLabel" htmlFor="new-role">Role</label>
+              <select id="new-role" className="input" value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}>
+                <option value="viewer">Viewer</option>
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <Button type="submit" variant="secondary" style={{ justifySelf: "start" }}>Create user</Button>
+          </form>
+        ) : null}
         <MonoTable label="Users" head={["user", "role", "status", "actions"]}>
           {users.map((u) => (
             <tr key={u.id}>
@@ -159,15 +262,26 @@ function UsersSection() {
               <td style={{ color: u.status === "active" ? "var(--success)" : "var(--text-muted)" }}>
                 {u.status === "active" ? "✓ active" : `○ ${u.status}`}
               </td>
-              <td style={{ textAlign: "right" }}>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                 {u.username !== "admin" ? (
-                  <button
-                    type="button"
-                    className="smallButton"
-                    onClick={() => void issueCode(u.username)}
-                  >
-                    {issued[u.username] ?? "Issue reset code"}
-                  </button>
+                  <span style={{ display: "inline-flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      className="smallButton"
+                      onClick={() => void issueCode(u.username)}
+                    >
+                      {issued[u.username] ?? "Issue reset code"}
+                    </button>
+                    {u.status === "active" ? (
+                      <button
+                        type="button"
+                        className="smallButton"
+                        onClick={() => void disableUser(u.username)}
+                      >
+                        Disable
+                      </button>
+                    ) : null}
+                  </span>
                 ) : (
                   <span className="subtle">none</span>
                 )}
@@ -175,6 +289,7 @@ function UsersSection() {
             </tr>
           ))}
         </MonoTable>
+        {actionMsg ? <p role="status" className="muted" style={{ padding: "0 1.125rem 0.875rem", margin: 0 }}>{actionMsg}</p> : null}
         <p className="muted" style={{ padding: "0.875rem 1.125rem", margin: 0 }}>
           Only admins can change modules, system settings, users and data policies.
         </p>
