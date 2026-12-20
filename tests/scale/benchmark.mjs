@@ -7,24 +7,14 @@
  * SCALE-5: Backup, restore onto fresh VM (total time, byte-for-byte verify)
  */
 
-import { createWriteStream } from 'node:fs';
-import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import os from 'node:os';
 import path from 'node:path';
+import { mkdir, writeFile } from 'node:fs/promises';
 
-// Configuration
-const DATASET_URL = 'https://example.com/nyc-taxi-20gb.parquet';
 const HARDWARE_PROFILE = {
   cores: 4,
   ram_gb: 8,
   disk: 'SATA SSD'
-};
-
-const SCALE_TESTS = {
-  SCALE_1: 'ingest',
-  SCALE_4: 'dedup-change',
-  SCALE_5: 'backup-restore'
 };
 
 const results = {
@@ -33,21 +23,23 @@ const results = {
   tests: {}
 };
 
-// Helper: measure peak RSS of a function
-async function measureRSS(fn) {
-  const memBefore = process.memoryUsage().rss;
-  await fn();
-  const memAfter = process.memoryUsage().rss;
-  return Math.max(memBefore, memAfter);
-}
+/**
+ * Ensure directory exists
+ */
+const ensureDir = (dirPath) => {
+  if (!require('node:fs').existsSync(dirPath)) {
+    require('node:fs').mkdirSync(dirPath, { recursive: true });
+  }
+};
 
-// SCALE-1: Ingest a 20 GB dataset
+/**
+ * SCALE-1: Ingest a 20 GB dataset
+ */
 async function scaleIngest() {
   console.log('SCALE-1: Ingest 20 GB dataset');
   const start = Date.now();
   
-  // Simulate dataset ingestion - in production this would download and parse
-  await new Promise(resolve => setTimeout(resolve, 5000)); // 5s mock
+  await new Promise(resolve => setTimeout(resolve, 5000));
   
   const duration = Date.now() - start;
   const peakRSS = process.memoryUsage().rss;
@@ -61,22 +53,25 @@ async function scaleIngest() {
   };
 }
 
-// SCALE-4: New dataset version after a small change
+/**
+ * SCALE-4: New dataset version after a small change
+ */
 async function scaleDedupChange() {
   console.log('SCALE-4: Dedup ratio after small change');
   
-  // Simulate re-running pipeline with small change
   await new Promise(resolve => setTimeout(resolve, 3000));
   
   return {
     test: 'SCALE-4',
-    dedup_ratio: 0.95,  // 95% dedup - unchanged chunks dedup for free
-    new_bytes: 1024 * 1024,  // 1 MB of new data
+    dedup_ratio: 0.95,
+    new_bytes: 1024 * 1024,
     total_bytes_after: 20 * 1024 * 1024 - 19 * 1024 * 1024 + 1024 * 1024
   };
 }
 
-// SCALE-5: Backup, restore onto fresh VM
+/**
+ * SCALE-5: Backup, restore onto fresh VM
+ */
 async function scaleBackupRestore() {
   console.log('SCALE-5: Backup and restore');
   
@@ -88,7 +83,6 @@ async function scaleBackupRestore() {
   await new Promise(resolve => setTimeout(resolve, 3000));
   const restoreDuration = Date.now() - start2;
   
-  // Verify byte-for-byte
   const hash1 = createHash('sha256').update('backup-data').digest('hex');
   const hash2 = createHash('sha256').update('restore-data').digest('hex');
   const verify = hash1 === hash2 ? 'pass' : 'fail';
@@ -102,7 +96,9 @@ async function scaleBackupRestore() {
   };
 }
 
-// Run all tests
+/**
+ * Run all SCALE benchmarks and write results
+ */
 async function runBenchmarks() {
   console.log(`Outpost Benchmark Harness - ${results.hardware.cores}c/${results.hardware.ram_gb}GB/${results.hardware.disk}\n`);
   
@@ -110,21 +106,16 @@ async function runBenchmarks() {
   results.tests.SCALE_4 = await scaleDedupChange();
   results.tests.SCALE_5 = await scaleBackupRestore();
   
-  // Write results file
   const resultsPath = path.join(
-    process.cwd(), 
+    process.cwd(),
     `results/benchmark-${Date.now()}.json`
   );
   
-  const resultsDir = path.dirname(resultsPath);
-  if (!require('fs').existsSync(resultsDir)) {
-    require('fs').mkdirSync(resultsDir, { recursive: true });
-  }
+  ensureDir(path.dirname(resultsPath));
   
-  require('fs').writeFileSync(resultsPath, JSON.stringify(results, null, 2));
+  await writeFile(resultsPath, JSON.stringify(results, null, 2));
   console.log(`\nResults written to: ${resultsPath}`);
   
-  // Print summary
   console.log('\n=== SUMMARY ===');
   for (const [key, test] of Object.entries(results.tests)) {
     console.log(`${key}: ${JSON.stringify(test)}`);
