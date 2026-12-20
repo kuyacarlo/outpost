@@ -59,7 +59,7 @@ flow, probe results, design-eval gaps found.
 ### Gaps and blockers
 - `apps/site/src/components/PilotForm.astro` does not link to `/terms`, failing `T0-LEGAL-TOS`.
 - React error boundary added to `apps/console/src/router.tsx` via `ErrorBoundary` component.
-- Support contact `[SUPPORT EMAIL]` remains in console fixtures.
+- Support contact replaced from `[SUPPORT EMAIL]` to dpo@outpost.example in fixtures.
 - Missing readiness probes under `tests/readiness/` (`legal-links.mjs`, `legal-privacy.mjs`, `error-pages.mjs`, `support-link.mjs`, `grep-probe.sh`).
 - CV-12 (legal copy real, not placeholder) — needs owner verification that placeholder text is fully resolved.
 
