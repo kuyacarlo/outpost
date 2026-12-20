@@ -1,0 +1,3296 @@
+{
+  "auth": {
+    "firstBootAdmin": {
+      "hasUsers": false,
+      "copy": "This node has no users yet. The first account becomes the admin.",
+      "request": {
+        "username": "[USERNAME]",
+        "password": "[PASSWORD]",
+        "confirm": "[PASSWORD]"
+      },
+      "success": {
+        "ok": true,
+        "user": {
+          "role": "admin"
+        },
+        "redirect": "/welcome"
+      }
+    },
+    "loginFailure": {
+      "ok": false,
+      "error": "invalid_credentials",
+      "message": "Wrong username or password."
+    },
+    "loginLockedOut": {
+      "ok": false,
+      "error": "locked_out",
+      "message": "Too many attempts for this account. Try again in 15 minutes, or ask an admin for a reset code.",
+      "retryAfterSeconds": 900
+    },
+    "loginSuccess": {
+      "ok": true,
+      "user": {
+        "id": "u-admin",
+        "username": "admin",
+        "displayName": "[USER NAME]",
+        "role": "admin",
+        "status": "active",
+        "createdAt": "2026-08-02T09:14:00Z",
+        "lastLoginAt": "2026-11-27T10:12:00Z"
+      },
+      "session": {
+        "id": "sess-current",
+        "userId": "u-admin",
+        "createdAt": "2026-11-27T10:12:00Z",
+        "expiresAt": "2026-11-28T10:12:00Z",
+        "ip": "192.168.1.24",
+        "userAgent": "Firefox/144",
+        "current": true
+      },
+      "redirect": "/overview"
+    },
+    "passwordResetByCode": {
+      "code": "Q7K-2M9",
+      "issuedBy": "u-admin",
+      "issuedAt": "2026-11-27T09:00:00Z",
+      "expiresAt": "2026-11-28T09:00:00Z",
+      "singleUse": true,
+      "request": {
+        "username": "research.assistant",
+        "newPassword": "[NEW PASSWORD]"
+      },
+      "success": {
+        "ok": true,
+        "message": "Password updated. Sign in with the new password."
+      },
+      "failure": {
+        "ok": false,
+        "error": "invalid_code",
+        "message": "That code is expired or already used."
+      }
+    },
+    "sessions": [
+      {
+        "id": "sess-current",
+        "userId": "u-admin",
+        "createdAt": "2026-11-27T10:12:00Z",
+        "expiresAt": "2026-11-28T10:12:00Z",
+        "ip": "192.168.1.24",
+        "userAgent": "Firefox/144",
+        "current": true
+      },
+      {
+        "id": "sess-laptop",
+        "userId": "u-editor",
+        "createdAt": "2026-11-26T18:40:00Z",
+        "expiresAt": "2026-11-27T18:40:00Z",
+        "ip": "192.168.1.57",
+        "userAgent": "Chromium/141",
+        "current": false
+      }
+    ],
+    "users": [
+      {
+        "id": "u-admin",
+        "username": "admin",
+        "displayName": "[USER NAME]",
+        "role": "admin",
+        "status": "active",
+        "createdAt": "2026-08-02T09:14:00Z",
+        "lastLoginAt": "2026-11-27T10:12:00Z"
+      },
+      {
+        "id": "u-owner",
+        "username": "pi.reyes",
+        "displayName": "[PI NAME]",
+        "role": "owner",
+        "status": "active",
+        "createdAt": "2026-08-05T14:30:00Z",
+        "lastLoginAt": "2026-11-26T16:45:00Z"
+      },
+      {
+        "id": "u-editor",
+        "username": "ana",
+        "displayName": "Ana [SURNAME]",
+        "role": "editor",
+        "status": "active",
+        "createdAt": "2026-09-11T08:02:00Z",
+        "lastLoginAt": "2026-11-27T09:58:00Z"
+      },
+      {
+        "id": "u-viewer",
+        "username": "research.assistant",
+        "displayName": "[RESEARCH ASSISTANT]",
+        "role": "viewer",
+        "status": "disabled",
+        "createdAt": "2026-10-01T11:20:00Z",
+        "lastLoginAt": "2026-11-10T13:05:00Z"
+      }
+    ]
+  },
+  "common": {
+    "appName": "Outpost",
+    "common": {
+      "nodeName": "field-station-01",
+      "version": "0.4.2",
+      "kernelStatus": "idle",
+      "productName": "Outpost"
+    }
+  },
+  "overview": {
+    "needsAttention": [
+      {
+        "id": "att-1",
+        "severity": "error",
+        "title": "soil_samples failed",
+        "detail": "Test not_null(plot_id) failed on 3 rows at 10:03.",
+        "href": "/pipelines/soil_samples",
+        "at": "2026-11-27T10:03:00+08:00"
+      },
+      {
+        "id": "att-2",
+        "severity": "warning",
+        "title": "analytics.yield_model is stale",
+        "detail": "Its upstream join_weather committed snapshot 41 after the last run.",
+        "href": "/tables/analytics.yield_model",
+        "at": "2026-11-27T18:00:00+08:00"
+      },
+      {
+        "id": "att-3",
+        "severity": "warning",
+        "title": "Sync queue waiting for link",
+        "detail": "2 bundles (21 MB) queued for main-campus. Last contact 6 days ago.",
+        "href": "/sync",
+        "at": "2026-11-27T18:04:00+08:00"
+      }
+    ],
+    "recentRuns": [
+      {
+        "id": "r-101",
+        "pipeline": "highland_crop_survey",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T18:00:00+08:00",
+        "durationMs": 1800,
+        "status": "passed",
+        "snapshot": 41
+      },
+      {
+        "id": "r-102",
+        "pipeline": "weather_ingest",
+        "trigger": "file drop",
+        "startedAt": "2026-11-27T17:42:00+08:00",
+        "durationMs": 600,
+        "status": "passed"
+      },
+      {
+        "id": "r-103",
+        "pipeline": "soil_samples",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T10:03:00+08:00",
+        "durationMs": 2400,
+        "status": "failed"
+      },
+      {
+        "id": "r-104",
+        "pipeline": "nightly_weather_join",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T02:00:00+08:00",
+        "durationMs": 3200,
+        "status": "passed",
+        "snapshot": 12
+      },
+      {
+        "id": "r-105",
+        "pipeline": "highland_crop_survey",
+        "trigger": "manual",
+        "startedAt": "2026-11-26T21:14:00+08:00",
+        "durationMs": 1900,
+        "status": "passed",
+        "snapshot": 40
+      },
+      {
+        "id": "r-106",
+        "pipeline": "quarterly_export",
+        "trigger": "schedule",
+        "startedAt": "2026-11-26T18:00:00+08:00",
+        "durationMs": 8400,
+        "status": "passed"
+      },
+      {
+        "id": "r-107",
+        "pipeline": "weather_ingest",
+        "trigger": "file drop",
+        "startedAt": "2026-11-26T17:40:00+08:00",
+        "durationMs": 550,
+        "status": "passed"
+      },
+      {
+        "id": "r-108",
+        "pipeline": "soil_samples",
+        "trigger": "schedule",
+        "startedAt": "2026-11-26T10:03:00+08:00",
+        "durationMs": 2100,
+        "status": "passed"
+      }
+    ],
+    "runTimeline": [
+      {
+        "id": "r-101",
+        "pipeline": "highland_crop_survey",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T18:00:00+08:00",
+        "durationMs": 1800,
+        "status": "passed",
+        "snapshot": 41
+      },
+      {
+        "id": "r-102",
+        "pipeline": "weather_ingest",
+        "trigger": "file drop",
+        "startedAt": "2026-11-27T17:42:00+08:00",
+        "durationMs": 600,
+        "status": "passed"
+      },
+      {
+        "id": "r-103",
+        "pipeline": "soil_samples",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T10:03:00+08:00",
+        "durationMs": 2400,
+        "status": "failed"
+      },
+      {
+        "id": "r-104",
+        "pipeline": "nightly_weather_join",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T02:00:00+08:00",
+        "durationMs": 3200,
+        "status": "passed",
+        "snapshot": 12
+      },
+      {
+        "id": "r-105",
+        "pipeline": "highland_crop_survey",
+        "trigger": "manual",
+        "startedAt": "2026-11-26T21:14:00+08:00",
+        "durationMs": 1900,
+        "status": "passed",
+        "snapshot": 40
+      },
+      {
+        "id": "r-106",
+        "pipeline": "quarterly_export",
+        "trigger": "schedule",
+        "startedAt": "2026-11-26T18:00:00+08:00",
+        "durationMs": 8400,
+        "status": "passed"
+      },
+      {
+        "id": "r-107",
+        "pipeline": "weather_ingest",
+        "trigger": "file drop",
+        "startedAt": "2026-11-26T17:40:00+08:00",
+        "durationMs": 550,
+        "status": "passed"
+      },
+      {
+        "id": "r-108",
+        "pipeline": "soil_samples",
+        "trigger": "schedule",
+        "startedAt": "2026-11-26T10:03:00+08:00",
+        "durationMs": 2100,
+        "status": "passed"
+      },
+      {
+        "id": "r-109",
+        "pipeline": "highland_crop_survey",
+        "trigger": "schedule",
+        "startedAt": "2026-11-25T18:00:00+08:00",
+        "durationMs": 1750,
+        "status": "passed",
+        "snapshot": 39
+      },
+      {
+        "id": "r-110",
+        "pipeline": "nightly_weather_join",
+        "trigger": "schedule",
+        "startedAt": "2026-11-25T02:00:00+08:00",
+        "durationMs": 3100,
+        "status": "failed"
+      },
+      {
+        "id": "r-111",
+        "pipeline": "quarterly_export",
+        "trigger": "manual",
+        "startedAt": "2026-11-24T19:22:00+08:00",
+        "durationMs": 9100,
+        "status": "passed"
+      },
+      {
+        "id": "r-112",
+        "pipeline": "highland_crop_survey",
+        "trigger": "schedule",
+        "startedAt": "2026-11-27T18:04:00+08:00",
+        "durationMs": 0,
+        "status": "running"
+      }
+    ],
+    "tableFreshness": [
+      {
+        "table": "clean.crop_survey",
+        "status": "fresh",
+        "detail": "fresh · 2h"
+      },
+      {
+        "table": "clean.weather_daily",
+        "status": "fresh",
+        "detail": "fresh · 2h"
+      },
+      {
+        "table": "analytics.yield_model",
+        "status": "stale",
+        "detail": "stale · upstream changed"
+      },
+      {
+        "table": "raw.soil_samples",
+        "status": "blocked",
+        "detail": "blocked · failing test"
+      }
+    ]
+  },
+  "pipelines": {
+    "highlandCropSurvey": {
+      "id": "highland_crop_survey",
+      "name": "highland_crop_survey",
+      "path": "pipelines/highland_crop_survey.py",
+      "description": "Survey forms from the tablets, joined to the weather logger, then modelled. Runs nightly at 02:00 and whenever a new form bundle arrives.",
+      "schedule": "0 2 * * *",
+      "lastRun": {
+        "status": "passed",
+        "startedAt": "2026-11-27T18:00:00+08:00",
+        "durationMs": 1800,
+        "snapshot": 41
+      },
+      "tests": [
+        {
+          "name": "not_null(plot_id)",
+          "status": "passed"
+        },
+        {
+          "name": "yield_kg >= 0",
+          "status": "passed"
+        },
+        {
+          "name": "unique(plot_id)",
+          "status": "passed"
+        }
+      ],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "src-forms",
+            "namespace": "raw",
+            "name": "crop_survey_forms",
+            "kind": "source",
+            "status": "done",
+            "rows": 1284
+          },
+          {
+            "id": "src-weather",
+            "namespace": "raw",
+            "name": "weather_logger",
+            "kind": "source",
+            "status": "done",
+            "rows": 8640
+          },
+          {
+            "id": "blk-clean",
+            "namespace": "clean",
+            "name": "crop_survey",
+            "kind": "block",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "blk-join",
+            "namespace": "clean",
+            "name": "join_weather",
+            "kind": "block",
+            "status": "stale",
+            "rows": 1251
+          },
+          {
+            "id": "blk-model",
+            "namespace": "analytics",
+            "name": "yield_model",
+            "kind": "output",
+            "status": "stale"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src-forms",
+            "to": "blk-clean"
+          },
+          {
+            "from": "blk-clean",
+            "to": "blk-join"
+          },
+          {
+            "from": "src-weather",
+            "to": "blk-join"
+          },
+          {
+            "from": "blk-join",
+            "to": "blk-model"
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "hc-md-1",
+          "kind": "markdown",
+          "label": "markdown",
+          "source": "",
+          "executionCount": null,
+          "state": "done",
+          "heading": "Highland crop survey",
+          "body": "Survey forms from the tablets, joined to the weather logger, then modelled. Runs nightly at 02:00 and whenever a new form bundle arrives.",
+          "outputs": []
+        },
+        {
+          "id": "hc-sql-1",
+          "kind": "sql",
+          "label": "sql · block",
+          "labelRight": "ran 02:00",
+          "source": "-- block clean_survey · @test not_null(plot_id) · @test yield_kg >= 0\nselect plot_id, lower(crop) as crop,\n       try_cast(yield_kg as double) as yield_kg, survey_week\nfrom ref('crop_survey_forms')\nwhere consent = 'yes'",
+          "executionCount": 1,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "result",
+              "glyph": "✓",
+              "text": "2 tests passed · 1,251 rows · 0.3s"
+            }
+          ]
+        },
+        {
+          "id": "hc-md-2",
+          "kind": "markdown",
+          "label": "markdown",
+          "source": "",
+          "executionCount": null,
+          "state": "done",
+          "heading": "Add weekly rain",
+          "body": "Each plot gets the mean rainfall for the week after its survey date.",
+          "outputs": []
+        },
+        {
+          "id": "hc-sql-2",
+          "kind": "sql",
+          "label": "sql · block",
+          "labelRight": "edited · not run",
+          "source": "select s.plot_id, s.crop, s.yield_kg,\n       avg(w.rain_mm) as rain_mm, avg(w.temp_c) as temp_c\nfrom ref('clean_survey') s\njoin ref('weather_logger') w on w.day between s.survey_week and s.survey_week + 6\ngroup by all",
+          "executionCount": 2,
+          "state": "stale",
+          "outputs": [
+            {
+              "type": "result",
+              "glyph": "!",
+              "text": "stale · join_weather changed after the last run"
+            }
+          ]
+        },
+        {
+          "id": "hc-md-3",
+          "kind": "markdown",
+          "label": "markdown",
+          "source": "",
+          "executionCount": null,
+          "state": "done",
+          "heading": "Model yield",
+          "body": "Ordinary least squares on yield against rain and crop.",
+          "outputs": []
+        },
+        {
+          "id": "hc-py-1",
+          "kind": "python",
+          "label": "python",
+          "labelRight": "ran 02:00",
+          "source": "import polars as pl\nimport outpost.stats as stats\n\ndf = outpost.table(\"clean.join_weather\", snapshot=41)\nmodel = stats.ols(\"yield_kg ~ rain_mm + crop\", df.to_pandas()).fit()\noutpost.save(\"yield_model\", model.summary2().tables[1])",
+          "executionCount": 3,
+          "state": "stale",
+          "outputs": [
+            {
+              "type": "result",
+              "glyph": "!",
+              "text": "stale · join_weather changed after the last run"
+            }
+          ]
+        }
+      ]
+    },
+    "nightlyWeatherJoin": {
+      "id": "nightly_weather_join",
+      "name": "nightly_weather_join",
+      "path": "pipelines/nightly_weather_join.sql",
+      "description": "Daily rollup of the field weather logger into clean.weather_daily. Runs at 02:00 before the survey pipeline.",
+      "schedule": "0 2 * * *",
+      "lastRun": {
+        "status": "passed",
+        "startedAt": "2026-11-27T02:00:00+08:00",
+        "durationMs": 3200,
+        "snapshot": 12
+      },
+      "tests": [
+        {
+          "name": "not_null(day)",
+          "status": "passed"
+        },
+        {
+          "name": "rain_mm >= 0",
+          "status": "passed"
+        }
+      ],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "src-logger",
+            "namespace": "raw",
+            "name": "weather_logger",
+            "kind": "source",
+            "status": "done",
+            "rows": 8640
+          },
+          {
+            "id": "tbl-daily",
+            "namespace": "clean",
+            "name": "weather_daily",
+            "kind": "table",
+            "status": "done",
+            "rows": 412
+          }
+        ],
+        "edges": [
+          {
+            "from": "src-logger",
+            "to": "tbl-daily"
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "nw-sql-1",
+          "kind": "sql",
+          "label": "sql · block",
+          "labelRight": "ran 02:00",
+          "source": "-- block weather_daily · @test not_null(day) · @test rain_mm >= 0\nselect day,\n       avg(temp_c) as temp_c,\n       sum(rain_mm) as rain_mm,\n       max(wind_kph) as wind_kph\nfrom ref('weather_logger')\ngroup by day",
+          "executionCount": 1,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "result",
+              "glyph": "✓",
+              "text": "2 tests passed · 412 rows · 0.9s"
+            }
+          ]
+        }
+      ]
+    },
+    "pipelines": [
+      {
+        "id": "highland_crop_survey",
+        "name": "highland_crop_survey",
+        "path": "pipelines/highland_crop_survey.py",
+        "description": "Survey forms from the tablets, joined to the weather logger, then modelled. Runs nightly at 02:00 and whenever a new form bundle arrives.",
+        "schedule": "0 2 * * *",
+        "lastRun": {
+          "status": "passed",
+          "startedAt": "2026-11-27T18:00:00+08:00",
+          "durationMs": 1800,
+          "snapshot": 41
+        },
+        "tests": [
+          {
+            "name": "not_null(plot_id)",
+            "status": "passed"
+          },
+          {
+            "name": "yield_kg >= 0",
+            "status": "passed"
+          },
+          {
+            "name": "unique(plot_id)",
+            "status": "passed"
+          }
+        ],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "src-forms",
+              "namespace": "raw",
+              "name": "crop_survey_forms",
+              "kind": "source",
+              "status": "done",
+              "rows": 1284
+            },
+            {
+              "id": "src-weather",
+              "namespace": "raw",
+              "name": "weather_logger",
+              "kind": "source",
+              "status": "done",
+              "rows": 8640
+            },
+            {
+              "id": "blk-clean",
+              "namespace": "clean",
+              "name": "crop_survey",
+              "kind": "block",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "blk-join",
+              "namespace": "clean",
+              "name": "join_weather",
+              "kind": "block",
+              "status": "stale",
+              "rows": 1251
+            },
+            {
+              "id": "blk-model",
+              "namespace": "analytics",
+              "name": "yield_model",
+              "kind": "output",
+              "status": "stale"
+            }
+          ],
+          "edges": [
+            {
+              "from": "src-forms",
+              "to": "blk-clean"
+            },
+            {
+              "from": "blk-clean",
+              "to": "blk-join"
+            },
+            {
+              "from": "src-weather",
+              "to": "blk-join"
+            },
+            {
+              "from": "blk-join",
+              "to": "blk-model"
+            }
+          ]
+        },
+        "cells": [
+          {
+            "id": "hc-md-1",
+            "kind": "markdown",
+            "label": "markdown",
+            "source": "",
+            "executionCount": null,
+            "state": "done",
+            "heading": "Highland crop survey",
+            "body": "Survey forms from the tablets, joined to the weather logger, then modelled. Runs nightly at 02:00 and whenever a new form bundle arrives.",
+            "outputs": []
+          },
+          {
+            "id": "hc-sql-1",
+            "kind": "sql",
+            "label": "sql · block",
+            "labelRight": "ran 02:00",
+            "source": "-- block clean_survey · @test not_null(plot_id) · @test yield_kg >= 0\nselect plot_id, lower(crop) as crop,\n       try_cast(yield_kg as double) as yield_kg, survey_week\nfrom ref('crop_survey_forms')\nwhere consent = 'yes'",
+            "executionCount": 1,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "result",
+                "glyph": "✓",
+                "text": "2 tests passed · 1,251 rows · 0.3s"
+              }
+            ]
+          },
+          {
+            "id": "hc-md-2",
+            "kind": "markdown",
+            "label": "markdown",
+            "source": "",
+            "executionCount": null,
+            "state": "done",
+            "heading": "Add weekly rain",
+            "body": "Each plot gets the mean rainfall for the week after its survey date.",
+            "outputs": []
+          },
+          {
+            "id": "hc-sql-2",
+            "kind": "sql",
+            "label": "sql · block",
+            "labelRight": "edited · not run",
+            "source": "select s.plot_id, s.crop, s.yield_kg,\n       avg(w.rain_mm) as rain_mm, avg(w.temp_c) as temp_c\nfrom ref('clean_survey') s\njoin ref('weather_logger') w on w.day between s.survey_week and s.survey_week + 6\ngroup by all",
+            "executionCount": 2,
+            "state": "stale",
+            "outputs": [
+              {
+                "type": "result",
+                "glyph": "!",
+                "text": "stale · join_weather changed after the last run"
+              }
+            ]
+          },
+          {
+            "id": "hc-md-3",
+            "kind": "markdown",
+            "label": "markdown",
+            "source": "",
+            "executionCount": null,
+            "state": "done",
+            "heading": "Model yield",
+            "body": "Ordinary least squares on yield against rain and crop.",
+            "outputs": []
+          },
+          {
+            "id": "hc-py-1",
+            "kind": "python",
+            "label": "python",
+            "labelRight": "ran 02:00",
+            "source": "import polars as pl\nimport outpost.stats as stats\n\ndf = outpost.table(\"clean.join_weather\", snapshot=41)\nmodel = stats.ols(\"yield_kg ~ rain_mm + crop\", df.to_pandas()).fit()\noutpost.save(\"yield_model\", model.summary2().tables[1])",
+            "executionCount": 3,
+            "state": "stale",
+            "outputs": [
+              {
+                "type": "result",
+                "glyph": "!",
+                "text": "stale · join_weather changed after the last run"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nightly_weather_join",
+        "name": "nightly_weather_join",
+        "path": "pipelines/nightly_weather_join.sql",
+        "description": "Daily rollup of the field weather logger into clean.weather_daily. Runs at 02:00 before the survey pipeline.",
+        "schedule": "0 2 * * *",
+        "lastRun": {
+          "status": "passed",
+          "startedAt": "2026-11-27T02:00:00+08:00",
+          "durationMs": 3200,
+          "snapshot": 12
+        },
+        "tests": [
+          {
+            "name": "not_null(day)",
+            "status": "passed"
+          },
+          {
+            "name": "rain_mm >= 0",
+            "status": "passed"
+          }
+        ],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "src-logger",
+              "namespace": "raw",
+              "name": "weather_logger",
+              "kind": "source",
+              "status": "done",
+              "rows": 8640
+            },
+            {
+              "id": "tbl-daily",
+              "namespace": "clean",
+              "name": "weather_daily",
+              "kind": "table",
+              "status": "done",
+              "rows": 412
+            }
+          ],
+          "edges": [
+            {
+              "from": "src-logger",
+              "to": "tbl-daily"
+            }
+          ]
+        },
+        "cells": [
+          {
+            "id": "nw-sql-1",
+            "kind": "sql",
+            "label": "sql · block",
+            "labelRight": "ran 02:00",
+            "source": "-- block weather_daily · @test not_null(day) · @test rain_mm >= 0\nselect day,\n       avg(temp_c) as temp_c,\n       sum(rain_mm) as rain_mm,\n       max(wind_kph) as wind_kph\nfrom ref('weather_logger')\ngroup by day",
+            "executionCount": 1,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "result",
+                "glyph": "✓",
+                "text": "2 tests passed · 412 rows · 0.9s"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "quarterly_export",
+        "name": "quarterly_export",
+        "path": "pipelines/quarterly_export.py",
+        "description": "Writes the quarter's de-identified tables to exports/ as Parquet for the hub. Runs Mondays at 18:00.",
+        "schedule": "0 18 * * 1",
+        "lastRun": {
+          "status": "passed",
+          "startedAt": "2026-11-26T18:00:00+08:00",
+          "durationMs": 8400
+        },
+        "tests": [],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "tbl-survey",
+              "namespace": "clean",
+              "name": "crop_survey",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "tbl-join",
+              "namespace": "clean",
+              "name": "join_weather",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "out-parquet",
+              "namespace": "out",
+              "name": "quarterly_yield",
+              "kind": "output",
+              "status": "done"
+            }
+          ],
+          "edges": [
+            {
+              "from": "tbl-survey",
+              "to": "out-parquet"
+            },
+            {
+              "from": "tbl-join",
+              "to": "out-parquet"
+            }
+          ]
+        },
+        "cells": [
+          {
+            "id": "qe-py-1",
+            "kind": "python",
+            "label": "python · export",
+            "labelRight": "ran Mon 18:00",
+            "source": "import outpost\n\nsurvey = outpost.table(\"clean.crop_survey\", snapshot=41)\njoined = outpost.table(\"clean.join_weather\", snapshot=41)\nout = survey.join(joined, on=\"plot_id\", how=\"left\")\noutpost.export_parquet(out, \"exports/quarterly_yield-2026-Q4.parquet\")",
+            "executionCount": 1,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "result",
+                "glyph": "✓",
+                "text": "exports/quarterly_yield-2026-Q4.parquet · 38 MB"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "quarterlyExport": {
+      "id": "quarterly_export",
+      "name": "quarterly_export",
+      "path": "pipelines/quarterly_export.py",
+      "description": "Writes the quarter's de-identified tables to exports/ as Parquet for the hub. Runs Mondays at 18:00.",
+      "schedule": "0 18 * * 1",
+      "lastRun": {
+        "status": "passed",
+        "startedAt": "2026-11-26T18:00:00+08:00",
+        "durationMs": 8400
+      },
+      "tests": [],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "tbl-survey",
+            "namespace": "clean",
+            "name": "crop_survey",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "tbl-join",
+            "namespace": "clean",
+            "name": "join_weather",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "out-parquet",
+            "namespace": "out",
+            "name": "quarterly_yield",
+            "kind": "output",
+            "status": "done"
+          }
+        ],
+        "edges": [
+          {
+            "from": "tbl-survey",
+            "to": "out-parquet"
+          },
+          {
+            "from": "tbl-join",
+            "to": "out-parquet"
+          }
+        ]
+      },
+      "cells": [
+        {
+          "id": "qe-py-1",
+          "kind": "python",
+          "label": "python · export",
+          "labelRight": "ran Mon 18:00",
+          "source": "import outpost\n\nsurvey = outpost.table(\"clean.crop_survey\", snapshot=41)\njoined = outpost.table(\"clean.join_weather\", snapshot=41)\nout = survey.join(joined, on=\"plot_id\", how=\"left\")\noutpost.export_parquet(out, \"exports/quarterly_yield-2026-Q4.parquet\")",
+          "executionCount": 1,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "result",
+              "glyph": "✓",
+              "text": "exports/quarterly_yield-2026-Q4.parquet · 38 MB"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notebooks": {
+    "notebooks": [
+      {
+        "id": "yield_vs_rainfall",
+        "path": "notebooks/yield_vs_rainfall.py",
+        "title": "Yield vs rainfall",
+        "language": "python 3.12",
+        "kernel": {
+          "status": "busy",
+          "name": "py-3.12-local"
+        },
+        "snapshot": 41,
+        "dirty": true,
+        "neverRun": false,
+        "editedAt": "2026-11-27T16:20:00+08:00",
+        "cells": [
+          {
+            "id": "nb-md-1",
+            "kind": "markdown",
+            "label": "markdown",
+            "source": "",
+            "executionCount": null,
+            "state": "done",
+            "heading": "Does weekly rainfall explain yield?",
+            "body": "Mean yield by crop first, then a regression on rain controlling for crop. Pinned to snapshot 41 so the numbers do not move under us.",
+            "outputs": []
+          },
+          {
+            "id": "nb-py-1",
+            "kind": "python",
+            "label": "python",
+            "source": "df = outpost.table(\"clean.join_weather\", snapshot=41)\ndf.group_by(\"crop\").agg(pl.col(\"yield_kg\").mean())",
+            "executionCount": 3,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "bars",
+                "caption": "mean yield_kg by crop · sample data",
+                "items": [
+                  {
+                    "label": "potato",
+                    "value": 530.2,
+                    "display": "530.2"
+                  },
+                  {
+                    "label": "cabbage",
+                    "value": 404.8,
+                    "display": "404.8"
+                  },
+                  {
+                    "label": "carrot",
+                    "value": 288.5,
+                    "display": "288.5"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "nb-py-2",
+            "kind": "python",
+            "label": "python",
+            "source": "import statsmodels.formula.api as smf\n\nm = smf.ols(\"yield_kg ~ rain_mm + C(crop)\", df.to_pandas()).fit()\nm.params",
+            "executionCount": 4,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "table",
+                "columns": [
+                  {
+                    "name": "term",
+                    "align": "left"
+                  },
+                  {
+                    "name": "coef",
+                    "align": "right"
+                  },
+                  {
+                    "name": "p",
+                    "align": "right"
+                  }
+                ],
+                "rows": [
+                  [
+                    "Intercept",
+                    212.4,
+                    0.001
+                  ],
+                  [
+                    "rain_mm",
+                    18.7,
+                    0.004
+                  ],
+                  [
+                    "crop[potato]",
+                    104.9,
+                    0.012
+                  ],
+                  [
+                    "crop[cabbage]",
+                    61.3,
+                    0.031
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "survey_qa_checks",
+        "path": "notebooks/survey_qa_checks.sql",
+        "title": "Survey QA checks",
+        "language": "sql",
+        "kernel": {
+          "status": "idle",
+          "name": "sql-duckdb"
+        },
+        "dirty": false,
+        "neverRun": false,
+        "editedAt": "2026-11-26T11:05:00+08:00",
+        "cells": [
+          {
+            "id": "qa-md-1",
+            "kind": "markdown",
+            "label": "markdown",
+            "source": "",
+            "executionCount": null,
+            "state": "done",
+            "heading": "Survey QA checks",
+            "body": "Constraint checks run against raw.crop_survey_forms before clean_survey commits.",
+            "outputs": []
+          },
+          {
+            "id": "qa-sql-1",
+            "kind": "sql",
+            "label": "sql · check",
+            "source": "select plot_id, yield_kg, submitted_at\nfrom ref('crop_survey_forms')\nwhere consent = 'yes'\n  and (plot_id is null or yield_kg < 0)",
+            "executionCount": 2,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "result",
+                "glyph": "✓",
+                "text": "not_null(plot_id) · yield_kg >= 0 · 1,251 rows"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "soil_ph_by_barangay",
+        "path": "notebooks/soil_ph_by_barangay.py",
+        "title": "Soil pH by barangay",
+        "language": "python 3.12",
+        "kernel": {
+          "status": "stopped",
+          "name": "py-3.12-local"
+        },
+        "dirty": false,
+        "neverRun": false,
+        "editedAt": "2026-11-14T15:40:00+08:00",
+        "cells": [
+          {
+            "id": "ph-py-1",
+            "kind": "python",
+            "label": "python",
+            "source": "df = outpost.table(\"raw.soil_samples\")\ndf.group_by(\"barangay\").agg(pl.col(\"ph\").mean(), pl.len())",
+            "executionCount": 1,
+            "state": "done",
+            "outputs": [
+              {
+                "type": "table",
+                "columns": [
+                  {
+                    "name": "barangay",
+                    "align": "left"
+                  },
+                  {
+                    "name": "ph",
+                    "align": "right"
+                  },
+                  {
+                    "name": "n",
+                    "align": "right"
+                  }
+                ],
+                "rows": [
+                  [
+                    "[BARANGAY A]",
+                    6.1,
+                    42
+                  ],
+                  [
+                    "[BARANGAY B]",
+                    5.8,
+                    38
+                  ],
+                  [
+                    "[BARANGAY C]",
+                    6.4,
+                    51
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "weather_logger_drift",
+        "path": "notebooks/weather_logger_drift.py",
+        "title": "Weather logger drift",
+        "language": "python 3.12",
+        "kernel": {
+          "status": "stopped",
+          "name": "py-3.12-local"
+        },
+        "dirty": false,
+        "neverRun": true,
+        "editedAt": "2026-11-10T09:12:00+08:00",
+        "cells": [
+          {
+            "id": "drift-md-1",
+            "kind": "markdown",
+            "label": "markdown",
+            "source": "",
+            "executionCount": null,
+            "state": "done",
+            "heading": "Weather logger drift",
+            "body": "Compare logger readings against the reference station to spot sensor drift before it biases the join.",
+            "outputs": []
+          },
+          {
+            "id": "drift-py-1",
+            "kind": "python",
+            "label": "python",
+            "source": "logger = outpost.table(\"raw.weather_logger\")\nref = outpost.table(\"ref.weather_stations\")\ndiff = logger.join(ref, on=\"station_id\")\ndiff.select(\"day\", \"temp_delta_c\").describe()",
+            "executionCount": null,
+            "state": "never-run",
+            "outputs": []
+          }
+        ]
+      }
+    ],
+    "soilPhByBarangay": {
+      "id": "soil_ph_by_barangay",
+      "path": "notebooks/soil_ph_by_barangay.py",
+      "title": "Soil pH by barangay",
+      "language": "python 3.12",
+      "kernel": {
+        "status": "stopped",
+        "name": "py-3.12-local"
+      },
+      "dirty": false,
+      "neverRun": false,
+      "editedAt": "2026-11-14T15:40:00+08:00",
+      "cells": [
+        {
+          "id": "ph-py-1",
+          "kind": "python",
+          "label": "python",
+          "source": "df = outpost.table(\"raw.soil_samples\")\ndf.group_by(\"barangay\").agg(pl.col(\"ph\").mean(), pl.len())",
+          "executionCount": 1,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "table",
+              "columns": [
+                {
+                  "name": "barangay",
+                  "align": "left"
+                },
+                {
+                  "name": "ph",
+                  "align": "right"
+                },
+                {
+                  "name": "n",
+                  "align": "right"
+                }
+              ],
+              "rows": [
+                [
+                  "[BARANGAY A]",
+                  6.1,
+                  42
+                ],
+                [
+                  "[BARANGAY B]",
+                  5.8,
+                  38
+                ],
+                [
+                  "[BARANGAY C]",
+                  6.4,
+                  51
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "surveyQaChecks": {
+      "id": "survey_qa_checks",
+      "path": "notebooks/survey_qa_checks.sql",
+      "title": "Survey QA checks",
+      "language": "sql",
+      "kernel": {
+        "status": "idle",
+        "name": "sql-duckdb"
+      },
+      "dirty": false,
+      "neverRun": false,
+      "editedAt": "2026-11-26T11:05:00+08:00",
+      "cells": [
+        {
+          "id": "qa-md-1",
+          "kind": "markdown",
+          "label": "markdown",
+          "source": "",
+          "executionCount": null,
+          "state": "done",
+          "heading": "Survey QA checks",
+          "body": "Constraint checks run against raw.crop_survey_forms before clean_survey commits.",
+          "outputs": []
+        },
+        {
+          "id": "qa-sql-1",
+          "kind": "sql",
+          "label": "sql · check",
+          "source": "select plot_id, yield_kg, submitted_at\nfrom ref('crop_survey_forms')\nwhere consent = 'yes'\n  and (plot_id is null or yield_kg < 0)",
+          "executionCount": 2,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "result",
+              "glyph": "✓",
+              "text": "not_null(plot_id) · yield_kg >= 0 · 1,251 rows"
+            }
+          ]
+        }
+      ]
+    },
+    "weatherLoggerDrift": {
+      "id": "weather_logger_drift",
+      "path": "notebooks/weather_logger_drift.py",
+      "title": "Weather logger drift",
+      "language": "python 3.12",
+      "kernel": {
+        "status": "stopped",
+        "name": "py-3.12-local"
+      },
+      "dirty": false,
+      "neverRun": true,
+      "editedAt": "2026-11-10T09:12:00+08:00",
+      "cells": [
+        {
+          "id": "drift-md-1",
+          "kind": "markdown",
+          "label": "markdown",
+          "source": "",
+          "executionCount": null,
+          "state": "done",
+          "heading": "Weather logger drift",
+          "body": "Compare logger readings against the reference station to spot sensor drift before it biases the join.",
+          "outputs": []
+        },
+        {
+          "id": "drift-py-1",
+          "kind": "python",
+          "label": "python",
+          "source": "logger = outpost.table(\"raw.weather_logger\")\nref = outpost.table(\"ref.weather_stations\")\ndiff = logger.join(ref, on=\"station_id\")\ndiff.select(\"day\", \"temp_delta_c\").describe()",
+          "executionCount": null,
+          "state": "never-run",
+          "outputs": []
+        }
+      ]
+    },
+    "yieldVsRainfall": {
+      "id": "yield_vs_rainfall",
+      "path": "notebooks/yield_vs_rainfall.py",
+      "title": "Yield vs rainfall",
+      "language": "python 3.12",
+      "kernel": {
+        "status": "busy",
+        "name": "py-3.12-local"
+      },
+      "snapshot": 41,
+      "dirty": true,
+      "neverRun": false,
+      "editedAt": "2026-11-27T16:20:00+08:00",
+      "cells": [
+        {
+          "id": "nb-md-1",
+          "kind": "markdown",
+          "label": "markdown",
+          "source": "",
+          "executionCount": null,
+          "state": "done",
+          "heading": "Does weekly rainfall explain yield?",
+          "body": "Mean yield by crop first, then a regression on rain controlling for crop. Pinned to snapshot 41 so the numbers do not move under us.",
+          "outputs": []
+        },
+        {
+          "id": "nb-py-1",
+          "kind": "python",
+          "label": "python",
+          "source": "df = outpost.table(\"clean.join_weather\", snapshot=41)\ndf.group_by(\"crop\").agg(pl.col(\"yield_kg\").mean())",
+          "executionCount": 3,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "bars",
+              "caption": "mean yield_kg by crop · sample data",
+              "items": [
+                {
+                  "label": "potato",
+                  "value": 530.2,
+                  "display": "530.2"
+                },
+                {
+                  "label": "cabbage",
+                  "value": 404.8,
+                  "display": "404.8"
+                },
+                {
+                  "label": "carrot",
+                  "value": 288.5,
+                  "display": "288.5"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nb-py-2",
+          "kind": "python",
+          "label": "python",
+          "source": "import statsmodels.formula.api as smf\n\nm = smf.ols(\"yield_kg ~ rain_mm + C(crop)\", df.to_pandas()).fit()\nm.params",
+          "executionCount": 4,
+          "state": "done",
+          "outputs": [
+            {
+              "type": "table",
+              "columns": [
+                {
+                  "name": "term",
+                  "align": "left"
+                },
+                {
+                  "name": "coef",
+                  "align": "right"
+                },
+                {
+                  "name": "p",
+                  "align": "right"
+                }
+              ],
+              "rows": [
+                [
+                  "Intercept",
+                  212.4,
+                  0.001
+                ],
+                [
+                  "rain_mm",
+                  18.7,
+                  0.004
+                ],
+                [
+                  "crop[potato]",
+                  104.9,
+                  0.012
+                ],
+                [
+                  "crop[cabbage]",
+                  61.3,
+                  0.031
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "tables": {
+    "catalogTree": [
+      {
+        "name": "raw",
+        "kind": "namespace",
+        "children": [
+          {
+            "name": "crop_survey_forms",
+            "kind": "table"
+          },
+          {
+            "name": "weather_logger",
+            "kind": "table"
+          },
+          {
+            "name": "soil_samples",
+            "kind": "table"
+          },
+          {
+            "name": "community_maps",
+            "kind": "table"
+          }
+        ]
+      },
+      {
+        "name": "clean",
+        "kind": "namespace",
+        "children": [
+          {
+            "name": "crop_survey",
+            "kind": "table"
+          },
+          {
+            "name": "join_weather",
+            "kind": "table"
+          },
+          {
+            "name": "weather_daily",
+            "kind": "table"
+          }
+        ]
+      },
+      {
+        "name": "analytics",
+        "kind": "namespace",
+        "children": [
+          {
+            "name": "yield_model",
+            "kind": "table"
+          }
+        ]
+      },
+      {
+        "name": "ref",
+        "kind": "namespace",
+        "children": [
+          {
+            "name": "weather_stations",
+            "kind": "table"
+          }
+        ]
+      },
+      {
+        "name": "out",
+        "kind": "namespace",
+        "children": [
+          {
+            "name": "quarterly_yield",
+            "kind": "table"
+          }
+        ]
+      }
+    ],
+    "joinWeatherTable": {
+      "fqName": "clean.join_weather",
+      "namespace": "clean",
+      "name": "join_weather",
+      "format": "open table format",
+      "rowCount": 1251,
+      "currentSnapshot": 41,
+      "tags": [
+        "de-identified",
+        "syncs to main-campus"
+      ],
+      "schema": [
+        {
+          "name": "plot_id",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "not_null",
+              "status": "passed"
+            },
+            {
+              "name": "unique",
+              "status": "passed"
+            }
+          ],
+          "from": "clean_survey"
+        },
+        {
+          "name": "barangay",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "clean_survey"
+        },
+        {
+          "name": "crop",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "clean_survey"
+        },
+        {
+          "name": "yield_kg",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "yield_kg >= 0",
+              "status": "passed"
+            }
+          ],
+          "from": "clean_survey"
+        },
+        {
+          "name": "survey_week",
+          "type": "DATE",
+          "tests": [
+            {
+              "name": "not_null",
+              "status": "passed"
+            }
+          ],
+          "from": "clean_survey"
+        },
+        {
+          "name": "rain_mm",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "rain_mm >= 0",
+              "status": "passed"
+            }
+          ],
+          "from": "weather_logger"
+        },
+        {
+          "name": "temp_c",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "weather_logger"
+        }
+      ],
+      "preview": {
+        "columns": [
+          "plot_id",
+          "barangay",
+          "crop",
+          "yield_kg",
+          "rain_mm",
+          "temp_c"
+        ],
+        "rows": [
+          [
+            "P-0117",
+            "[BARANGAY A]",
+            "cabbage",
+            412,
+            6.8,
+            26.4
+          ],
+          [
+            "P-0118",
+            "[BARANGAY A]",
+            "carrot",
+            288.5,
+            9.1,
+            27
+          ],
+          [
+            "P-0119",
+            "[BARANGAY B]",
+            "potato",
+            530.2,
+            4.2,
+            24.8
+          ],
+          [
+            "P-0120",
+            "[BARANGAY B]",
+            "cabbage",
+            401.7,
+            7.5,
+            25.9
+          ],
+          [
+            "P-0121",
+            "[BARANGAY C]",
+            "carrot",
+            265.9,
+            11.3,
+            26.1
+          ]
+        ]
+      },
+      "snapshots": [
+        {
+          "id": 41,
+          "committedAt": "2026-11-27T18:00:00+08:00",
+          "rows": 1251,
+          "current": true
+        },
+        {
+          "id": 40,
+          "committedAt": "2026-11-26T18:00:00+08:00",
+          "rows": 1109,
+          "current": false
+        },
+        {
+          "id": 39,
+          "committedAt": "2026-11-25T18:00:00+08:00",
+          "rows": 1032,
+          "current": false
+        },
+        {
+          "id": 38,
+          "committedAt": "2026-11-24T18:00:00+08:00",
+          "rows": 998,
+          "current": false
+        }
+      ],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "n-raw-forms",
+            "namespace": "raw",
+            "name": "crop_survey_forms",
+            "kind": "source",
+            "status": "done",
+            "rows": 1284
+          },
+          {
+            "id": "n-clean-survey",
+            "namespace": "clean",
+            "name": "crop_survey",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "n-join",
+            "namespace": "clean",
+            "name": "join_weather",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "n-model",
+            "namespace": "analytics",
+            "name": "yield_model",
+            "kind": "output",
+            "status": "stale"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n-raw-forms",
+            "to": "n-clean-survey"
+          },
+          {
+            "from": "n-clean-survey",
+            "to": "n-join"
+          },
+          {
+            "from": "n-join",
+            "to": "n-model"
+          }
+        ]
+      }
+    },
+    "quarterlyYieldOut": {
+      "fqName": "out.quarterly_yield",
+      "namespace": "out",
+      "name": "quarterly_yield",
+      "format": "parquet export",
+      "rowCount": 1251,
+      "currentSnapshot": 2,
+      "tags": [
+        "export target"
+      ],
+      "schema": [
+        {
+          "name": "plot_id",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "not_null",
+              "status": "passed"
+            }
+          ],
+          "from": "clean.join_weather"
+        },
+        {
+          "name": "crop",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "clean.join_weather"
+        },
+        {
+          "name": "yield_kg",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "clean.join_weather"
+        },
+        {
+          "name": "rain_mm",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "clean.join_weather"
+        },
+        {
+          "name": "quarter",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "derived"
+        }
+      ],
+      "preview": {
+        "columns": [
+          "plot_id",
+          "crop",
+          "yield_kg",
+          "rain_mm",
+          "quarter"
+        ],
+        "rows": [
+          [
+            "P-0117",
+            "cabbage",
+            412,
+            6.8,
+            "2026-Q4"
+          ],
+          [
+            "P-0118",
+            "carrot",
+            288.5,
+            9.1,
+            "2026-Q4"
+          ],
+          [
+            "P-0119",
+            "potato",
+            530.2,
+            4.2,
+            "2026-Q4"
+          ]
+        ]
+      },
+      "snapshots": [
+        {
+          "id": 2,
+          "committedAt": "2026-11-26T18:00:00+08:00",
+          "rows": 1251,
+          "current": true
+        },
+        {
+          "id": 1,
+          "committedAt": "2026-09-30T18:00:00+08:00",
+          "rows": 1188,
+          "current": false
+        }
+      ],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "in-survey",
+            "namespace": "clean",
+            "name": "crop_survey",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "in-join",
+            "namespace": "clean",
+            "name": "join_weather",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          },
+          {
+            "id": "out-q",
+            "namespace": "out",
+            "name": "quarterly_yield",
+            "kind": "output",
+            "status": "done",
+            "rows": 1251
+          }
+        ],
+        "edges": [
+          {
+            "from": "in-survey",
+            "to": "out-q"
+          },
+          {
+            "from": "in-join",
+            "to": "out-q"
+          }
+        ]
+      }
+    },
+    "rawSurveyResponses": {
+      "fqName": "raw.survey_responses",
+      "namespace": "raw",
+      "name": "survey_responses",
+      "format": "parquet drops",
+      "rowCount": 1310,
+      "currentSnapshot": 7,
+      "tags": [
+        "PII · never sync"
+      ],
+      "schema": [
+        {
+          "name": "response_id",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "not_null",
+              "status": "passed"
+            },
+            {
+              "name": "unique",
+              "status": "passed"
+            }
+          ],
+          "from": "ingest"
+        },
+        {
+          "name": "plot_id",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "ingest"
+        },
+        {
+          "name": "respondent_name",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "ingest"
+        },
+        {
+          "name": "submitted_at",
+          "type": "TIMESTAMP",
+          "tests": [
+            {
+              "name": "not_null",
+              "status": "passed"
+            }
+          ],
+          "from": "ingest"
+        },
+        {
+          "name": "consent",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "ingest"
+        }
+      ],
+      "preview": {
+        "columns": [
+          "response_id",
+          "plot_id",
+          "submitted_at",
+          "consent"
+        ],
+        "rows": [
+          [
+            "R-9001",
+            "P-0117",
+            "2026-11-20T09:12:00+08:00",
+            "yes"
+          ],
+          [
+            "R-9002",
+            "P-0118",
+            "2026-11-20T09:40:00+08:00",
+            "yes"
+          ],
+          [
+            "R-9003",
+            "P-0119",
+            "2026-11-21T10:05:00+08:00",
+            "no"
+          ]
+        ]
+      },
+      "snapshots": [
+        {
+          "id": 7,
+          "committedAt": "2026-11-27T17:42:00+08:00",
+          "rows": 1310,
+          "current": true
+        },
+        {
+          "id": 6,
+          "committedAt": "2026-11-26T17:40:00+08:00",
+          "rows": 1298,
+          "current": false
+        }
+      ],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "src-tablets",
+            "namespace": "raw",
+            "name": "survey_responses",
+            "kind": "source",
+            "status": "done",
+            "rows": 1310
+          },
+          {
+            "id": "out-clean",
+            "namespace": "clean",
+            "name": "crop_survey",
+            "kind": "table",
+            "status": "done",
+            "rows": 1251
+          }
+        ],
+        "edges": [
+          {
+            "from": "src-tablets",
+            "to": "out-clean"
+          }
+        ]
+      }
+    },
+    "tables": {
+      "clean.join_weather": {
+        "fqName": "clean.join_weather",
+        "namespace": "clean",
+        "name": "join_weather",
+        "format": "open table format",
+        "rowCount": 1251,
+        "currentSnapshot": 41,
+        "tags": [
+          "de-identified",
+          "syncs to main-campus"
+        ],
+        "schema": [
+          {
+            "name": "plot_id",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "not_null",
+                "status": "passed"
+              },
+              {
+                "name": "unique",
+                "status": "passed"
+              }
+            ],
+            "from": "clean_survey"
+          },
+          {
+            "name": "barangay",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "clean_survey"
+          },
+          {
+            "name": "crop",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "clean_survey"
+          },
+          {
+            "name": "yield_kg",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "yield_kg >= 0",
+                "status": "passed"
+              }
+            ],
+            "from": "clean_survey"
+          },
+          {
+            "name": "survey_week",
+            "type": "DATE",
+            "tests": [
+              {
+                "name": "not_null",
+                "status": "passed"
+              }
+            ],
+            "from": "clean_survey"
+          },
+          {
+            "name": "rain_mm",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "rain_mm >= 0",
+                "status": "passed"
+              }
+            ],
+            "from": "weather_logger"
+          },
+          {
+            "name": "temp_c",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "weather_logger"
+          }
+        ],
+        "preview": {
+          "columns": [
+            "plot_id",
+            "barangay",
+            "crop",
+            "yield_kg",
+            "rain_mm",
+            "temp_c"
+          ],
+          "rows": [
+            [
+              "P-0117",
+              "[BARANGAY A]",
+              "cabbage",
+              412,
+              6.8,
+              26.4
+            ],
+            [
+              "P-0118",
+              "[BARANGAY A]",
+              "carrot",
+              288.5,
+              9.1,
+              27
+            ],
+            [
+              "P-0119",
+              "[BARANGAY B]",
+              "potato",
+              530.2,
+              4.2,
+              24.8
+            ],
+            [
+              "P-0120",
+              "[BARANGAY B]",
+              "cabbage",
+              401.7,
+              7.5,
+              25.9
+            ],
+            [
+              "P-0121",
+              "[BARANGAY C]",
+              "carrot",
+              265.9,
+              11.3,
+              26.1
+            ]
+          ]
+        },
+        "snapshots": [
+          {
+            "id": 41,
+            "committedAt": "2026-11-27T18:00:00+08:00",
+            "rows": 1251,
+            "current": true
+          },
+          {
+            "id": 40,
+            "committedAt": "2026-11-26T18:00:00+08:00",
+            "rows": 1109,
+            "current": false
+          },
+          {
+            "id": 39,
+            "committedAt": "2026-11-25T18:00:00+08:00",
+            "rows": 1032,
+            "current": false
+          },
+          {
+            "id": 38,
+            "committedAt": "2026-11-24T18:00:00+08:00",
+            "rows": 998,
+            "current": false
+          }
+        ],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "n-raw-forms",
+              "namespace": "raw",
+              "name": "crop_survey_forms",
+              "kind": "source",
+              "status": "done",
+              "rows": 1284
+            },
+            {
+              "id": "n-clean-survey",
+              "namespace": "clean",
+              "name": "crop_survey",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "n-join",
+              "namespace": "clean",
+              "name": "join_weather",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "n-model",
+              "namespace": "analytics",
+              "name": "yield_model",
+              "kind": "output",
+              "status": "stale"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n-raw-forms",
+              "to": "n-clean-survey"
+            },
+            {
+              "from": "n-clean-survey",
+              "to": "n-join"
+            },
+            {
+              "from": "n-join",
+              "to": "n-model"
+            }
+          ]
+        }
+      },
+      "raw.survey_responses": {
+        "fqName": "raw.survey_responses",
+        "namespace": "raw",
+        "name": "survey_responses",
+        "format": "parquet drops",
+        "rowCount": 1310,
+        "currentSnapshot": 7,
+        "tags": [
+          "PII · never sync"
+        ],
+        "schema": [
+          {
+            "name": "response_id",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "not_null",
+                "status": "passed"
+              },
+              {
+                "name": "unique",
+                "status": "passed"
+              }
+            ],
+            "from": "ingest"
+          },
+          {
+            "name": "plot_id",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "ingest"
+          },
+          {
+            "name": "respondent_name",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "ingest"
+          },
+          {
+            "name": "submitted_at",
+            "type": "TIMESTAMP",
+            "tests": [
+              {
+                "name": "not_null",
+                "status": "passed"
+              }
+            ],
+            "from": "ingest"
+          },
+          {
+            "name": "consent",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "ingest"
+          }
+        ],
+        "preview": {
+          "columns": [
+            "response_id",
+            "plot_id",
+            "submitted_at",
+            "consent"
+          ],
+          "rows": [
+            [
+              "R-9001",
+              "P-0117",
+              "2026-11-20T09:12:00+08:00",
+              "yes"
+            ],
+            [
+              "R-9002",
+              "P-0118",
+              "2026-11-20T09:40:00+08:00",
+              "yes"
+            ],
+            [
+              "R-9003",
+              "P-0119",
+              "2026-11-21T10:05:00+08:00",
+              "no"
+            ]
+          ]
+        },
+        "snapshots": [
+          {
+            "id": 7,
+            "committedAt": "2026-11-27T17:42:00+08:00",
+            "rows": 1310,
+            "current": true
+          },
+          {
+            "id": 6,
+            "committedAt": "2026-11-26T17:40:00+08:00",
+            "rows": 1298,
+            "current": false
+          }
+        ],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "src-tablets",
+              "namespace": "raw",
+              "name": "survey_responses",
+              "kind": "source",
+              "status": "done",
+              "rows": 1310
+            },
+            {
+              "id": "out-clean",
+              "namespace": "clean",
+              "name": "crop_survey",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            }
+          ],
+          "edges": [
+            {
+              "from": "src-tablets",
+              "to": "out-clean"
+            }
+          ]
+        }
+      },
+      "ref.weather_stations": {
+        "fqName": "ref.weather_stations",
+        "namespace": "ref",
+        "name": "weather_stations",
+        "format": "csv seed",
+        "rowCount": 14,
+        "currentSnapshot": 3,
+        "tags": [
+          "reference data"
+        ],
+        "schema": [
+          {
+            "name": "station_id",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "not_null",
+                "status": "passed"
+              },
+              {
+                "name": "unique",
+                "status": "passed"
+              }
+            ],
+            "from": "seed"
+          },
+          {
+            "name": "name",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "seed"
+          },
+          {
+            "name": "lat",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "seed"
+          },
+          {
+            "name": "lon",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "seed"
+          },
+          {
+            "name": "elevation_m",
+            "type": "INTEGER",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "seed"
+          }
+        ],
+        "preview": {
+          "columns": [
+            "station_id",
+            "name",
+            "lat",
+            "lon",
+            "elevation_m"
+          ],
+          "rows": [
+            [
+              "WS-01",
+              "[STATION NAME]",
+              16.4023,
+              120.5964,
+              412
+            ],
+            [
+              "WS-02",
+              "[STATION NAME]",
+              16.3891,
+              120.6102,
+              388
+            ],
+            [
+              "WS-03",
+              "[STATION NAME]",
+              16.371,
+              120.5888,
+              455
+            ]
+          ]
+        },
+        "snapshots": [
+          {
+            "id": 3,
+            "committedAt": "2026-11-01T09:00:00+08:00",
+            "rows": 14,
+            "current": true
+          }
+        ],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "ref-stations",
+              "namespace": "ref",
+              "name": "weather_stations",
+              "kind": "table",
+              "status": "done",
+              "rows": 14
+            }
+          ],
+          "edges": []
+        }
+      },
+      "out.quarterly_yield": {
+        "fqName": "out.quarterly_yield",
+        "namespace": "out",
+        "name": "quarterly_yield",
+        "format": "parquet export",
+        "rowCount": 1251,
+        "currentSnapshot": 2,
+        "tags": [
+          "export target"
+        ],
+        "schema": [
+          {
+            "name": "plot_id",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "not_null",
+                "status": "passed"
+              }
+            ],
+            "from": "clean.join_weather"
+          },
+          {
+            "name": "crop",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "clean.join_weather"
+          },
+          {
+            "name": "yield_kg",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "clean.join_weather"
+          },
+          {
+            "name": "rain_mm",
+            "type": "DOUBLE",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "clean.join_weather"
+          },
+          {
+            "name": "quarter",
+            "type": "VARCHAR",
+            "tests": [
+              {
+                "name": "none",
+                "status": "none"
+              }
+            ],
+            "from": "derived"
+          }
+        ],
+        "preview": {
+          "columns": [
+            "plot_id",
+            "crop",
+            "yield_kg",
+            "rain_mm",
+            "quarter"
+          ],
+          "rows": [
+            [
+              "P-0117",
+              "cabbage",
+              412,
+              6.8,
+              "2026-Q4"
+            ],
+            [
+              "P-0118",
+              "carrot",
+              288.5,
+              9.1,
+              "2026-Q4"
+            ],
+            [
+              "P-0119",
+              "potato",
+              530.2,
+              4.2,
+              "2026-Q4"
+            ]
+          ]
+        },
+        "snapshots": [
+          {
+            "id": 2,
+            "committedAt": "2026-11-26T18:00:00+08:00",
+            "rows": 1251,
+            "current": true
+          },
+          {
+            "id": 1,
+            "committedAt": "2026-09-30T18:00:00+08:00",
+            "rows": 1188,
+            "current": false
+          }
+        ],
+        "lineage": {
+          "nodes": [
+            {
+              "id": "in-survey",
+              "namespace": "clean",
+              "name": "crop_survey",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "in-join",
+              "namespace": "clean",
+              "name": "join_weather",
+              "kind": "table",
+              "status": "done",
+              "rows": 1251
+            },
+            {
+              "id": "out-q",
+              "namespace": "out",
+              "name": "quarterly_yield",
+              "kind": "output",
+              "status": "done",
+              "rows": 1251
+            }
+          ],
+          "edges": [
+            {
+              "from": "in-survey",
+              "to": "out-q"
+            },
+            {
+              "from": "in-join",
+              "to": "out-q"
+            }
+          ]
+        }
+      }
+    },
+    "weatherStationsRef": {
+      "fqName": "ref.weather_stations",
+      "namespace": "ref",
+      "name": "weather_stations",
+      "format": "csv seed",
+      "rowCount": 14,
+      "currentSnapshot": 3,
+      "tags": [
+        "reference data"
+      ],
+      "schema": [
+        {
+          "name": "station_id",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "not_null",
+              "status": "passed"
+            },
+            {
+              "name": "unique",
+              "status": "passed"
+            }
+          ],
+          "from": "seed"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "seed"
+        },
+        {
+          "name": "lat",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "seed"
+        },
+        {
+          "name": "lon",
+          "type": "DOUBLE",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "seed"
+        },
+        {
+          "name": "elevation_m",
+          "type": "INTEGER",
+          "tests": [
+            {
+              "name": "none",
+              "status": "none"
+            }
+          ],
+          "from": "seed"
+        }
+      ],
+      "preview": {
+        "columns": [
+          "station_id",
+          "name",
+          "lat",
+          "lon",
+          "elevation_m"
+        ],
+        "rows": [
+          [
+            "WS-01",
+            "[STATION NAME]",
+            16.4023,
+            120.5964,
+            412
+          ],
+          [
+            "WS-02",
+            "[STATION NAME]",
+            16.3891,
+            120.6102,
+            388
+          ],
+          [
+            "WS-03",
+            "[STATION NAME]",
+            16.371,
+            120.5888,
+            455
+          ]
+        ]
+      },
+      "snapshots": [
+        {
+          "id": 3,
+          "committedAt": "2026-11-01T09:00:00+08:00",
+          "rows": 14,
+          "current": true
+        }
+      ],
+      "lineage": {
+        "nodes": [
+          {
+            "id": "ref-stations",
+            "namespace": "ref",
+            "name": "weather_stations",
+            "kind": "table",
+            "status": "done",
+            "rows": 14
+          }
+        ],
+        "edges": []
+      }
+    }
+  },
+  "sync": {
+    "neverSynced": [
+      {
+        "table": "raw.crop_survey_forms",
+        "reason": "PII · never sync",
+        "tag": "PII · never sync"
+      },
+      {
+        "table": "raw.community_maps",
+        "reason": "community-owned · never sync",
+        "tag": "community-owned · never sync"
+      }
+    ],
+    "syncHistory": [
+      {
+        "bundle": "b-0040",
+        "route": "usb → main-campus",
+        "sentAt": "2026-11-11",
+        "result": "verified"
+      },
+      {
+        "bundle": "b-0039",
+        "route": "link → main-campus",
+        "sentAt": "2026-11-09",
+        "result": "verified"
+      },
+      {
+        "bundle": "b-0038",
+        "route": "link → main-campus",
+        "sentAt": "2026-11-07",
+        "result": "verified"
+      },
+      {
+        "bundle": "b-0037",
+        "route": "usb → main-campus",
+        "sentAt": "2026-11-04",
+        "result": "failed"
+      }
+    ],
+    "syncQueue": [
+      {
+        "bundle": "b-0043",
+        "tables": "crop_survey · snap 41",
+        "sizeMb": 18,
+        "createdAt": "2026-11-27T18:00:00+08:00",
+        "destination": "main-campus",
+        "status": "queued"
+      },
+      {
+        "bundle": "b-0042",
+        "tables": "weather_logger · snap 12",
+        "sizeMb": 3,
+        "createdAt": "2026-11-27T17:42:00+08:00",
+        "destination": "main-campus",
+        "status": "queued"
+      },
+      {
+        "bundle": "b-0041",
+        "tables": "soil_samples · snap 4",
+        "sizeMb": 2,
+        "createdAt": "2026-11-26T10:03:00+08:00",
+        "destination": "main-campus",
+        "status": "failed"
+      }
+    ],
+    "syncTargets": [
+      {
+        "id": "hub-main-campus",
+        "kind": "hub",
+        "name": "main-campus",
+        "status": "waiting",
+        "detail": "last contact 6 days ago · resumable"
+      },
+      {
+        "id": "bucket-s3",
+        "kind": "bucket",
+        "name": "S3 bucket",
+        "status": "not-configured",
+        "detail": "add a key while online"
+      },
+      {
+        "id": "usb-field-ssd",
+        "kind": "usb",
+        "name": "USB · field-ssd",
+        "status": "connected",
+        "detail": "mounted at /media/field-ssd"
+      }
+    ]
+  },
+  "settings": {
+    "account": {
+      "user": {
+        "username": "admin",
+        "displayName": "[USER NAME]",
+        "role": "admin"
+      },
+      "passwordChange": {
+        "fields": [
+          "current",
+          "new",
+          "confirm"
+        ],
+        "doneMessage": "Password changed. Your other sessions were signed out."
+      }
+    },
+    "apiTokens": [
+      {
+        "id": "tok-cli-ana",
+        "name": "cli · ana-laptop",
+        "scopes": [
+          "read",
+          "run"
+        ],
+        "createdAt": "2026-10-14T10:00:00Z",
+        "lastUsedAt": "2026-11-27T09:58:00Z",
+        "revoked": false
+      },
+      {
+        "id": "tok-ci-nightly",
+        "name": "ci · nightly-export",
+        "scopes": [
+          "read"
+        ],
+        "createdAt": "2026-09-02T08:00:00Z",
+        "lastUsedAt": "2026-11-20T02:00:00Z",
+        "revoked": false
+      },
+      {
+        "id": "tok-new",
+        "name": "cli · field-tablet",
+        "scopes": [
+          "read"
+        ],
+        "createdAt": "2026-11-27T11:00:00Z",
+        "lastUsedAt": null,
+        "revoked": false,
+        "secret": "otp_4f9c…a21e"
+      }
+    ],
+    "backups": {
+      "target": "USB · field-ssd",
+      "schedule": "daily 03:00",
+      "lastBackup": "today 03:00 · 188 GB",
+      "lastRestoreTest": "never · needs a test"
+    },
+    "deleteData": {
+      "copy": "Deletes a user or dataset everywhere: tables, old snapshots, the sync queue and unsent USB bundles. This cannot be undone.",
+      "targets": [
+        "user · [FORMER RESEARCHER]",
+        "dataset · raw.consent_withdrawn"
+      ],
+      "flow": {
+        "idle": "Delete permanently",
+        "confirm": "Confirm delete",
+        "done": "Deleted · purge logged",
+        "warning": "Press again to confirm. 14 snapshots and 1 queued bundle will be purged."
+      }
+    },
+    "errorLog": [
+      {
+        "at": "10:03",
+        "source": "soil_samples",
+        "level": "error",
+        "message": "Test not_null(plot_id) failed on 3 rows."
+      },
+      {
+        "at": "09:41",
+        "source": "sync",
+        "level": "warning",
+        "message": "Hub unreachable, retrying every 10 min."
+      },
+      {
+        "at": "Nov 22",
+        "source": "kernel ana",
+        "level": "error",
+        "message": "Out of memory at 6 GB; kernel restarted."
+      }
+    ],
+    "modules": [
+      {
+        "id": "core",
+        "name": "Core",
+        "description": "Control plane, scheduler, worker, table catalog, object storage.",
+        "ramEstimate": "~1 GB idle",
+        "enabled": true,
+        "alwaysOn": true
+      },
+      {
+        "id": "notebooks",
+        "name": "Reactive notebooks",
+        "description": "Python notebooks stored as plain files.",
+        "ramEstimate": "~300 MB",
+        "enabled": true
+      },
+      {
+        "id": "experiments",
+        "name": "Experiment tracking",
+        "description": "Run logs, metrics and artifacts for model experiments.",
+        "ramEstimate": "~750 MB",
+        "enabled": true
+      },
+      {
+        "id": "ai-assistant",
+        "name": "Assistant",
+        "description": "Optional local model for asking about pipelines.",
+        "ramEstimate": "~6.5 GB",
+        "enabled": true
+      },
+      {
+        "id": "dashboards",
+        "name": "Dashboards",
+        "description": "Saved chart views over catalog tables.",
+        "ramEstimate": "~1 GB",
+        "enabled": false
+      },
+      {
+        "id": "classic-tables",
+        "name": "Classic table views",
+        "description": "Spreadsheet-style grid for browsing raw tables.",
+        "ramEstimate": "~300 MB",
+        "enabled": false
+      }
+    ],
+    "settings": {
+      "account": {
+        "user": {
+          "username": "admin",
+          "displayName": "[USER NAME]",
+          "role": "admin"
+        },
+        "passwordChange": {
+          "fields": [
+            "current",
+            "new",
+            "confirm"
+          ],
+          "doneMessage": "Password changed. Your other sessions were signed out."
+        }
+      },
+      "users": {
+        "list": [
+          {
+            "username": "[USER NAME]",
+            "role": "admin",
+            "status": "✓ active",
+            "isYou": true
+          },
+          {
+            "username": "[RESEARCHER]",
+            "role": "analyst",
+            "status": "✓ active",
+            "isYou": false
+          },
+          {
+            "username": "[RESEARCH ASSISTANT]",
+            "role": "viewer",
+            "status": "○ disabled",
+            "isYou": false
+          }
+        ],
+        "invite": {
+          "idle": "Add user",
+          "issued": "Code H4P-8TX, valid 24 h"
+        }
+      },
+      "modules": [
+        {
+          "id": "core",
+          "name": "Core",
+          "description": "Control plane, scheduler, worker, table catalog, object storage.",
+          "ramEstimate": "~1 GB idle",
+          "enabled": true,
+          "alwaysOn": true
+        },
+        {
+          "id": "notebooks",
+          "name": "Reactive notebooks",
+          "description": "Python notebooks stored as plain files.",
+          "ramEstimate": "~300 MB",
+          "enabled": true
+        },
+        {
+          "id": "experiments",
+          "name": "Experiment tracking",
+          "description": "Run logs, metrics and artifacts for model experiments.",
+          "ramEstimate": "~750 MB",
+          "enabled": true
+        },
+        {
+          "id": "ai-assistant",
+          "name": "Assistant",
+          "description": "Optional local model for asking about pipelines.",
+          "ramEstimate": "~6.5 GB",
+          "enabled": true
+        },
+        {
+          "id": "dashboards",
+          "name": "Dashboards",
+          "description": "Saved chart views over catalog tables.",
+          "ramEstimate": "~1 GB",
+          "enabled": false
+        },
+        {
+          "id": "classic-tables",
+          "name": "Classic table views",
+          "description": "Spreadsheet-style grid for browsing raw tables.",
+          "ramEstimate": "~300 MB",
+          "enabled": false
+        }
+      ],
+      "system": {
+        "version": "0.4.2",
+        "storage": {
+          "free": "412 GB",
+          "total": "1 TB",
+          "lakehouse": "188 GB"
+        },
+        "kernels": "one container per user · no network",
+        "ups": {
+          "detected": true,
+          "type": "LiFePO4",
+          "interface": "USB status"
+        },
+        "shutdownBelow": "15%",
+        "deferRunsBelow": "30%",
+        "lastIntegrityCheck": "today 06:02 · passed"
+      },
+      "backups": {
+        "target": "USB · field-ssd",
+        "schedule": "daily 03:00",
+        "lastBackup": "today 03:00 · 188 GB",
+        "lastRestoreTest": "never · needs a test"
+      },
+      "updates": {
+        "installed": "0.4.2",
+        "copy": "Updates arrive as one signed file on a USB drive.",
+        "actions": {
+          "idle": "Apply update bundle from USB",
+          "noBundle": "No bundle on the drive"
+        }
+      },
+      "support": {
+        "email": "[SUPPORT EMAIL]",
+        "copy": "Email [SUPPORT EMAIL] from any connected machine. Attach a diagnostics file: it holds logs and versions, never table data.",
+        "action": {
+          "idle": "Export diagnostics",
+          "done": "Written to field-ssd"
+        }
+      },
+      "apiTokens": [
+        {
+          "id": "tok-cli-ana",
+          "name": "cli · ana-laptop",
+          "scopes": [
+            "read",
+            "run"
+          ],
+          "createdAt": "2026-10-14T10:00:00Z",
+          "lastUsedAt": "2026-11-27T09:58:00Z",
+          "revoked": false
+        },
+        {
+          "id": "tok-ci-nightly",
+          "name": "ci · nightly-export",
+          "scopes": [
+            "read"
+          ],
+          "createdAt": "2026-09-02T08:00:00Z",
+          "lastUsedAt": "2026-11-20T02:00:00Z",
+          "revoked": false
+        },
+        {
+          "id": "tok-new",
+          "name": "cli · field-tablet",
+          "scopes": [
+            "read"
+          ],
+          "createdAt": "2026-11-27T11:00:00Z",
+          "lastUsedAt": null,
+          "revoked": false,
+          "secret": "otp_4f9c…a21e"
+        }
+      ],
+      "errorLog": [
+        {
+          "at": "10:03",
+          "source": "soil_samples",
+          "level": "error",
+          "message": "Test not_null(plot_id) failed on 3 rows."
+        },
+        {
+          "at": "09:41",
+          "source": "sync",
+          "level": "warning",
+          "message": "Hub unreachable, retrying every 10 min."
+        },
+        {
+          "at": "Nov 22",
+          "source": "kernel ana",
+          "level": "error",
+          "message": "Out of memory at 6 GB; kernel restarted."
+        }
+      ],
+      "deleteData": {
+        "copy": "Deletes a user or dataset everywhere: tables, old snapshots, the sync queue and unsent USB bundles. This cannot be undone.",
+        "targets": [
+          "user · [FORMER RESEARCHER]",
+          "dataset · raw.consent_withdrawn"
+        ],
+        "flow": {
+          "idle": "Delete permanently",
+          "confirm": "Confirm delete",
+          "done": "Deleted · purge logged",
+          "warning": "Press again to confirm. 14 snapshots and 1 queued bundle will be purged."
+        }
+      }
+    },
+    "support": {
+      "email": "[SUPPORT EMAIL]",
+      "copy": "Email [SUPPORT EMAIL] from any connected machine. Attach a diagnostics file: it holds logs and versions, never table data.",
+      "action": {
+        "idle": "Export diagnostics",
+        "done": "Written to field-ssd"
+      }
+    },
+    "system": {
+      "version": "0.4.2",
+      "storage": {
+        "free": "412 GB",
+        "total": "1 TB",
+        "lakehouse": "188 GB"
+      },
+      "kernels": "one container per user · no network",
+      "ups": {
+        "detected": true,
+        "type": "LiFePO4",
+        "interface": "USB status"
+      },
+      "shutdownBelow": "15%",
+      "deferRunsBelow": "30%",
+      "lastIntegrityCheck": "today 06:02 · passed"
+    },
+    "updates": {
+      "installed": "0.4.2",
+      "copy": "Updates arrive as one signed file on a USB drive.",
+      "actions": {
+        "idle": "Apply update bundle from USB",
+        "noBundle": "No bundle on the drive"
+      }
+    },
+    "users": {
+      "list": [
+        {
+          "username": "[USER NAME]",
+          "role": "admin",
+          "status": "✓ active",
+          "isYou": true
+        },
+        {
+          "username": "[RESEARCHER]",
+          "role": "analyst",
+          "status": "✓ active",
+          "isYou": false
+        },
+        {
+          "username": "[RESEARCH ASSISTANT]",
+          "role": "viewer",
+          "status": "○ disabled",
+          "isYou": false
+        }
+      ],
+      "invite": {
+        "idle": "Add user",
+        "issued": "Code H4P-8TX, valid 24 h"
+      }
+    }
+  }
+}
