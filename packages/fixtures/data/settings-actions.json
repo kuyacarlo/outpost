@@ -1,0 +1,49 @@
+{
+  "created_token": {
+    "token": {
+      "id": "t-3",
+      "name": "new token",
+      "scope": "read",
+      "prefix": "otp_4f9c",
+      "last_used_label": "never used",
+      "revoked": false
+    },
+    "secret": "test-fixture-secret-placeholder"
+  },
+  "invite_code": {
+    "code": "H4P-8TX",
+    "valid_hours": 24
+  },
+  "reset_code": {
+    "code": "Q7K-2M9",
+    "valid_hours": 24
+  },
+  "diagnostics": {
+    "written_to": "field-ssd"
+  },
+  "backup": {
+    "written_to": "field-ssd"
+  },
+  "restore_test": {
+    "passed": true,
+    "label": "today · passed"
+  },
+  "update": {
+    "found": false,
+    "label": "No bundle on the drive"
+  },
+  "error": {
+    "detail": "The node couldn’t finish this request. No data was changed.",
+    "error_id": "e-7f3a"
+  },
+  "password_changed": {
+    "signed_out_sessions": 2
+  },
+  "deleted": {
+    "ok": true,
+    "label": "Deleted · purge logged"
+  },
+  "modules_saved": {
+    "saved": true
+  }
+}
