@@ -17,7 +17,7 @@ import {
 const ID = "T0-AUTH-HASH";
 const { check, finish } = createProbe(ID);
 
-const PLAINTEXT = "ProbePass123!";
+const PLAINTEXT = "probe-pass";
 
 const app = bootApi();
 let base = "";

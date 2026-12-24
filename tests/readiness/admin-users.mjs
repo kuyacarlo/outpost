@@ -18,7 +18,7 @@ const ID = "T1-ADMIN-USERS";
 const { check, finish } = createProbe(ID, { partialOk: true });
 
 const USERNAME = "probe.operator";
-const PASSWORD = "ProbePass123!";
+const PASSWORD = "probe-pass";
 
 const app = bootApi();
 let base = "";

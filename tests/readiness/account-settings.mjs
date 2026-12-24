@@ -17,7 +17,7 @@ import {
 const ID = "T0-OPS-SETTINGS";
 const { check, finish } = createProbe(ID, { partialOk: true });
 
-const OLD_PASSWORD = "ProbePass123!";
+const OLD_PASSWORD = "probe-pass";
 const NEW_PASSWORD = "ProbePass456!";
 const NEW_DISPLAY_NAME = "Probe Operator";
 
