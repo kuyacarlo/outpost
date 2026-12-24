@@ -379,11 +379,118 @@ test("password change, delete data and diagnostics respond", async () => {
     assert.match(pw.body.data.message, /Password changed/);
     const del = await request(base, "DELETE", "/api/settings/delete-data", { body: { target: "raw" } });
     assert.equal(del.body.data.deleted, "raw");
+    assert.equal(del.body.data.purgeLogged, true);
+    // Deleting the raw namespace purges raw datasets and their queued bundles, not clean ones.
     const sync = await request(base, "GET", "/api/sync");
-    assert.equal(sync.body.data.queue.length, 0);
+    assert.deepEqual(sync.body.data.queue.map((i) => i.bundle), ["b-0043"]);
+    const tables = await request(base, "GET", "/api/tables");
+    assert.equal(tables.body.data.some((fq) => fq.startsWith("raw.")), false);
     const diag = await request(base, "GET", "/api/diagnostics");
     assert.equal(diag.body.data.node, "field-station-01");
     assert.match(diag.body.data.note, /never table data/);
+  });
+});
+
+test("delete dataset purges tables, snapshots and queued bundles for that target only", async () => {
+  await withServer(async ({ base, app }) => {
+    const sync = app.kv.get("sync", {});
+    app.kv.set("sync", {
+      ...sync,
+      queue: [
+        {
+          bundle: "b-pii",
+          tables: "raw.survey_responses · snap 7",
+          sizeMb: 4,
+          createdAt: new Date().toISOString(),
+          destination: "main-campus",
+          status: "queued",
+        },
+        {
+          bundle: "b-clean",
+          tables: "clean.join_weather · snap 41",
+          sizeMb: 18,
+          createdAt: new Date().toISOString(),
+          destination: "main-campus",
+          status: "queued",
+        },
+      ],
+    });
+    const del = await request(base, "DELETE", "/api/settings/delete-data", {
+      body: { target: "dataset · raw.survey_responses" },
+    });
+    assert.equal(del.status, 200);
+    assert.equal(del.body.data.purgeLogged, true);
+    const list = await request(base, "GET", "/api/tables");
+    assert.equal(list.body.data.includes("raw.survey_responses"), false);
+    assert.equal((await request(base, "GET", "/api/tables/raw/survey_responses")).status, 404);
+    const after = await request(base, "GET", "/api/sync");
+    assert.deepEqual(after.body.data.queue.map((i) => i.bundle), ["b-clean"]);
+    const exported = await request(base, "POST", "/api/sync/export-usb");
+    assert.equal(exported.body.data.written, 1);
+    const purges = app.kv.get("purges", []);
+    assert.equal(purges.length, 1);
+  });
+});
+
+test("delete user removes the account and ends its sessions", async () => {
+  await withServer(async ({ base }) => {
+    await request(base, "POST", "/api/settings/users/new/add", {
+      body: { username: "former", displayName: "Former Researcher", role: "viewer" },
+    });
+    const login = await request(base, "POST", "/api/auth/login", {
+      body: { username: "former", password: "pw" },
+    });
+    const cookie = cookieFrom(login);
+    const before = await request(base, "GET", "/api/auth/session", { cookie });
+    assert.equal(before.body.data.session.user.username, "former");
+    const del = await request(base, "DELETE", "/api/settings/delete-data", {
+      body: { target: "user · former" },
+    });
+    assert.equal(del.status, 200);
+    assert.equal(del.body.data.purgeLogged, true);
+    const users = await request(base, "GET", "/api/settings/users");
+    assert.equal(users.body.data.some((u) => u.username === "former"), false);
+    const after = await request(base, "GET", "/api/auth/session", { cookie });
+    assert.equal(after.body.data.session, null);
+  });
+});
+
+test("never-sync datasets stay out of the queue and USB export", async () => {
+  await withServer(async ({ base, app }) => {
+    const sync = await request(base, "GET", "/api/sync");
+    const entries = sync.body.data.neverSynced;
+    assert.equal(entries.some((e) => e.table === "raw.survey_responses"), true);
+    assert.equal(entries.every((e) => /never[- ]?sync/i.test(e.tag) && /never[- ]?sync/i.test(e.reason)), true);
+
+    const stored = app.kv.get("sync", {});
+    app.kv.set("sync", {
+      ...stored,
+      queue: [
+        {
+          bundle: "b-pii",
+          tables: "raw.survey_responses · snap 7",
+          sizeMb: 4,
+          createdAt: new Date().toISOString(),
+          destination: "main-campus",
+          status: "queued",
+        },
+        {
+          bundle: "b-clean",
+          tables: "clean.join_weather · snap 41",
+          sizeMb: 18,
+          createdAt: new Date().toISOString(),
+          destination: "main-campus",
+          status: "queued",
+        },
+      ],
+    });
+    const filtered = await request(base, "GET", "/api/sync");
+    assert.deepEqual(filtered.body.data.queue.map((i) => i.bundle), ["b-clean"]);
+    const exported = await request(base, "POST", "/api/sync/export-usb");
+    assert.equal(exported.body.data.written, 1);
+    // The never-sync bundle is dropped from the stored queue, not written.
+    const kept = app.kv.get("sync", {}).queue.map((i) => i.bundle);
+    assert.deepEqual(kept, ["b-clean"]);
   });
 });
 

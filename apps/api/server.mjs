@@ -42,6 +42,38 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const nowIso = () => new Date().toISOString();
 const COOKIE = "outpost_session";
 
+const NEVER_SYNC_TAG = /never[- ]?sync/i;
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Token match so "crop_survey_forms" does not match a bundle that only says "crop_survey".
+const mentionsTable = (text, name) =>
+  new RegExp(`(^|[^\\w.])${escapeRe(name)}([^\\w.]|$)`).test(text);
+
+// A never-sync dataset is matched by its fully-qualified name or its bare table name.
+function neverSyncNames(policy) {
+  const names = new Set();
+  for (const entry of policy) {
+    const fq = String(entry.table ?? "").trim();
+    if (!fq) continue;
+    names.add(fq);
+    const bare = fq.split(".").pop();
+    if (bare && bare !== fq) names.add(bare);
+  }
+  return names;
+}
+
+const mentionsAnyTable = (text, names) => {
+  for (const name of names) if (mentionsTable(text, name)) return true;
+  return false;
+};
+
+// Delete targets look like "dataset · raw.survey_responses", "user · ana", or a bare namespace.
+function parsePurgeTarget(target) {
+  const raw = String(target ?? "").trim();
+  const idx = raw.indexOf("·");
+  if (idx < 0) return { kind: "", value: raw };
+  return { kind: raw.slice(0, idx).trim().toLowerCase(), value: raw.slice(idx + 1).trim() };
+}
+
 const DEFAULT_WELCOME_STEPS = [
   {
     id: "admin",
@@ -278,6 +310,93 @@ export function createOutpostServer(options = {}) {
 
   const sessions = () => kv.get("sessions", []);
   const findUser = (id) => kv.get("users", []).find((u) => u.id === id) ?? null;
+
+  // Never-sync policy = declared entries plus every catalog table tagged never-sync.
+  function neverSyncedPolicy() {
+    const sync = kv.get("sync", {});
+    const listed = Array.isArray(sync.neverSynced) ? sync.neverSynced : [];
+    const known = new Set(listed.map((e) => e.table));
+    const derived = [];
+    for (const [fq, table] of Object.entries(kv.get("tables", {}))) {
+      if (known.has(fq)) continue;
+      const tag = (table.tags ?? []).find((t) => NEVER_SYNC_TAG.test(t));
+      if (tag) derived.push({ table: fq, reason: tag, tag });
+    }
+    return [...listed, ...derived];
+  }
+
+  // Remove a dataset (or namespace) from tables, catalog, never-sync policy and unsent bundles.
+  function purgeTables(fqs) {
+    const targets = [...new Set(fqs.filter(Boolean))];
+    if (targets.length === 0) return [];
+    const names = neverSyncNames(targets.map((table) => ({ table })));
+    const tableMap = kv.get("tables", {});
+    for (const fq of targets) delete tableMap[fq];
+    kv.set("tables", tableMap);
+
+    const catalog = kv.get("catalog", []);
+    for (const node of catalog) {
+      if (!Array.isArray(node.children)) continue;
+      node.children = node.children.filter((c) => !targets.includes(`${node.name}.${c.name}`));
+    }
+    kv.set("catalog", catalog);
+
+    const sync = kv.get("sync", {});
+    sync.neverSynced = (sync.neverSynced ?? []).filter(
+      (e) => !targets.includes(String(e.table ?? "")),
+    );
+    sync.queue = (sync.queue ?? []).filter(
+      (item) => !mentionsAnyTable(String(item.tables ?? ""), names),
+    );
+    kv.set("sync", sync);
+    return targets;
+  }
+
+  function namespaceTables(ns) {
+    const fqs = new Set();
+    for (const fq of Object.keys(kv.get("tables", {}))) {
+      if (fq.startsWith(`${ns}.`)) fqs.add(fq);
+    }
+    for (const node of kv.get("catalog", [])) {
+      if (node.name !== ns || !Array.isArray(node.children)) continue;
+      for (const child of node.children) {
+        if (child.kind === "table") fqs.add(`${ns}.${child.name}`);
+      }
+    }
+    return [...fqs];
+  }
+
+  function purgeUser(username) {
+    const users = kv.get("users", []);
+    const removed = users.filter((u) => u.username === username || u.id === username);
+    if (removed.length === 0) return null;
+    const ids = new Set(removed.map((u) => u.id));
+    kv.set("users", users.filter((u) => !ids.has(u.id)));
+    kv.set("sessions", kv.get("sessions", []).filter((s) => !ids.has(s.userId)));
+    return removed;
+  }
+
+  function purgeTarget(target) {
+    const { kind, value } = parsePurgeTarget(target);
+    if (!value) return { kind: "unknown", targets: [] };
+    if (kind === "user") {
+      return { kind, targets: purgeUser(value) ? [value] : [] };
+    }
+    if (kind === "dataset" || kind === "table") {
+      return { kind: "dataset", targets: purgeTables([value]) };
+    }
+    if (kind) return { kind, targets: [] };
+    // Bare target: a username, a fully-qualified dataset, or a namespace.
+    if (kv.get("users", []).some((u) => u.username === value || u.id === value)) {
+      return { kind: "user", targets: purgeUser(value) ? [value] : [] };
+    }
+    if (Object.prototype.hasOwnProperty.call(kv.get("tables", {}), value)) {
+      return { kind: "dataset", targets: purgeTables([value]) };
+    }
+    const nsTables = namespaceTables(value);
+    if (nsTables.length > 0) return { kind: "namespace", targets: purgeTables(nsTables) };
+    return { kind: "unknown", targets: [] };
+  }
 
   function currentSession(req) {
     const sid = parseCookies(req)[COOKIE];
@@ -603,7 +722,16 @@ export function createOutpostServer(options = {}) {
     if (resource === "sync") {
       const sync = kv.get("sync", {});
       if (rest.length === 0 && method === "GET") {
-        return sendData(res, sync);
+        const neverSynced = neverSyncedPolicy();
+        const names = neverSyncNames(neverSynced);
+        // Never-sync datasets never surface as a pending bundle.
+        return sendData(res, {
+          ...sync,
+          neverSynced,
+          queue: (sync.queue ?? []).filter(
+            (item) => !mentionsAnyTable(String(item.tables ?? ""), names),
+          ),
+        });
       }
       if (rest.length === 1 && rest[0] === "retry" && method === "POST") {
         sync.retries = (sync.retries ?? 0) + 1;
@@ -611,7 +739,17 @@ export function createOutpostServer(options = {}) {
         return sendData(res, { ok: true, status: "No link. Retrying" });
       }
       if (rest.length === 1 && rest[0] === "export-usb" && method === "POST") {
-        return sendData(res, { ok: true, written: (sync.queue ?? []).length });
+        const names = neverSyncNames(neverSyncedPolicy());
+        const queued = sync.queue ?? [];
+        const eligible = queued.filter(
+          (item) => !mentionsAnyTable(String(item.tables ?? ""), names),
+        );
+        if (eligible.length !== queued.length) {
+          // Never-sync bundles never reach a USB write; drop them from the queue.
+          sync.queue = eligible;
+          kv.set("sync", sync);
+        }
+        return sendData(res, { ok: true, written: eligible.length });
       }
       return sendError(res, 404, "Not found");
     }
@@ -799,11 +937,13 @@ export function createOutpostServer(options = {}) {
       }
       if (section === "delete-data" && rest.length === 1 && method === "DELETE") {
         const body = await readBody(req);
-        const target = body.target ?? "unknown";
-        // Purge queued bundles and snapshots for the selected target.
-        const sync = kv.get("sync", {});
-        sync.queue = [];
-        kv.set("sync", sync);
+        const target = String(body.target ?? "unknown");
+        const purged = purgeTarget(target);
+        if (purged.targets.length > 0) {
+          const purges = kv.get("purges", []);
+          purges.push({ at: nowIso(), target, kind: purged.kind, targets: purged.targets });
+          kv.set("purges", purges);
+        }
         return sendData(res, { ok: true, deleted: target, purgeLogged: true });
       }
       return sendError(res, 404, "Not found");
