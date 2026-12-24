@@ -6,6 +6,7 @@ import {
   Button,
   Cell,
   CellOutput,
+  CellOutputHtml,
   MarkdownCell,
   NotebookHeader,
   SyntaxCode,
@@ -109,6 +110,9 @@ function OutputView({ output }: { output: FixtureOutput }) {
         </div>
       </CellOutput>
     );
+  }
+  if (output.type === "html") {
+    return <CellOutputHtml html={output.html} title={output.title} caption={output.title} />;
   }
   // image outputs: render alt text placeholder (offline-safe)
   return (

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "../components/Button";
 import { Cell } from "../components/Cell";
+import { CellOutputHtml } from "../components/CellOutputHtml";
 import { ConfirmButton } from "../components/ConfirmButton";
 import { InstallPopover } from "../components/InstallPopover";
 import { Tag } from "../components/Tag";
@@ -32,6 +33,18 @@ describe("Cell", () => {
   it("formats never-run count as [ ]", () => {
     render(<Cell kind="r" count=" " label="r" />);
     expect(screen.getByText("[ ]")).toBeInTheDocument();
+  });
+});
+
+describe("CellOutputHtml", () => {
+  it("mounts HTML output in a sandboxed srcDoc iframe without same-origin access", () => {
+    render(<CellOutputHtml html="<p>widget</p>" title="barangay widget" caption="sample data" />);
+    const frame = screen.getByTitle("barangay widget");
+    expect(frame.tagName).toBe("IFRAME");
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts");
+    expect(frame).not.toHaveAttribute("src");
+    expect(frame.getAttribute("srcdoc")).toBe("<p>widget</p>");
+    expect(screen.getByText("sample data")).toBeInTheDocument();
   });
 });
 

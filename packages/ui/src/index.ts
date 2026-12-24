@@ -19,6 +19,9 @@ export type { MarkdownCellProps } from "./components/MarkdownCell";
 export { CellOutput } from "./components/CellOutput";
 export type { CellOutputProps, CellOutputVariant } from "./components/CellOutput";
 
+export { CellOutputHtml } from "./components/CellOutputHtml";
+export type { CellOutputHtmlProps } from "./components/CellOutputHtml";
+
 export { NotebookHeader } from "./components/NotebookHeader";
 export type { NotebookHeaderProps, KernelStatus } from "./components/NotebookHeader";
 

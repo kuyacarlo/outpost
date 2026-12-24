@@ -151,6 +151,43 @@ df.group_by("barangay").agg(pl.col("ph").mean(), pl.len())`,
             ["[BARANGAY C]", 6.4, 51],
           ],
         },
+        {
+          type: "html",
+          title: "soil pH by barangay · widget",
+          html: `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  body { margin: 0; padding: 0.75rem; font: 1rem/1.4 system-ui, sans-serif; background: #141310; color: #e8e5df; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  li { display: grid; grid-template-columns: 9rem 1fr 3rem; gap: 0.5rem; align-items: center; }
+  span.bar { height: 0.75rem; background: #c8a86b; border-radius: 0.1875rem; }
+</style>
+</head>
+<body>
+<ol id="bars"></ol>
+<script>
+  const rows = [["[BARANGAY A]", 6.1, 42], ["[BARANGAY B]", 5.8, 38], ["[BARANGAY C]", 6.4, 51]];
+  const list = document.getElementById("bars");
+  for (const [label, ph, n] of rows) {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = label;
+    const track = document.createElement("span");
+    const bar = document.createElement("span");
+    bar.className = "bar";
+    bar.style.width = ((ph - 5) / 2) * 100 + "%";
+    track.appendChild(bar);
+    const value = document.createElement("span");
+    value.textContent = ph.toFixed(1) + " · n " + n;
+    item.append(name, track, value);
+    list.appendChild(item);
+  }
+</script>
+</body>
+</html>`,
+        },
       ],
     },
   ],

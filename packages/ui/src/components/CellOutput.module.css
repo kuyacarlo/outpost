@@ -32,3 +32,19 @@
   flex-direction: column;
   gap: 0.1875rem;
 }
+
+/* html: sandboxed frame for raw HTML/JS outputs; min-height keeps runs from shifting layout */
+.html {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.htmlFrame {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}

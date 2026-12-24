@@ -52,7 +52,20 @@ export interface CellOutputImage {
   alt: string;
 }
 
-export type CellOutput = CellOutputTable | CellOutputBars | CellOutputResult | CellOutputImage;
+/** Raw HTML/JS output (interactive widget, embedded chart). Rendered only in a sandboxed iframe. */
+export interface CellOutputHtml {
+  type: "html";
+  html: string;
+  /** Frame title, e.g. "soil pH by barangay · widget". */
+  title?: string;
+}
+
+export type CellOutput =
+  | CellOutputTable
+  | CellOutputBars
+  | CellOutputResult
+  | CellOutputImage
+  | CellOutputHtml;
 
 export interface NotebookCell {
   id: string;
