@@ -45,7 +45,7 @@ const assertDead = async (sessions, label) => {
   }
 };
 
-const ADMIN_PASSWORD = "ProbePass123!";
+const ADMIN_PASSWORD = "probe-pass";
 let adminSessions = [];
 
 try {

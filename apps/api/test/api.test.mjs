@@ -28,6 +28,8 @@ async function withServer(fn, options = {}) {
     dbPath: options.dbPath ?? join(root, "outpost.db"),
     siteDist: dirs.siteDist,
     consoleDist: dirs.consoleDist,
+    // Seeded fixture accounts are sample data: the tests give them a known password.
+    demoPassword: "test-pass",
   });
   const addr = await app.listen(0);
   try {
@@ -39,7 +41,7 @@ async function withServer(fn, options = {}) {
 }
 
 async function request(base, method, path, options = {}) {
-  const headers = {};
+  const headers = { ...(options.headers ?? {}) };
   if (options.body !== undefined) headers["content-type"] = "application/json";
   if (options.cookie) headers.cookie = options.cookie;
   const res = await fetch(`${base}${path}`, {
@@ -61,6 +63,18 @@ function cookieFrom(res) {
   const raw = res.headers.get("set-cookie") ?? "";
   return raw.split(";")[0];
 }
+
+const DEMO_PASSWORD = "test-pass";
+
+async function loginAdminWith(base, password) {
+  const res = await request(base, "POST", "/api/auth/login", {
+    body: { username: "admin", password },
+  });
+  assert.equal(res.status, 200);
+  return cookieFrom(res);
+}
+
+const loginAdmin = (base) => loginAdminWith(base, DEMO_PASSWORD);
 
 test("healthz returns ok without auth", async () => {
   await withServer(async ({ base }) => {
@@ -108,24 +122,38 @@ test("login username 'locked' returns 423", async () => {
 test("login succeeds, sets cookie and session returns the user", async () => {
   await withServer(async ({ base }) => {
     const res = await request(base, "POST", "/api/auth/login", {
-      body: { username: "admin", password: "anything" },
+      body: { username: "admin", password: DEMO_PASSWORD },
     });
     assert.equal(res.status, 200);
     assert.equal(res.body.data.ok, true);
     assert.equal(res.body.data.user.username, "admin");
+    assert.equal("passwordHash" in res.body.data.user, false);
     const cookie = cookieFrom(res);
     assert.match(cookie, /^outpost_session=/);
     const session = await request(base, "GET", "/api/auth/session", { cookie });
     assert.equal(session.body.data.session.user.username, "admin");
+    assert.equal("passwordHash" in session.body.data.session.user, false);
+  });
+});
+
+test("login rejects a wrong password", async () => {
+  await withServer(async ({ base }) => {
+    const res = await request(base, "POST", "/api/auth/login", {
+      body: { username: "admin", password: "not-the-password" },
+    });
+    assert.equal(res.status, 401);
+    assert.equal(res.body.error, "invalid_credentials");
+    assert.equal(res.headers.get("set-cookie"), null);
   });
 });
 
 test("logout clears the session cookie", async () => {
   await withServer(async ({ base }) => {
     const login = await request(base, "POST", "/api/auth/login", {
-      body: { username: "admin", password: "anything" },
+      body: { username: "admin", password: DEMO_PASSWORD },
     });
     const cookie = cookieFrom(login);
+    assert.match(cookie, /^outpost_session=/);
     const out = await request(base, "POST", "/api/auth/logout", { cookie });
     assert.equal(out.status, 200);
     assert.equal(out.body.data.ok, true);
@@ -137,16 +165,29 @@ test("logout clears the session cookie", async () => {
 
 test("reset code works once then fails", async () => {
   await withServer(async ({ base }) => {
-    const codeRes = await request(base, "GET", "/api/auth/reset-code");
-    assert.equal(codeRes.body.data.code, "Q7K-2M9");
-    const first = await request(base, "POST", "/api/auth/reset", {
-      body: { code: "Q7K-2M9", password: "new-password" },
+    const published = await request(base, "GET", "/api/auth/reset-code");
+    assert.equal(published.body.data.code, "Q7K-2M9");
+    // The fixture code is past its expiry, so it cannot be redeemed.
+    const expired = await request(base, "POST", "/api/auth/reset", {
+      body: { username: "research.assistant", code: "Q7K-2M9", newPassword: "x", confirm: "x" },
     });
+    assert.equal(expired.status, 400);
+    assert.equal(expired.body.error, "invalid_code");
+    // A freshly issued code resets the password exactly once.
+    const issued = await request(base, "POST", "/api/settings/users/ana/reset-code", {
+      body: { username: "ana" },
+    });
+    assert.equal(issued.status, 200);
+    const code = issued.body.data.code;
+    assert.match(code, /^[A-Z0-9]{3}-[A-Z0-9]{3}$/);
+    assert.notEqual(code, "Q7K-2M9");
+    const reset = {
+      body: { username: "ana", code, newPassword: "new-password", confirm: "new-password" },
+    };
+    const first = await request(base, "POST", "/api/auth/reset", reset);
     assert.equal(first.status, 200);
     assert.equal(first.body.data.ok, true);
-    const second = await request(base, "POST", "/api/auth/reset", {
-      body: { code: "Q7K-2M9", password: "new-password" },
-    });
+    const second = await request(base, "POST", "/api/auth/reset", reset);
     assert.equal(second.status, 400);
     assert.equal(second.body.error, "invalid_code");
   });
@@ -293,22 +334,27 @@ test("sync get, retry increments and export reports queued bundles", async () =>
 
 test("modules list, toggle, always-on and 404", async () => {
   await withServer(async ({ base }) => {
+    const cookie = await loginAdmin(base);
     const list = await request(base, "GET", "/api/settings/modules");
     const notebooks = list.body.data.find((m) => m.id === "notebooks");
     assert.equal(notebooks.enabled, true);
     const off = await request(base, "PATCH", "/api/settings/modules/notebooks", {
+      cookie,
       body: { enabled: false },
     });
     assert.equal(off.body.data.enabled, false);
     const core = list.body.data.find((m) => m.id === "core");
     const always = await request(base, "PATCH", "/api/settings/modules/core", {
+      cookie,
       body: { enabled: false },
     });
     assert.equal(always.body.data.enabled, core.enabled);
     assert.equal(
-      (await request(base, "PATCH", "/api/settings/modules/nope", { body: { enabled: true } })).status,
+      (await request(base, "PATCH", "/api/settings/modules/nope", { cookie, body: { enabled: true } })).status,
       404,
     );
+    // Settings mutations require an admin session.
+    assert.equal((await request(base, "PATCH", "/api/settings/modules/core", { body: { enabled: false } })).status, 401);
   });
 });
 
@@ -325,19 +371,33 @@ test("system and backups return fixture settings", async () => {
 });
 
 test("api tokens create with one-time secret and revoke", async () => {
-  await withServer(async ({ base }) => {
+  await withServer(async ({ base, app }) => {
+    const cookie = await loginAdmin(base);
     const created = await request(base, "POST", "/api/settings/api-tokens", {
+      cookie,
       body: { name: "cli", scopes: ["read"] },
     });
     assert.equal(created.status, 200);
     assert.equal(created.body.data.name, "cli");
     assert.ok(created.body.data.secret);
+    assert.match(created.body.data.secret, /^[!-~]+$/);
     const id = created.body.data.id;
-    const list = await request(base, "GET", "/api/settings/api-tokens");
+    const list = await request(base, "GET", "/api/settings/api-tokens", { cookie });
     assert.equal(list.body.data[0].id, id);
-    const revoked = await request(base, "POST", `/api/settings/api-tokens/${id}/revoke`);
+    assert.equal("secret" in list.body.data[0], false);
+    // The plaintext secret is never persisted.
+    assert.equal(JSON.stringify(app.kv.get("apiTokens", [])).includes(created.body.data.secret), false);
+    const revoked = await request(base, "POST", `/api/settings/api-tokens/${id}/revoke`, { cookie });
     assert.equal(revoked.body.data.revoked, true);
-    assert.equal((await request(base, "POST", "/api/settings/api-tokens/nope/revoke")).status, 404);
+    assert.equal("secret" in revoked.body.data, false);
+    // A revoked token no longer authenticates.
+    const used = await request(base, "GET", "/api/pipelines", {
+      headers: { authorization: `Bearer ${created.body.data.secret}` },
+    });
+    assert.equal(used.status, 401);
+    assert.equal((await request(base, "POST", "/api/settings/api-tokens/nope/revoke", { cookie })).status, 404);
+    // Token management is admin-only.
+    assert.equal((await request(base, "GET", "/api/settings/api-tokens")).status, 401);
   });
 });
 
@@ -346,9 +406,10 @@ test("users list and reset code issuance", async () => {
     const users = await request(base, "GET", "/api/settings/users");
     assert.equal(users.status, 200);
     assert.equal(users.body.data.find((u) => u.username === "admin") !== undefined, true);
+    assert.equal(users.body.data.some((u) => "passwordHash" in u), false);
     const code = await request(base, "POST", "/api/settings/users/admin/reset-code");
     assert.equal(code.status, 200);
-    assert.equal(code.body.data.code, "Q7K-2M9");
+    assert.match(code.body.data.code, /^[A-Z0-9]{3}-[A-Z0-9]{3}$/);
     assert.equal((await request(base, "POST", "/api/settings/users/nobody/reset-code")).status, 404);
   });
 });
@@ -375,9 +436,23 @@ test("welcome steps reflect completed setup and persist done marks", async () =>
 
 test("password change, delete data and diagnostics respond", async () => {
   await withServer(async ({ base }) => {
-    const pw = await request(base, "POST", "/api/settings/password", { body: {} });
+    // Changing a password needs a session and signs that account out.
+    assert.equal((await request(base, "POST", "/api/settings/password", { body: {} })).status, 401);
+    const cookie = await loginAdmin(base);
+    const pw = await request(base, "POST", "/api/settings/password", {
+      cookie,
+      body: { password: "new-pass", confirm: "new-pass" },
+    });
     assert.match(pw.body.data.message, /Password changed/);
-    const del = await request(base, "DELETE", "/api/settings/delete-data", { body: { target: "raw" } });
+    const old = await request(base, "POST", "/api/auth/login", {
+      body: { username: "admin", password: DEMO_PASSWORD },
+    });
+    assert.equal(old.status, 401);
+    const fresh = await loginAdminWith(base, "new-pass");
+    const del = await request(base, "DELETE", "/api/settings/delete-data", {
+      cookie: fresh,
+      body: { target: "raw" },
+    });
     assert.equal(del.body.data.deleted, "raw");
     assert.equal(del.body.data.purgeLogged, true);
     // Deleting the raw namespace purges raw datasets and their queued bundles, not clean ones.
@@ -416,6 +491,7 @@ test("delete dataset purges tables, snapshots and queued bundles for that target
       ],
     });
     const del = await request(base, "DELETE", "/api/settings/delete-data", {
+      cookie: await loginAdmin(base),
       body: { target: "dataset · raw.survey_responses" },
     });
     assert.equal(del.status, 200);
@@ -434,23 +510,27 @@ test("delete dataset purges tables, snapshots and queued bundles for that target
 
 test("delete user removes the account and ends its sessions", async () => {
   await withServer(async ({ base }) => {
+    const cookie = await loginAdmin(base);
     await request(base, "POST", "/api/settings/users/new/add", {
+      cookie,
       body: { username: "former", displayName: "Former Researcher", role: "viewer" },
     });
     const login = await request(base, "POST", "/api/auth/login", {
-      body: { username: "former", password: "pw" },
+      body: { username: "former", password: DEMO_PASSWORD },
     });
-    const cookie = cookieFrom(login);
-    const before = await request(base, "GET", "/api/auth/session", { cookie });
+    assert.equal(login.status, 200);
+    const formerCookie = cookieFrom(login);
+    const before = await request(base, "GET", "/api/auth/session", { cookie: formerCookie });
     assert.equal(before.body.data.session.user.username, "former");
     const del = await request(base, "DELETE", "/api/settings/delete-data", {
+      cookie,
       body: { target: "user · former" },
     });
     assert.equal(del.status, 200);
     assert.equal(del.body.data.purgeLogged, true);
     const users = await request(base, "GET", "/api/settings/users");
     assert.equal(users.body.data.some((u) => u.username === "former"), false);
-    const after = await request(base, "GET", "/api/auth/session", { cookie });
+    const after = await request(base, "GET", "/api/auth/session", { cookie: formerCookie });
     assert.equal(after.body.data.session, null);
   });
 });
@@ -533,12 +613,9 @@ test("state persists across an API restart", async () => {
     let cookie;
     await withServer(
       async ({ base }) => {
-        const login = await request(base, "POST", "/api/auth/login", {
-          body: { username: "admin", password: "anything" },
-        });
-        cookie = cookieFrom(login);
-        await request(base, "PATCH", "/api/settings/modules/notebooks", { body: { enabled: false } });
-        await request(base, "POST", "/api/settings/api-tokens", { body: { name: "persist" } });
+        cookie = await loginAdmin(base);
+        await request(base, "PATCH", "/api/settings/modules/notebooks", { cookie, body: { enabled: false } });
+        await request(base, "POST", "/api/settings/api-tokens", { cookie, body: { name: "persist" } });
         await request(base, "POST", "/api/welcome/block/done");
         await request(base, "POST", "/api/pipelines/highland_crop_survey/run", { body: {} });
       },
@@ -550,7 +627,7 @@ test("state persists across an API restart", async () => {
         assert.equal(session.body.data.session.user.username, "admin");
         const modules = await request(base, "GET", "/api/settings/modules");
         assert.equal(modules.body.data.find((m) => m.id === "notebooks").enabled, false);
-        const tokens = await request(base, "GET", "/api/settings/api-tokens");
+        const tokens = await request(base, "GET", "/api/settings/api-tokens", { cookie });
         assert.equal(tokens.body.data[0].name, "persist");
         const welcome = await request(base, "GET", "/api/welcome");
         assert.equal(welcome.body.data.steps.find((s) => s.id === "block").done, true);

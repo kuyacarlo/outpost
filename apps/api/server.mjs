@@ -4,7 +4,13 @@
 import { createServer as createHttpServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { registerHooks } from "node:module";
-import { randomUUID } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  randomUUID,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
 import { readFileSync, existsSync, statSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve, extname, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -41,6 +47,59 @@ class HttpError extends Error {
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const nowIso = () => new Date().toISOString();
 const COOKIE = "outpost_session";
+
+// Auth policy knobs (owner defaults: lockout after 5 attempts for 15 minutes).
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_MS = 15 * 60 * 1000;
+const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+// Fixture accounts are sample data. An ephemeral in-memory node (readiness probes, demos)
+// gives them this documented demo password; a persistent node ships with no default
+// password, so accounts must be provisioned by first-boot or a reset code.
+const DEMO_PASSWORD = "probe-pass";
+
+// scrypt password hashing: `$scrypt$n=16384,r=8,p=1$<salt>$<key>`.
+const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1 };
+const SCRYPT_KEYLEN = 32;
+
+function hashPassword(password) {
+  const salt = randomBytes(16);
+  const key = scryptSync(String(password), salt, SCRYPT_KEYLEN, SCRYPT_PARAMS);
+  return `$scrypt$n=16384,r=8,p=1$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+
+function verifyPassword(password, stored) {
+  if (typeof stored !== "string" || !stored.startsWith("$scrypt$")) return false;
+  const [, , , saltB64, keyB64] = stored.split("$");
+  if (!saltB64 || !keyB64) return false;
+  try {
+    const expected = Buffer.from(keyB64, "base64");
+    const actual = scryptSync(String(password), Buffer.from(saltB64, "base64"), expected.length, SCRYPT_PARAMS);
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+  } catch {
+    return false;
+  }
+}
+
+// API token secrets are high-entropy random strings, so a SHA-256 digest is the
+// stored verifier (the plaintext secret is shown once and never kept).
+const hashTokenSecret = (secret) => createHash("sha256").update(String(secret)).digest("hex");
+
+const randomResetCode = () => {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const pick = () =>
+    Array.from(randomBytes(3), (b) => alphabet[b % alphabet.length]).join("");
+  return `${pick()}-${pick()}`;
+};
+
+const publicUser = (user) => {
+  const { passwordHash, ...rest } = user ?? {};
+  return rest;
+};
+
+const publicToken = (token) => {
+  const { secret, secretHash, ...rest } = token ?? {};
+  return rest;
+};
 
 const NEVER_SYNC_TAG = /never[- ]?sync/i;
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -153,18 +212,32 @@ function openStore(dbPath) {
   };
 }
 
-function seedDefaults(kv) {
+function seedDefaults(kv, demoPassword) {
+  // Fixture accounts are sample data; on a demo node they share one hashed demo password.
+  const demoHash = demoPassword ? hashPassword(demoPassword) : null;
+  const seedUsers = fx.auth.users.map((u) =>
+    demoHash ? { ...u, passwordHash: demoHash } : { ...u },
+  );
+  const seedTokens = fx.settings.apiTokens.map(({ secret, ...rest }) => rest);
   const defaults = {
-    users: fx.auth.users,
+    users: seedUsers,
     sessions: [],
-    auth: { failedAttempts: 0, lockedUntil: 0, resetCodeUsed: false, adminCreated: false },
+    auth: {
+      failedAttempts: 0,
+      lockedUntil: 0,
+      lockedUsername: null,
+      resetFailures: 0,
+      resetLockedUntil: 0,
+      adminCreated: false,
+    },
+    resetCodes: [],
     pipelines: fx.pipelines.pipelines,
     notebooks: fx.notebooks.notebooks,
     tables: fx.tables.tables,
     catalog: fx.tables.catalogTree,
     runs: fx.overview.runTimeline,
     modules: fx.settings.modules,
-    apiTokens: fx.settings.apiTokens,
+    apiTokens: seedTokens,
     errorLog: fx.settings.errorLog,
     sync: {
       targets: fx.sync.syncTargets,
@@ -304,12 +377,57 @@ export function createOutpostServer(options = {}) {
   const dbPath = options.dbPath ?? resolve(__dirname, "../../data/outpost.db");
   const siteDist = options.siteDist ?? resolve(__dirname, "../../apps/site/dist");
   const consoleDist = options.consoleDist ?? resolve(__dirname, "../../apps/console/dist");
+  // Ephemeral in-memory nodes are probe/demo nodes and carry the demo password; a
+  // persistent node has no default credential unless the caller asks for one.
+  const demoPassword =
+    options.demoPassword !== undefined
+      ? options.demoPassword
+      : dbPath === ":memory:"
+        ? DEMO_PASSWORD
+        : null;
   const kv = openStore(dbPath);
-  seedDefaults(kv);
+  seedDefaults(kv, demoPassword);
   let runCounter = 0;
 
   const sessions = () => kv.get("sessions", []);
   const findUser = (id) => kv.get("users", []).find((u) => u.id === id) ?? null;
+
+  // Request principal: a session cookie, an API bearer token, or invalid credentials.
+  function bearerToken(req) {
+    const raw = req.headers.authorization ?? "";
+    const match = /^Bearer\s+(.+)$/i.exec(raw);
+    return match ? match[1].trim() : "";
+  }
+
+  function authenticate(req) {
+    const secret = bearerToken(req);
+    if (secret) {
+      const digest = hashTokenSecret(secret);
+      const token = kv.get("apiTokens", []).find((t) => t.secretHash === digest);
+      if (!token || token.revoked) return { kind: "invalid" };
+      return { kind: "token", token };
+    }
+    const user = currentUser(req);
+    return user ? { kind: "session", user } : null;
+  }
+
+  const isAdmin = (principal) =>
+    (principal?.kind === "session" && principal.user?.role === "admin") ||
+    (principal?.kind === "token" && (principal.token.scopes ?? []).includes("admin"));
+
+  // Admin-only guard. Sends 401/403 itself and returns true when the request is blocked.
+  function guardAdmin(req, res) {
+    const principal = authenticate(req);
+    if (!principal || principal.kind === "invalid") {
+      sendError(res, 401, "Unauthorized");
+      return true;
+    }
+    if (!isAdmin(principal)) {
+      sendError(res, 403, "Forbidden");
+      return true;
+    }
+    return false;
+  }
 
   // Never-sync policy = declared entries plus every catalog table tagged never-sync.
   function neverSyncedPolicy() {
@@ -412,17 +530,9 @@ export function createOutpostServer(options = {}) {
   }
 
   function currentUser(req) {
-      const session = currentSession(req);
-      return session ? findUser(session.userId) : null;
-  }
-
-  // Helper: get the current user's session username from cookies
-  function currentUserSessionUsername(req) {
-    const sid = parseCookies(req)[COOKIE];
-    if (!sid) return null;
-    const list = sessions();
-    const session = list.find((s) => s.id === sid);
-    return session ? session.userId : null;
+    const session = currentSession(req);
+    const user = session ? findUser(session.userId) : null;
+    return user && user.status !== "disabled" ? user : null;
   }
 
   function createSession(req, user) {
@@ -479,6 +589,11 @@ export function createOutpostServer(options = {}) {
     const method = req.method ?? "GET";
     const [resource, ...rest] = segs;
 
+    // A presented but unknown/revoked bearer credential is always rejected.
+    if (bearerToken(req) && authenticate(req)?.kind === "invalid") {
+      return sendError(res, 401, "Unauthorized");
+    }
+
     if (resource === "healthz" && rest.length === 0) {
       if (method !== "GET" && method !== "HEAD") return sendError(res, 405, "Method not allowed");
       return sendJson(res, 200, { ok: true });
@@ -489,22 +604,48 @@ export function createOutpostServer(options = {}) {
       const action = rest[0];
       if (action === "session" && rest.length === 1 && method === "GET") {
         const user = currentUser(req);
-        return sendData(res, { session: user ? { user } : null, firstBoot: false });
+        return sendData(res, { session: user ? { user: publicUser(user) } : null, firstBoot: false });
       }
       if (action === "login" && rest.length === 1 && method === "POST") {
         const body = await readBody(req);
         const username = String(body.username ?? "");
         const password = String(body.password ?? "");
         const authState = kv.get("auth", {});
-        const locked = username === "locked" || (authState.lockedUntil ?? 0) > Date.now();
-        if (locked) {
+        const now = Date.now();
+        if (username === "locked") {
           return sendJson(res, 423, clone(fx.auth.loginLockedOut));
         }
-        const user = kv.get("users", []).find((u) => u.username === username);
-        if (!user || !password) {
+        if ((authState.lockedUntil ?? 0) > now) {
+          // A locked-out account gets 429; other accounts see the node-wide 423 lockout.
+          if (authState.lockedUsername === username) {
+            return sendJson(res, 429, {
+              ok: false,
+              error: "rate_limited",
+              message: "Too many sign-in attempts. Try again later.",
+              retryAfterSeconds: Math.ceil(((authState.lockedUntil ?? now) - now) / 1000),
+            });
+          }
+          return sendJson(res, 423, clone(fx.auth.loginLockedOut));
+        }
+        const users = kv.get("users", []);
+        const user = users.find((u) => u.username === username) ?? null;
+        if (user && user.status === "disabled") {
+          return sendJson(res, 403, {
+            ok: false,
+            error: "account_disabled",
+            message: "This account is disabled. Ask an admin to enable it.",
+          });
+        }
+        const verified =
+          Boolean(user) &&
+          Boolean(password) &&
+          typeof user.passwordHash === "string" &&
+          verifyPassword(password, user.passwordHash);
+        if (!verified) {
           authState.failedAttempts = (authState.failedAttempts ?? 0) + 1;
-          if (authState.failedAttempts >= 5) {
-            authState.lockedUntil = Date.now() + 15 * 60 * 1000;
+          if (authState.failedAttempts >= MAX_FAILED_ATTEMPTS) {
+            authState.lockedUntil = now + LOCKOUT_MS;
+            authState.lockedUsername = username;
             authState.failedAttempts = 0;
           }
           kv.set("auth", authState);
@@ -512,8 +653,8 @@ export function createOutpostServer(options = {}) {
         }
         authState.failedAttempts = 0;
         authState.lockedUntil = 0;
+        authState.lockedUsername = null;
         kv.set("auth", authState);
-        const users = kv.get("users", []);
         const idx = users.findIndex((u) => u.id === user.id);
         if (idx >= 0) {
           users[idx] = { ...users[idx], lastLoginAt: nowIso() };
@@ -522,7 +663,7 @@ export function createOutpostServer(options = {}) {
         const session = createSession(req, user);
         return sendData(
           res,
-          { ok: true, user, redirect: "/overview" },
+          { ok: true, user: publicUser(users[idx] ?? user), redirect: "/overview" },
           200,
           { "set-cookie": cookieHeader(session.id) },
         );
@@ -537,16 +678,63 @@ export function createOutpostServer(options = {}) {
       if (action === "reset" && rest.length === 1 && method === "POST") {
         const body = await readBody(req);
         const authState = kv.get("auth", {});
-        if (authState.resetCodeUsed || body.code !== fx.auth.passwordResetByCode.code) {
-          return sendJson(res, 400, clone(fx.auth.passwordResetByCode.failure));
+        const now = Date.now();
+        if ((authState.resetLockedUntil ?? 0) > now || (authState.resetFailures ?? 0) >= MAX_FAILED_ATTEMPTS) {
+          authState.resetLockedUntil = now + LOCKOUT_MS;
+          kv.set("auth", authState);
+          return sendJson(res, 429, {
+            ok: false,
+            error: "rate_limited",
+            message: "Too many reset attempts. Try again later.",
+            retryAfterSeconds: Math.ceil(LOCKOUT_MS / 1000),
+          });
         }
-        authState.resetCodeUsed = true;
+        const rejectCode = () => {
+          authState.resetFailures = (authState.resetFailures ?? 0) + 1;
+          kv.set("auth", authState);
+          return sendJson(res, 400, clone(fx.auth.passwordResetByCode.failure));
+        };
+        const code = String(body.code ?? "");
+        const username = String(body.username ?? "");
+        const newPassword = String(body.newPassword ?? body.password ?? "");
+        const confirm = body.confirm === undefined ? newPassword : String(body.confirm);
+        const codes = kv.get("resetCodes", []);
+        const entry = codes.find(
+          (c) => c.code === code && !c.used && (!username || c.username === username),
+        );
+        if (!code || !entry || Date.parse(entry.expiresAt) < now) return rejectCode();
+        if (!newPassword || newPassword !== confirm) {
+          return sendJson(res, 400, { ok: false, error: "invalid", message: "Passwords do not match." });
+        }
+        const users = kv.get("users", []);
+        const user = users.find((u) => u.username === entry.username);
+        if (!user) return rejectCode();
+        entry.used = true;
+        entry.usedAt = nowIso();
+        kv.set("resetCodes", codes);
+        user.passwordHash = hashPassword(newPassword);
+        kv.set("users", users);
+        // A reset signs the account out everywhere.
+        kv.set("sessions", sessions().filter((s) => s.userId !== user.id));
+        authState.resetFailures = 0;
+        authState.resetLockedUntil = 0;
         kv.set("auth", authState);
         return sendData(res, clone(fx.auth.passwordResetByCode.success));
       }
       if (action === "first-boot" && rest.length === 1 && method === "POST") {
         const body = await readBody(req);
-        if (!body.username || !body.password || body.password !== body.confirm) {
+        const authState = kv.get("auth", {});
+        if (authState.adminCreated) {
+          return sendJson(res, 409, {
+            ok: false,
+            error: "already_provisioned",
+            message: "This node already has an admin account. Sign in instead.",
+          });
+        }
+        const username = String(body.username ?? "");
+        const password = String(body.password ?? "");
+        const confirm = String(body.confirm ?? "");
+        if (!username || !password || password !== confirm) {
           return sendJson(res, 400, {
             ok: false,
             error: "invalid",
@@ -554,27 +742,30 @@ export function createOutpostServer(options = {}) {
           });
         }
         const users = kv.get("users", []);
-        let user = users.find((u) => u.username === body.username);
+        let user = users.find((u) => u.username === username);
         if (!user) {
           user = {
             id: `u-${randomUUID()}`,
-            username: String(body.username),
-            displayName: String(body.username),
+            username,
+            displayName: username,
             role: "admin",
             status: "active",
             createdAt: nowIso(),
             lastLoginAt: nowIso(),
           };
           users.push(user);
-          kv.set("users", users);
         }
-        const authState = kv.get("auth", {});
+        user.role = "admin";
+        user.status = "active";
+        user.passwordHash = hashPassword(password);
+        user.lastLoginAt = nowIso();
+        kv.set("users", users);
         authState.adminCreated = true;
         kv.set("auth", authState);
         const session = createSession(req, user);
         return sendData(
           res,
-          { ok: true, user, redirect: "/welcome" },
+          { ok: true, user: publicUser(user), redirect: "/welcome" },
           200,
           { "set-cookie": cookieHeader(session.id) },
         );
@@ -606,6 +797,13 @@ export function createOutpostServer(options = {}) {
         kernelStatus: fx.common.common.kernelStatus,
         note: "logs and versions only, never table data",
       });
+    }
+
+    // ---------- runs ----------
+    if (resource === "runs" && rest.length === 1 && method === "GET") {
+      const run = kv.get("runs", []).find((r) => r.id === rest[0]);
+      if (!run) return sendError(res, 404, "Not found");
+      return sendData(res, run);
     }
 
     // ---------- pipelines ----------
@@ -762,6 +960,7 @@ export function createOutpostServer(options = {}) {
           return sendData(res, kv.get("modules", []));
         }
         if (rest.length === 2 && method === "PATCH") {
+          if (guardAdmin(req, res)) return;
           const modules = kv.get("modules", []);
           const mod = modules.find((m) => m.id === rest[1]);
           if (!mod) return sendError(res, 404, "Not found");
@@ -780,10 +979,13 @@ export function createOutpostServer(options = {}) {
       }
       if (section === "api-tokens") {
         if (rest.length === 1 && method === "GET") {
-          return sendData(res, kv.get("apiTokens", []));
+          if (guardAdmin(req, res)) return;
+          return sendData(res, kv.get("apiTokens", []).map(publicToken));
         }
         if (rest.length === 1 && method === "POST") {
+          if (guardAdmin(req, res)) return;
           const body = await readBody(req);
+          const secret = `otp_${randomBytes(18).toString("base64url")}`;
           const token = {
             id: `tok-${Date.now()}`,
             name: body.name ?? "cli · new",
@@ -791,22 +993,24 @@ export function createOutpostServer(options = {}) {
             createdAt: nowIso(),
             lastUsedAt: null,
             revoked: false,
-            secret: `otp_${randomUUID().replace(/-/g, "").slice(0, 8)}…${randomUUID().replace(/-/g, "").slice(0, 4)}`,
+            secretHash: hashTokenSecret(secret),
           };
           const tokens = kv.get("apiTokens", []);
           kv.set("apiTokens", [token, ...tokens]);
-          return sendData(res, token);
+          // The plaintext secret is shown once, on creation only.
+          return sendData(res, { ...publicToken(token), secret });
         }
         if (rest.length === 2 && rest[1] && rest[1] !== "revoke" && method === "POST") {
           return sendError(res, 404, "Not found");
         }
         if (rest.length === 3 && rest[1] && rest[2] === "revoke" && method === "POST") {
+          if (guardAdmin(req, res)) return;
           const tokens = kv.get("apiTokens", []);
           const token = tokens.find((t) => t.id === rest[1]);
           if (!token) return sendError(res, 404, "Not found");
           token.revoked = true;
           kv.set("apiTokens", tokens);
-          return sendData(res, token);
+          return sendData(res, publicToken(token));
         }
       }
       if (section === "error-log" && rest.length === 1 && method === "GET") {
@@ -827,20 +1031,21 @@ export function createOutpostServer(options = {}) {
       }
       if (section === "users") {
         if (rest.length === 1 && method === "GET") {
-          return sendData(res, kv.get("users", []));
+          return sendData(res, kv.get("users", []).map(publicUser));
         }
         if (rest.length === 3 && rest[2] === "add" && method === "POST") {
+          if (guardAdmin(req, res)) return;
           const body = await readBody(req);
           const username = String(body.username ?? "");
           const displayName = String(body.displayName ?? username);
           const role = String(body.role ?? "viewer");
           if (!username) {
-            return sendError(res, 400, { ok: false, message: "username is required." });
+            return sendJson(res, 400, { ok: false, message: "username is required." });
           }
           const users = kv.get("users", []);
           const existing = users.find((u) => u.username === username);
           if (existing) {
-            return sendError(res, 409, { ok: false, message: "Username already exists." });
+            return sendJson(res, 409, { ok: false, message: "Username already exists." });
           }
           const newUser = {
             id: `u-${randomUUID()}`,
@@ -850,92 +1055,108 @@ export function createOutpostServer(options = {}) {
             status: "active",
             createdAt: nowIso(),
           };
+          // On a demo node added accounts get the demo password; on a persistent node
+          // the account has no password until the owner redeems an admin reset code.
+          if (demoPassword) newUser.passwordHash = hashPassword(demoPassword);
           users.push(newUser);
           kv.set("users", users);
-          return sendData(res, { ok: true, user: newUser });
+          return sendData(res, { ok: true, user: publicUser(newUser) });
         }
         if (rest.length === 3 && rest[2] === "disable" && method === "POST") {
+          if (guardAdmin(req, res)) return;
           const username = String(rest[1]);
           if (!username) {
-            return sendError(res, 400, { ok: false, message: "username is required." });
+            return sendJson(res, 400, { ok: false, message: "username is required." });
           }
           const users = kv.get("users", []);
           const user = users.find((u) => u.username === username);
           if (!user) {
-            return sendError(res, 404, { ok: false, message: "User not found." });
+            return sendJson(res, 404, { ok: false, message: "User not found." });
           }
           user.status = "disabled";
           kv.set("users", users);
           // Revoke user's sessions
           const sessions = kv.get("sessions", []);
           kv.set("sessions", sessions.filter((s) => s.userId !== user.id));
-          return sendData(res, { ok: true, user });
+          return sendData(res, { ok: true, user: publicUser(user) });
         }
         if (rest.length === 3 && rest[2] === "reset-code" && method === "POST") {
           const body = await readBody(req);
           const username = String(body.username ?? rest[1]);
           if (!username) {
-            return sendError(res, 400, { ok: false, message: "username is required." });
+            return sendJson(res, 400, { ok: false, message: "username is required." });
           }
           const users = kv.get("users", []);
           const user = users.find((u) => u.username === username);
           if (!user) {
-            return sendError(res, 404, { ok: false, message: "User not found." });
+            return sendJson(res, 404, { ok: false, message: "User not found." });
           }
+          const entry = {
+            code: randomResetCode(),
+            username: user.username,
+            issuedBy: authenticate(req)?.user?.id ?? "u-admin",
+            issuedAt: nowIso(),
+            expiresAt: new Date(Date.now() + RESET_CODE_TTL_MS).toISOString(),
+            singleUse: true,
+            used: false,
+          };
+          // Issuing a new code invalidates the user's older unused codes.
+          const codes = kv
+            .get("resetCodes", [])
+            .filter((c) => c.username !== user.username || c.used);
+          kv.set("resetCodes", [...codes, entry]);
           return sendData(res, {
             ok: true,
-            code: fx.auth.passwordResetByCode.code,
+            code: entry.code,
+            expiresAt: entry.expiresAt,
             message: "Code issued",
           });
         }
       }
       if (section === "password" && rest.length === 1 && method === "POST") {
+        const principal = authenticate(req);
+        if (!principal || principal.kind !== "session") {
+          return sendError(res, 401, "Unauthorized");
+        }
         const body = await readBody(req);
         const password = String(body.password ?? "");
         const confirm = String(body.confirm ?? "");
-        if (password !== confirm) {
-          return sendError(res, 400, { ok: false, message: "Passwords do not match." });
+        if (!password || password !== confirm) {
+          return sendJson(res, 400, { ok: false, message: "Passwords do not match." });
         }
-        // Hash password using node:crypto (built-in)
-        let hash = "";
-        try {
-          const { createHash } = await import("node:crypto");
-          if (password) hash = createHash("sha256").update(password).digest("hex");
-        } catch {
-          return sendError(res, 500, { ok: false, message: "Hashing unavailable." });
-        }
-        // Update user's password hash (current session user, or admin fallback for bootstrap flows)
         const users = kv.get("users", []);
-        const sessionUserId = currentUserSessionUsername(req);
-        const user = users.find((u) => u.username === sessionUserId || u.id === sessionUserId)
-          ?? users.find((u) => u.username === "admin");
-        if (user && hash) {
-          user.passwordHash = hash;
-          kv.set("users", users);
-        }
-        // Revoke all existing sessions (user must re-login after password change)
-        kv.set("sessions", []);
+        const user = users.find((u) => u.id === principal.user.id);
+        if (!user) return sendJson(res, 404, { ok: false, message: "User not found." });
+        user.passwordHash = hashPassword(password);
+        kv.set("users", users);
+        // A password change signs that account out everywhere (must sign in again).
+        kv.set("sessions", kv.get("sessions", []).filter((s) => s.userId !== user.id));
         return sendData(res, {
           ok: true,
           message: "Password changed. Your other sessions were signed out.",
         });
       }
       if (section === "display-name" && rest.length === 1 && method === "POST") {
+        const principal = authenticate(req);
+        if (!principal || principal.kind !== "session") {
+          return sendError(res, 401, "Unauthorized");
+        }
         const body = await readBody(req);
         const displayName = String(body.displayName ?? "");
         if (!displayName) {
-          return sendError(res, 400, { ok: false, message: "displayName is required." });
+          return sendJson(res, 400, { ok: false, message: "displayName is required." });
         }
         const users = kv.get("users", []);
-        const user = users.find((u) => u.username === currentUserSessionUsername(req) || u.id === currentUserSessionUsername(req));
+        const user = users.find((u) => u.id === principal.user.id);
         if (!user) {
-          return sendError(res, 404, { ok: false, message: "User not found." });
+          return sendJson(res, 404, { ok: false, message: "User not found." });
         }
         user.displayName = displayName;
         kv.set("users", users);
         return sendData(res, { ok: true, displayName });
       }
       if (section === "delete-data" && rest.length === 1 && method === "DELETE") {
+        if (guardAdmin(req, res)) return;
         const body = await readBody(req);
         const target = String(body.target ?? "unknown");
         const purged = purgeTarget(target);

@@ -40,7 +40,11 @@ const send = (method, payload) => ({
   headers: { "content-type": "application/json" },
   body: JSON.stringify(payload),
 });
-
+const sendAdmin = (method, payload) => ({
+  method,
+  headers: { "content-type": "application/json", cookie: `outpost_session=${adminCookie}` },
+  body: JSON.stringify(payload),
+});
 let passed = 0;
 let failed = 0;
 const ok = (n, name) => {
@@ -65,12 +69,19 @@ const assert = (cond, message) => {
 
 // ---------- setup ----------
 let sessionCookie = "";
+let adminCookie = "";
 let preSnapshots = 0;
 let preQueue = [];
 
 async function setup() {
   const started = await app.listen(0);
   base = started.url;
+
+  // Precondition: an admin session (delete-data is admin-only).
+  const adminLogin = await api("/api/auth/login", send("POST", { username: "admin", password: "probe-pass" }));
+  assert(adminLogin.status === 200, `admin login returned ${adminLogin.status}`);
+  adminCookie = /outpost_session=([^;]+)/.exec(adminLogin.cookie)?.[1] ?? "";
+  assert(adminCookie !== "", "admin login did not issue a session cookie");
 
   // Precondition: the PII dataset exists with snapshots.
   const tables = await api("/api/tables");
@@ -88,7 +99,7 @@ async function setup() {
   assert(preSnapshots > 0, `${DATASET} has no snapshots to purge`);
 
   // Precondition: a user holding PII (display name) exists with a live session.
-  const added = await api("/api/settings/users/new/add", send("POST", {
+  const added = await api("/api/settings/users/new/add", sendAdmin("POST", {
     username: USER,
     displayName: "Former Researcher",
     role: "viewer",
@@ -137,7 +148,7 @@ async function run() {
   // --- dataset deletion ---
   let datasetDelete;
   await check(++n, `${DATASET} delete is accepted and logged as a purge`, async () => {
-    datasetDelete = await api("/api/settings/delete-data", send("DELETE", { target: DATASET_TARGET }));
+    datasetDelete = await api("/api/settings/delete-data", sendAdmin("DELETE", { target: DATASET_TARGET }));
     assert(datasetDelete.status === 200, `DELETE /api/settings/delete-data returned ${datasetDelete.status}`);
     assert(datasetDelete.body?.data?.ok === true, `body: ${JSON.stringify(datasetDelete.body)}`);
     assert(datasetDelete.body?.data?.purgeLogged === true, "purge was not logged");
@@ -192,7 +203,7 @@ async function run() {
 
   // --- user deletion ---
   await check(++n, `user ${USER} delete is accepted and logged as a purge`, async () => {
-    const del = await api("/api/settings/delete-data", send("DELETE", { target: USER_TARGET }));
+    const del = await api("/api/settings/delete-data", sendAdmin("DELETE", { target: USER_TARGET }));
     assert(del.status === 200, `DELETE /api/settings/delete-data returned ${del.status}`);
     assert(del.body?.data?.ok === true, `body: ${JSON.stringify(del.body)}`);
     assert(del.body?.data?.purgeLogged === true, "purge was not logged");
