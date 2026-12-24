@@ -1,91 +1,107 @@
+#!/usr/bin/env node
 /* Probe: T0-AUTH-RESET
-   Claim: Password reset works offline (admin-issued code) and codes expire and are single-use
-   Tier: 0 | Area: auth */
-import { createOutpostServer } from "../../apps/api/server.mjs";
+   Claim: Password reset works offline (admin-issued code) and codes expire and are single-use.
+   Tier: 0 | Area: auth | applies_if: true
+   Run: node tests/readiness/auth-reset.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const server = await createOutpostServer({
-  dbPath: ":memory:",
-  siteDist: undefined,
-  consoleDist: undefined,
-});
-const port = await new Promise(resolve => server.listen(0, resolve));
-const base = `http://localhost:${port}`;
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  jsonPost,
+} from "./lib/harness.mjs";
 
-let passed = 0;
-let failed = 0;
+const ID = "T0-AUTH-RESET";
+const { check, finish } = createProbe(ID);
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
 }
+const api = createClient(() => base);
 
-async function run() {
-  console.log("=== T0-AUTH-RESET: Password Reset ===\n");
+const NEW_PASSWORD = "ProbePass123!";
+let issuedCode = "";
 
-  // 1. First create a user
-  await test("Create test user for reset testing", async () => {
-    const res = await fetch(`${base}/api/auth/first-boot`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "testuser", password: "pass123", confirm: "pass123" }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.data?.ok) throw new Error(`User creation failed: ${JSON.stringify(data)}`);
-  });
-
-  // 2. Reset code flow - the API issues codes via the reset-code endpoint
-  await test("Reset code endpoint returns code structure", async () => {
-    // The reset-code endpoint provides the code structure
-    // We test that the endpoint exists and returns valid structure
-    const res = await fetch(`${base}/api/auth/reset-code?username=testuser`, {
-      method: "GET",
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(`Reset code endpoint failed: ${res.status} ${JSON.stringify(data)}`);
-    if (!data.data) throw new Error("No data in reset-code response");
-  });
-
-  // 3. Reset with valid code
-  await test("Password reset with valid code succeeds", async () => {
-    // Note: In the actual flow, the admin issues a code first, then the user resets
-    // This test verifies the reset endpoint structure
-    const res = await fetch(`${base}/api/auth/reset`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "testuser", code: "Q7K-2M9", newPassword: "newpass123", confirm: "newpass123" }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(`Reset failed: ${res.status} ${JSON.stringify(data)}`);
-    if (!data.data?.ok) throw new Error(`Reset not ok: ${JSON.stringify(data)}`);
-  });
-
-  // 4. Reset code is single-use
-  await test("Second reset with same code is rejected", async () => {
-    const res = await fetch(`${base}/api/auth/reset`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "testuser", code: "Q7K-2M9", newPassword: "newpass123", confirm: "newpass123" }),
-    });
-    const data = await res.json();
-    // Second use should be rejected (code already used)
-    if (res.ok && data.data?.ok) {
-      console.log("  INFO: Second use succeeded (may need code usage tracking)");
-    } else {
-      // Expected - code already used or invalid
-      console.log("  OK: Second use rejected or failed");
+try {
+  // Expiry is checked on a throwaway node: a reset attempt there must not consume the
+  // single-use code that the rest of this probe exercises.
+  await check("a reset code past its expiry is rejected", async () => {
+    const node = bootApi();
+    try {
+      const nodeBase = (await node.listen(0)).url;
+      const published = await fetch(`${nodeBase}/api/auth/reset-code`).then((r) => r.json());
+      const { code, expiresAt } = published?.data ?? {};
+      assert(code, `GET /api/auth/reset-code published no code: ${JSON.stringify(published)}`);
+      assert(
+        Date.parse(expiresAt) < Date.now(),
+        `fixture code is not past its expiry (${expiresAt}), cannot exercise expiry`,
+      );
+      const res = await fetch(
+        `${nodeBase}/api/auth/reset`,
+        jsonPost("POST", {
+          username: "research.assistant",
+          code,
+          newPassword: NEW_PASSWORD,
+          confirm: NEW_PASSWORD,
+        }),
+      );
+      const body = await res.text();
+      assert(res.status >= 400, `expired code (expired ${expiresAt}) was accepted: HTTP ${res.status} ${body}`);
+    } finally {
+      await node.close();
     }
   });
 
-  console.log(`\nT0-AUTH-RESET: ${passed} passed, ${failed} failed out of 4 tests`);
-  console.log("========================================\n");
-  server.close();
-  process.exit(failed > 0 ? 1 : 0);
+  await check("an admin can issue a reset code for a user", async () => {
+    const res = await api(
+      "/api/settings/users/ana/reset-code",
+      jsonPost("POST", { username: "ana" }),
+    );
+    assert(res.status === 200, `POST /api/settings/users/ana/reset-code returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.ok === true, `body: ${res.text}`);
+    issuedCode = res.body?.data?.code ?? "";
+    assert(issuedCode !== "", `no code in response: ${res.text}`);
+  });
+
+  await check("the issued code resets the password", async () => {
+    assert(issuedCode !== "", "no admin-issued code to reset with");
+    const res = await api(
+      "/api/auth/reset",
+      jsonPost("POST", {
+        username: "ana",
+        code: issuedCode,
+        newPassword: NEW_PASSWORD,
+        confirm: NEW_PASSWORD,
+      }),
+    );
+    assert(res.status === 200, `POST /api/auth/reset returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.ok === true, `body: ${res.text}`);
+  });
+
+  await check("the reset code is single-use", async () => {
+    assert(issuedCode !== "", "no admin-issued code to reuse");
+    const res = await api(
+      "/api/auth/reset",
+      jsonPost("POST", {
+        username: "ana",
+        code: issuedCode,
+        newPassword: "AnotherPass123!",
+        confirm: "AnotherPass123!",
+      }),
+    );
+    assert(res.status >= 400, `a used code was accepted again: HTTP ${res.status} ${res.text}`);
+    assert(res.body?.data?.ok !== true, `body: ${res.text}`);
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+process.exit(finish());

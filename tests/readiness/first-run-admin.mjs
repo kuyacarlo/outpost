@@ -1,56 +1,81 @@
+#!/usr/bin/env node
 /* Probe: T0-AUTH-FIRSTRUN
-   Claim: No default credentials; first boot forces creating the admin account
-   Tier: 0 | Area: auth | applies_if: self_hosted */
-import { createOutpostServer } from "../../apps/api/server.mjs";
+   Claim: No default credentials; first boot forces creating the admin account.
+   Tier: 0 | Area: auth | applies_if: self_hosted
+   Run: node tests/readiness/first-run-admin.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const server = await createOutpostServer({
-  dbPath: ":memory:",
-  siteDist: undefined,
-  consoleDist: undefined,
-});
-const port = await new Promise(resolve => server.listen(0, resolve));
-const base = `http://localhost:${port}`;
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  jsonPost,
+} from "./lib/harness.mjs";
 
-let passed = 0;
-let failed = 0;
+const ID = "T0-AUTH-FIRSTRUN";
+const { check, finish } = createProbe(ID);
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
 }
+const api = createClient(() => base);
 
-async function run() {
-  console.log("=== T0-AUTH-FIRSTRUN: First Boot Admin Creation ===\n");
+const ADMIN_PASSWORD = "ProbePass123!";
 
-  // When no users exist, first-boot should force admin creation
-  await test("First boot creates admin account", async () => {
-    // On a fresh node with no users, first-boot should succeed
-    const res = await fetch(`${base}/api/auth/first-boot`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "admin", password: "admin123", confirm: "admin123" }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(`First boot failed: ${res.status} ${JSON.stringify(data)}`);
-    if (!data.data?.ok) throw new Error(`First boot not ok: ${JSON.stringify(data)}`);
-    // After first boot, user should exist and session should be created
-    const sessionRes = await fetch(`${base}/api/auth/session`, {
-      headers: { Cookie: `outpost_session=${res.headers.get("set-cookie")?.match(/outpost_session=([^;]+)/)?.[1] || ""}` },
-    });
-    const sessionData = await sessionRes.json();
-    if (!sessionData.data?.session) throw new Error("No session after first boot");
+try {
+  await check("a fresh node rejects default credentials", async () => {
+    const res = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: "admin" }));
+    assert(
+      res.status >= 400,
+      `default credentials admin/admin were accepted on a fresh node: HTTP ${res.status}${res.session ? " with a session cookie" : ""}`,
+    );
+    assert(res.session === "", "a session cookie was issued for default credentials");
   });
 
-  console.log(`\nT0-AUTH-FIRSTRUN: ${passed} passed, ${failed} failed out of 1 tests`);
-  console.log("==============================================\n");
-  server.close();
-  process.exit(failed > 0 ? 1 : 0);
+  await check("first boot refuses a mismatched password confirmation", async () => {
+    const res = await api(
+      "/api/auth/first-boot",
+      jsonPost("POST", { username: "admin", password: "OnePass123!", confirm: "OtherPass123!" }),
+    );
+    assert(res.status === 400, `expected 400, got ${res.status}: ${res.text}`);
+    assert(res.session === "", "a session was started from a mismatched confirmation");
+  });
+
+  await check("first boot creates the admin account and signs it in", async () => {
+    const res = await api(
+      "/api/auth/first-boot",
+      jsonPost("POST", { username: "admin", password: ADMIN_PASSWORD, confirm: ADMIN_PASSWORD }),
+    );
+    assert(res.status === 200, `POST /api/auth/first-boot returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.ok === true, `body: ${res.text}`);
+    assert(res.session !== "", "first boot did not start a session");
+    const session = await api("/api/auth/session", { headers: { cookie: `outpost_session=${res.session}` } });
+    const user = session.body?.data?.session?.user;
+    assert(user?.username === "admin", `first-boot session does not resolve to admin: ${session.text}`);
+    assert(user?.role === "admin", `first-boot account has role ${user?.role}, expected admin`);
+  });
+
+  await check("first boot is closed once the admin account exists", async () => {
+    const res = await api(
+      "/api/auth/first-boot",
+      jsonPost("POST", { username: "probe.second", password: ADMIN_PASSWORD, confirm: ADMIN_PASSWORD }),
+    );
+    assert(
+      res.status >= 400,
+      `first-boot ran again after the admin account existed and created probe.second: HTTP ${res.status}`,
+    );
+    const users = app.kv.get("users", []).map((u) => u.username);
+    assert(!users.includes("probe.second"), `second first-boot added a user: ${users.join(", ")}`);
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+process.exit(finish());
