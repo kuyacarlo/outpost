@@ -55,7 +55,11 @@ export function useRunEngine(sourceCells: NotebookCell[]): RunEngine {
     );
   }, []);
 
-  useEffect(() => reset(sourceCells), [sourceCells, reset]);
+  // Reset only when the cell set actually changes, not on every render's fresh array.
+  const cellsSignature = sourceCells
+    .map((c) => `${c.id}:${c.executionCount}:${c.state}`)
+    .join("|");
+  useEffect(() => reset(sourceCells), [cellsSignature, reset]);
 
   useEffect(
     () => () => {
