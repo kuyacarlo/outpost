@@ -1,74 +1,90 @@
+#!/usr/bin/env node
 /* Probe: T0-OPS-ERRORPAGES
-   Claim: Custom 404/500 pages exist on site and console with no stack traces
-   Tier: 0 | Area: ops | applies_if: production */
-import { readFile } from "fs/promises";
+   Claim: Custom 404 and 500 on site and console; no stack traces in production mode.
+   Tier: 0 | Area: ops | applies_if: true
+   Run: node tests/readiness/error-pages.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const fs = await import("fs");
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  readRepoFile,
+} from "./lib/harness.mjs";
 
-let passed = 0;
-let failed = 0;
+const ID = "T0-OPS-ERRORPAGES";
+const { check, finish } = createProbe(ID);
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
-}
+const SITE_404 = "apps/site/src/pages/404.astro";
+const SITE_500 = "apps/site/src/pages/500.astro";
+const CONSOLE_404 = "apps/console/src/routes/NotFound.tsx";
+const CONSOLE_500 = "apps/console/src/routes/Error500.tsx";
 
-async function run() {
-  console.log("=== T0-OPS-ERRORPAGES: Error Pages ===\n");
+// Stack frames as they appear in a thrown error: "at fn (/path/file.js:12:3)" or "at /path:12:3".
+const STACK_FRAME = /\bat\s+[^\n]*:\d+:\d+/;
 
-  // Check site 404 page exists
-  await test("Site 404 page exists", async () => {
-    const p404 = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/site/src/pages/404.astro").pathname;
-    await readFile(p404, "utf-8");
+const app = bootApi();
+let tmpSite = "";
+
+try {
+  await check("the site has a custom 404 page", async () => {
+    const page = readRepoFile(SITE_404);
+    assert(/page not found/i.test(page), `${SITE_404} has no "Page not found" heading`);
+    assert(/href="\/"/.test(page), `${SITE_404} offers no way back to the home page`);
   });
 
-  // Check site 500 page exists
-  await test("Site 500 page exists", async () => {
-    const p500 = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/site/src/pages/500.astro").pathname;
-    await readFile(p500, "utf-8");
+  await check("the site has a custom 500 page", async () => {
+    const page = readRepoFile(SITE_500);
+    assert(/something went wrong/i.test(page), `${SITE_500} has no error heading`);
+    assert(/href="\/"/.test(page), `${SITE_500} offers no way back to the home page`);
   });
 
-  // Check console 404 page exists
-  await test("Console 404 page exists", async () => {
-    const c404 = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/console/src/routes/NotFound.tsx").pathname;
-    await readFile(c404, "utf-8");
+  await check("the console has a custom 404 route", async () => {
+    const page = readRepoFile(CONSOLE_404);
+    assert(/page not found/i.test(page), `${CONSOLE_404} has no "Page not found" heading`);
+    assert(/to="\/overview"/.test(page), `${CONSOLE_404} offers no link back into the console`);
   });
 
-  // Check console 500 page exists
-  await test("Console 500 page exists", async () => {
-    const c500 = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/console/src/routes/Error500.tsx").pathname;
-    await readFile(c500, "utf-8");
+  await check("the console has a custom 500 route", async () => {
+    const page = readRepoFile(CONSOLE_500);
+    assert(/something went wrong/i.test(page), `${CONSOLE_500} has no error heading`);
+    assert(/to="\/overview"/.test(page), `${CONSOLE_500} offers no link back into the console`);
   });
 
-  // Check error pages don't contain raw stack traces
-  await test("Error pages have no production stack traces", async () => {
-    const c500 = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/console/src/routes/Error500.tsx").pathname;
-    const c500Content = await readFile(c500, "utf-8");
-    // Check for raw JavaScript stack traces (e.g., "Error: ... at ...")
-    const stackIndicators = c500Content.match(/Error\s+at\s+\S+/g);
-    if (stackIndicators && stackIndicators.length > 2) {
-      throw new Error("Error500 page contains production stack traces");
+  await check("the error pages expose no stack traces", async () => {
+    const offenders = [];
+    for (const rel of [SITE_404, SITE_500, CONSOLE_404, CONSOLE_500]) {
+      const frame = STACK_FRAME.exec(readRepoFile(rel))?.[0];
+      if (frame) offenders.push(`${rel}: ${frame.trim()}`);
+    }
+    assert(offenders.length === 0, `stack-frame text in error pages: ${offenders.join("; ")}`);
+  });
+
+  await check("the static host falls back to the site 404 page", async () => {
+    tmpSite = mkdtempSync(join(tmpdir(), "outpost-errpages-"));
+    mkdirSync(tmpSite, { recursive: true });
+    writeFileSync(join(tmpSite, "index.html"), "<!doctype html><title>home</title>");
+    writeFileSync(join(tmpSite, "404.html"), "<!doctype html><title>missing</title><h1>Page not found</h1>");
+    const node = bootApi({ siteDist: tmpSite });
+    try {
+      const nodeBase = (await node.listen(0)).url;
+      const api = createClient(() => nodeBase);
+      const res = await api("/no-such-page");
+      assert(res.status === 404, `GET /no-such-page returned ${res.status}, expected 404`);
+      assert(/Page not found/.test(res.text), `404 fallback did not serve the custom page: ${res.text}`);
+    } finally {
+      await node.close();
     }
   });
-
-  // Check footer Terms link works
-  await test("Footer /terms link resolves", async () => {
-    const footerPath = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/site/src/components/Footer.astro").pathname;
-    const footerContent = await readFile(footerPath, "utf-8");
-    if (!footerContent.includes('href="/terms"')) {
-      throw new Error("Footer does not link to /terms");
-    }
-  });
-
-  console.log(`\nT0-OPS-ERRORPAGES: ${passed} passed, ${failed} failed out of 5 tests`);
-  console.log("========================================\n");
-  process.exit(failed > 0 ? 1 : 0);
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+if (tmpSite) rmSync(tmpSite, { recursive: true, force: true });
+process.exit(finish());

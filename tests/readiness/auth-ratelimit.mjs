@@ -1,73 +1,84 @@
+#!/usr/bin/env node
 /* Probe: T0-AUTH-RATELIMIT
-   Claim: Login and reset endpoints return 429 after N failed attempts
-   Tier: 0 | Area: auth | applies_if: true */
-import { createOutpostServer } from "../../apps/api/server.mjs";
+   Claim: Login and reset endpoints return 429 after N failed attempts.
+   Tier: 0 | Area: auth | applies_if: true
+   Run: node tests/readiness/auth-ratelimit.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const server = await createOutpostServer({
-  dbPath: ":memory:",
-  siteDist: undefined,
-  consoleDist: undefined,
-});
-const port = await new Promise(resolve => server.listen(0, resolve));
-const base = `http://localhost:${port}`;
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  jsonPost,
+} from "./lib/harness.mjs";
 
-let passed = 0;
-let failed = 0;
+const ID = "T0-AUTH-RATELIMIT";
+const { check, finish } = createProbe(ID);
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+// The node locks an account after 5 failed attempts.
+const ATTEMPTS_BEFORE_LIMIT = 5;
+
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
 }
+const api = createClient(() => base);
 
-async function run() {
-  console.log("=== T0-AUTH-RATELIMIT: Rate Limiting ===\n");
+const badLogin = () =>
+  api("/api/auth/login", jsonPost("POST", { username: "probe-nobody", password: "wrong-password" }));
+const badReset = () =>
+  api(
+    "/api/auth/reset",
+    jsonPost("POST", {
+      username: "probe-nobody",
+      code: "000-000",
+      newPassword: "ProbePass123!",
+      confirm: "ProbePass123!",
+    }),
+  );
 
-  // 1. After 5 failed login attempts, next login returns 429
-  await test("5 failed login attempts triggers rate limit", async () => {
-    for (let i = 0; i < 5; i++) {
-      await fetch(`${base}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "nonexistent", password: "wrong" }),
-      });
+try {
+  await check(`the attempt after ${ATTEMPTS_BEFORE_LIMIT} failed logins returns 429`, async () => {
+    for (let i = 0; i < ATTEMPTS_BEFORE_LIMIT; i++) {
+      const res = await badLogin();
+      assert(res.status === 401, `failed login ${i + 1} returned ${res.status}, expected 401: ${res.text}`);
     }
-    // 6th attempt should get 429
-    const res = await fetch(`${base}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "nonexistent", password: "wrong" }),
-    });
-    if (res.status !== 423) {
-      const text = await res.text();
-      throw new Error(`Expected 423 (locked), got ${res.status}: ${text}`);
-    }
+    const limited = await badLogin();
+    assert(
+      limited.status === 429,
+      `expected 429 after ${ATTEMPTS_BEFORE_LIMIT} failed logins, got ${limited.status}: ${limited.text}`,
+    );
   });
 
-  // 2. After waiting, login should work again (or we just verify the lock state)
-  await test("Rate limit lock is in effect", async () => {
-    // The locked state should prevent further attempts
-    const res = await fetch(`${base}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "nonexistent", password: "wrong" }),
-    });
-    // Should be 423 locked or similar
-    if (res.status !== 423 && res.status !== 401) {
-      const text = await res.text();
-      throw new Error(`Unexpected status: ${res.status}: ${text}`);
-    }
+  await check("the limit keeps blocking further login attempts", async () => {
+    const res = await badLogin();
+    assert(
+      res.status === 429 || res.status === 423,
+      `expected a locked/limited response, got ${res.status}: ${res.text}`,
+    );
+    return `got ${res.status}`;
   });
 
-  console.log(`\nT0-AUTH-RATELIMIT: ${passed} passed, ${failed} failed out of 2 tests`);
-  console.log("========================================\n");
-  server.close();
-  process.exit(failed > 0 ? 1 : 0);
+  await check(`the attempt after ${ATTEMPTS_BEFORE_LIMIT} failed resets returns 429`, async () => {
+    const statuses = [];
+    for (let i = 0; i < ATTEMPTS_BEFORE_LIMIT; i++) {
+      const res = await badReset();
+      statuses.push(res.status);
+    }
+    const limited = await badReset();
+    assert(
+      limited.status === 429,
+      `expected 429 after ${ATTEMPTS_BEFORE_LIMIT} failed resets, got ${limited.status} (earlier attempts: ${statuses.join(", ")}): ${limited.text}`,
+    );
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+process.exit(finish());

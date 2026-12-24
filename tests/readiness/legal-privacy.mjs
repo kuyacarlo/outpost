@@ -1,55 +1,57 @@
+#!/usr/bin/env node
 /* Probe: T0-LEGAL-PRIVACY
-   Claim: /privacy page exists with real RA 10173 privacy notice content
-   Tier: 0 | Area: legal | applies_if: dev_audience */
-import { readFile } from "fs/promises";
+   Claim: Privacy notice with real content (pilot-form data, node data stays local, processors,
+          retention, DPO contact per RA 10173).
+   Tier: 0 | Area: legal | applies_if: true
+   Run: node tests/readiness/legal-privacy.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const fs = await import("fs");
+import { assert, createProbe, failSetup, readRepoFile } from "./lib/harness.mjs";
 
-let passed = 0;
-let failed = 0;
+const ID = "T0-LEGAL-PRIVACY";
+const { check, finish } = createProbe(ID);
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+const PAGE = "apps/site/src/pages/privacy.astro";
+
+try {
+  const page = readRepoFile(PAGE);
+
+  await check("the /privacy page serves as the privacy notice", async () => {
+    assert(/title="Privacy notice"/.test(page), `${PAGE} does not set the "Privacy notice" title`);
+    assert(/class="legal-title"/.test(page), `${PAGE} does not render the legal title block`);
+  });
+
+  await check("the notice names the pilot-form data it collects", async () => {
+    assert(/pilot/i.test(page) && /\bemail\b/i.test(page), `${PAGE} does not say what the pilot form collects`);
+  });
+
+  await check("the notice says node data stays local", async () => {
+    assert(/stays on your hardware|stays local|never leaves/i.test(page), `${PAGE} does not state that node data stays local`);
+  });
+
+  await check("the notice states retention", async () => {
+    assert(/retention/i.test(page), `${PAGE} does not state a retention rule`);
+  });
+
+  await check("the notice names processors who receive the data", async () => {
+    assert(
+      /processor|sub-?processor|third[- ]part(y|ies)/i.test(page),
+      `${PAGE} names no processor or third party that handles the data`,
+    );
+  });
+
+  await check("the notice gives a reachable DPO contact", async () => {
+    assert(/data protection officer/i.test(page), `${PAGE} does not name a data protection officer`);
+    const contact = /[\w.+-]+@[\w-]+\.[\w.-]+/.exec(page)?.[0];
+    assert(contact, `${PAGE} names the DPO but gives no reachable contact (no email address)`);
+    return `contact: ${contact}`;
+  });
+
+  await check("the notice cites RA 10173", async () => {
+    assert(/10173/.test(page), `${PAGE} does not cite the Philippine Data Privacy Act (RA 10173)`);
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`);
 }
 
-async function run() {
-  console.log("=== T0-LEGAL-PRIVACY: Privacy Notice ===\n");
-
-  // Check privacy.astro passes title to Base layout
-  await test("/privacy.astro passes title prop", async () => {
-    const pfPath = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/site/src/pages/privacy.astro").pathname;
-    const pfContent = await readFile(pfPath, "utf-8");
-    if (!pfContent.includes('title="Privacy notice"')) {
-      throw new Error("Privacy page does not pass title prop");
-    }
-  });
-
-  // Check fixture has real email (not [SUPPORT EMAIL])
-  await test("Support fixture has real email (not [SUPPORT EMAIL])", async () => {
-    const fixturePath = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/packages/fixtures/src/settings.ts").pathname;
-    const fixtureContent = await readFile(fixturePath, "utf-8");
-    if (fixtureContent.includes('[SUPPORT EMAIL]')) {
-      throw new Error("Support fixture still contains [SUPPORT EMAIL] placeholder");
-    }
-  });
-
-  // Check privacy page has DPO contact
-  await test("/privacy has DPO contact", async () => {
-    const pfPath = new URL("file:///home/kaoru/Desktop/sorted/projects/outpost/.worktrees/t_65924035/apps/site/src/pages/privacy.astro").pathname;
-    const pfContent = await readFile(pfPath, "utf-8");
-    if (!pfContent.includes('Data protection officer')) throw new Error("Missing DPO contact");
-  });
-
-  console.log(`\nT0-LEGAL-PRIVACY: ${passed} passed, ${failed} failed out of 4 tests`);
-  console.log("========================================\n");
-  process.exit(failed > 0 ? 1 : 0);
-}
-
-run().catch(e => { console.error(e); process.exit(1); });
+process.exit(finish());

@@ -1,118 +1,121 @@
+#!/usr/bin/env node
 /* Probe: T0-AUTH-ROLES
-   Claim: Non-admins cannot change modules, updates, users, API tokens, deletion or data policies (API returns 403)
-   Tier: 0 | Area: auth | applies_if: has_teams */
-import { createOutpostServer } from "../../apps/api/server.mjs";
+   Claim: Non-admins cannot change modules, updates, users, API tokens, deletion or data
+          policies (API returns 403).
+   Tier: 0 | Area: auth | applies_if: has_teams
+   Run: node tests/readiness/auth-roles.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const server = await createOutpostServer({
-  dbPath: ":memory:",
-  siteDist: undefined,
-  consoleDist: undefined,
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  jsonPost,
+} from "./lib/harness.mjs";
+
+const ID = "T0-AUTH-ROLES";
+const { check, finish } = createProbe(ID);
+
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
+}
+const api = createClient(() => base);
+
+let editor = "";
+let admin = "";
+
+const withSession = (session, init) => ({
+  ...init,
+  headers: { "content-type": "application/json", cookie: `outpost_session=${session}` },
 });
-const port = await new Promise(resolve => server.listen(0, resolve));
-const base = `http://localhost:${port}`;
+const expectForbidden = (res, what) =>
+  assert(
+    res.status === 403,
+    `${what}: expected 403 for a non-admin, got ${res.status}: ${res.text}`,
+  );
 
-let passed = 0;
-let failed = 0;
+try {
+  // Fixture user "ana" is an editor; "admin" is the admin.
+  await check("an editor can sign in", async () => {
+    const res = await api("/api/auth/login", jsonPost("POST", { username: "ana", password: "probe-pass" }));
+    assert(res.status === 200, `POST /api/auth/login returned ${res.status}: ${res.text}`);
+    assert(res.session !== "", "login did not set a session cookie");
+    editor = res.session;
+  });
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+  await check("a non-admin cannot change modules", async () => {
+    const res = await api(
+      "/api/settings/modules/notebooks",
+      withSession(editor, { method: "PATCH", body: JSON.stringify({ enabled: false }) }),
+    );
+    expectForbidden(res, "PATCH /api/settings/modules/notebooks");
+  });
+
+  await check("a non-admin cannot add users", async () => {
+    const res = await api(
+      "/api/settings/users/new/add",
+      withSession(editor, {
+        method: "POST",
+        body: JSON.stringify({ username: "probe.forbidden", displayName: "Probe Forbidden", role: "viewer" }),
+      }),
+    );
+    expectForbidden(res, "POST /api/settings/users/new/add");
+  });
+
+  await check("a non-admin cannot create API tokens", async () => {
+    const res = await api(
+      "/api/settings/api-tokens",
+      withSession(editor, {
+        method: "POST",
+        body: JSON.stringify({ name: "probe-token", scopes: ["read"] }),
+      }),
+    );
+    expectForbidden(res, "POST /api/settings/api-tokens");
+  });
+
+  await check("a non-admin cannot delete data", async () => {
+    const res = await api(
+      "/api/settings/delete-data",
+      withSession(editor, {
+        method: "DELETE",
+        body: JSON.stringify({ target: "dataset · raw.survey_responses" }),
+      }),
+    );
+    expectForbidden(res, "DELETE /api/settings/delete-data");
+  });
+
+  await check("an unauthenticated caller cannot change modules", async () => {
+    const res = await api("/api/settings/modules/notebooks", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ enabled: false }),
+    });
+    assert(
+      res.status === 401 || res.status === 403,
+      `PATCH /api/settings/modules/notebooks without a session: expected 401/403, got ${res.status}: ${res.text}`,
+    );
+  });
+
+  await check("an admin can change modules", async () => {
+    const login = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: "probe-pass" }));
+    assert(login.status === 200 && login.session !== "", `admin login failed: ${login.status}: ${login.text}`);
+    admin = login.session;
+    const res = await api(
+      "/api/settings/modules/notebooks",
+      withSession(admin, { method: "PATCH", body: JSON.stringify({ enabled: true }) }),
+    );
+    assert(res.status === 200, `admin PATCH /api/settings/modules/notebooks returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.enabled === true, `body: ${res.text}`);
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-async function run() {
-  console.log("=== T0-AUTH-ROLES: Role Enforcement ===\n");
-
-  // Set up users with different roles
-  await fetch(`${base}/api/auth/first-boot`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: "admin", password: "admin123", confirm: "admin123" }),
-  });
-
-  // Create a non-admin user via settings
-  await fetch(`${base}/api/settings/users`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: "analyst", displayName: "Analyst", role: "analyst" }),
-  });
-
-  // 1. Non-admin cannot update modules
-  await test("Analyst cannot update modules (returns 403)", async () => {
-    // First login as analyst
-    const loginRes = await fetch(`${base}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "analyst", password: "pass123" }),
-    });
-    const loginData = await loginRes.json();
-    if (!loginData.data?.ok) throw new Error(`Analyst login failed: ${JSON.stringify(loginData)}`);
-    const cookie = loginRes.headers.get("set-cookie")[0].match(/outpost_session=([^;]+)/)?.[1];
-    if (!cookie) throw new Error("No analyst session cookie");
-
-    const res = await fetch(`${base}/api/settings/modules`, {
-      method: "PATCH",
-      headers: { 
-        "Content-Type": "application/json",
-        "Cookie": "outpost_session=" + cookie
-      },
-      body: JSON.stringify({ id: "mod-1", enabled: true }),
-    });
-    if (res.status !== 403) {
-      const text = await res.text();
-      throw new Error(`Expected 403, got ${res.status}: ${text}`);
-    }
-  });
-
-  // 2. Non-admin cannot update users
-  await test("Analyst cannot update users (returns 403)", async () => {
-    const res = await fetch(`${base}/api/settings/users`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "newuser", displayName: "New User", role: "viewer" }),
-    });
-    if (res.status !== 403) {
-      const text = await res.text();
-      throw new Error(`Expected 403, got ${res.status}: ${text}`);
-    }
-  });
-
-  // 3. Admin can update modules (should pass)
-  await test("Admin can update modules", async () => {
-    // First login as admin
-    const loginRes = await fetch(`${base}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "admin", password: "admin123" }),
-    });
-    const loginData = await loginRes.json();
-    if (!loginData.data?.ok) throw new Error(`Admin login failed: ${JSON.stringify(loginData)}`);
-    const cookie = loginRes.headers.get("set-cookie")[0].match(/outpost_session=([^;]+)/)?.[1];
-    if (!cookie) throw new Error("No admin session cookie");
-
-    const res = await fetch(`${base}/api/settings/modules`, {
-      method: "PATCH",
-      headers: { 
-        "Content-Type": "application/json",
-        "Cookie": "outpost_session=" + cookie
-      },
-      body: JSON.stringify({ id: "mod-1", enabled: true }),
-    });
-    if (res.status !== 200) {
-      const text = await res.text();
-      throw new Error(`Admin module update failed: ${res.status}: ${text}`);
-    }
-  });
-
-  console.log(`\nT0-AUTH-ROLES: ${passed} passed, ${failed} failed out of 3 tests`);
-  console.log("========================================\n");
-  server.close();
-  process.exit(failed > 0 ? 1 : 0);
-}
-
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+process.exit(finish());

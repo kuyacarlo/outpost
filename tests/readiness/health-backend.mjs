@@ -1,58 +1,53 @@
+#!/usr/bin/env node
 /* Probe: T0-HEALTH-BACKEND
-   Claim: Go backend answers /api/healthz at boot and is responsive
-   Tier: 0 | Area: health | applies_if: production */
-import { createOutpostServer } from "../../apps/api/server.mjs";
+   Claim: The node backend answers /api/healthz at boot and stays responsive.
+   Tier: 0 | Area: health | applies_if: production
+   Run: node tests/readiness/health-backend.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const server = await createOutpostServer({
-  dbPath: ":memory:",
-  siteDist: undefined,
-  consoleDist: undefined,
-});
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+} from "./lib/harness.mjs";
 
-const port = await new Promise(resolve => server.listen(0, resolve));
-const base = `http://localhost:${port}`;
+const ID = "T0-HEALTH-BACKEND";
+const { check, finish } = createProbe(ID);
 
-let passed = 0;
-let failed = 0;
-
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
 }
+const api = createClient(() => base);
 
-async function run() {
-  console.log("=== T0-HEALTH-BACKEND: Backend Health ===\n");
-
-  // 1. Health check endpoint is reachable and returns ok
-  await test("Health endpoint responds 200", async () => {
-    const res = await fetch(`${base}/api/healthz`, {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`Healthz returned ${res.status}`);
-    const data = await res.json();
-    if (data.ok !== true) throw new Error(`Healthz body: ${JSON.stringify(data)}`);
+try {
+  await check("GET /api/healthz answers 200 ok at boot", async () => {
+    const res = await api("/api/healthz", { headers: { accept: "application/json" } });
+    assert(res.status === 200, `GET /api/healthz returned ${res.status}: ${res.text}`);
+    assert(res.body?.ok === true, `healthz body: ${res.text}`);
   });
 
-  // 2. Meta endpoint returns structured data
-  await test("Meta endpoint returns data", async () => {
-    const res = await fetch(`${base}/api/meta`, {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`Meta returned ${res.status}`);
-    const data = await res.json();
-    if (!data.node) throw new Error(`Missing node in meta response`);
+  await check("GET /api/meta returns the node identity", async () => {
+    const res = await api("/api/meta", { headers: { accept: "application/json" } });
+    assert(res.status === 200, `GET /api/meta returned ${res.status}: ${res.text}`);
+    const meta = res.body?.data ?? {};
+    assert(typeof meta.nodeName === "string" && meta.nodeName !== "", `missing nodeName: ${res.text}`);
+    assert(typeof meta.version === "string" && meta.version !== "", `missing version: ${res.text}`);
   });
 
-  console.log(`\nT0-HEALTH-BACKEND: ${passed} passed, ${failed} failed out of 2 tests`);
-  console.log("========================================\n");
-  server.close();
-  process.exit(failed > 0 ? 1 : 0);
+  await check("the backend stays responsive after the health check", async () => {
+    const res = await api("/api/overview", { headers: { accept: "application/json" } });
+    assert(res.status === 200, `GET /api/overview returned ${res.status}: ${res.text}`);
+    assert(Array.isArray(res.body?.data?.runs), `overview has no run timeline: ${res.text}`);
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+process.exit(finish());

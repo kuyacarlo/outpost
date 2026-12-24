@@ -1,80 +1,78 @@
+#!/usr/bin/env node
 /* Probe: T0-AUTH-CORE
-   Claim: Login and logout work; a session is dead after logout
-   Tier: 0 | Area: auth */
-import { createOutpostServer } from "../../apps/api/server.mjs";
+   Claim: Login and logout work; a session is dead after logout.
+   Tier: 0 | Area: auth | applies_if: true
+   Run: node tests/readiness/auth-core.mjs
+   Exit: 0 PASS | 1 FAIL | 2 ERROR */
 
-const server = await createOutpostServer({
-  dbPath: ":memory:",
-  siteDist: undefined,
-  consoleDist: undefined,
-});
-const port = await new Promise(resolve => server.listen(0, resolve));
-const base = `http://localhost:${port}`;
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  jsonPost,
+} from "./lib/harness.mjs";
 
-let passed = 0;
-let failed = 0;
+const ID = "T0-AUTH-CORE";
+const { check, finish } = createProbe(ID);
 
-async function test(name, fn) {
-  try {
-    await fn();
-    passed++;
-    console.log(`  PASS: ${name}`);
-  } catch (e) {
-    failed++;
-    console.log(`  FAIL: ${name} — ${e.message}`);
-  }
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
 }
+const api = createClient(() => base);
 
-async function run() {
-  console.log("=== T0-AUTH-CORE: Login & Logout ===\n");
+let session = "";
 
-  // 1. Login creates a session
-  await test("Login with valid credentials creates session", async () => {
-    const loginRes = await fetch(`${base}/api/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: "admin", password: "admin123" }),
-    });
-    if (!loginRes.ok) throw new Error(`Login failed: ${loginRes.status}`);
-    const loginData = await loginRes.json();
-    if (!loginData.data?.ok) throw new Error(`Login not ok: ${JSON.stringify(loginData)}`);
-    const sessionId = loginRes.headers.get("set-cookie")?.match(/outpost_session=([^;]+)/)?.[1];
-    if (!sessionId) throw new Error("No session cookie set");
-    // 2. Authenticated visit returns user
-    const authRes = await fetch(`${base}/api/auth/session`, {
-      headers: { Cookie: `outpost_session=${sessionId}` },
-    });
-    if (!authRes.ok) throw new Error(`Session check failed: ${authRes.status}`);
-    const authData = await authRes.json();
-    if (!authData.data?.session) throw new Error("No session in response");
+try {
+  await check("login with valid credentials issues a session cookie", async () => {
+    const res = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: "probe-pass" }));
+    assert(res.status === 200, `POST /api/auth/login returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.ok === true, `login body: ${res.text}`);
+    assert(res.session !== "", "login did not set an outpost_session cookie");
+    session = res.session;
   });
 
-  // 3. Logout clears the session
-  await test("Logout clears session cookie", async () => {
-    const logoutRes = await fetch(`${base}/api/auth/logout`, {
+  await check("login with a wrong password is rejected", async () => {
+    const res = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: "wrong-password" }));
+    assert(res.status === 401, `expected 401 for a wrong password, got ${res.status}: ${res.text}`);
+    assert(res.session === "", "a session cookie was issued for a wrong password");
+  });
+
+  await check("the session cookie resolves to the signed-in user", async () => {
+    const res = await api("/api/auth/session", { headers: { cookie: `outpost_session=${session}` } });
+    assert(res.status === 200, `GET /api/auth/session returned ${res.status}`);
+    assert(
+      res.body?.data?.session?.user?.username === "admin",
+      `session does not resolve to admin: ${res.text}`,
+    );
+  });
+
+  await check("logout ends the session", async () => {
+    const out = await api("/api/auth/logout", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "content-type": "application/json", cookie: `outpost_session=${session}` },
       body: JSON.stringify({}),
     });
-    if (!logoutRes.ok) throw new Error(`Logout failed: ${logoutRes.status}`);
-    const body = await logoutRes.json();
-    if (!body.data?.ok) throw new Error(`Logout not ok: ${JSON.stringify(body)}`);
+    assert(out.status === 200, `POST /api/auth/logout returned ${out.status}: ${out.text}`);
+    assert(out.body?.data?.ok === true, `logout body: ${out.text}`);
+    const after = await api("/api/auth/session", { headers: { cookie: `outpost_session=${session}` } });
+    assert(after.status === 200, `GET /api/auth/session returned ${after.status}`);
+    assert(after.body?.data?.session == null, `session still resolves after logout: ${after.text}`);
   });
 
-  // 4. After logout, session is dead
-  await test("Unauthenticated access after logout", async () => {
-    const res = await fetch(`${base}/api/auth/session`, {
-      headers: { Cookie: "outpost_session=invalid-or-missing" },
-    });
-    if (!res.ok) throw new Error(`Session check failed: ${res.status}`);
-    const data = await res.json();
-    if (data.data?.session) throw new Error("Session should be dead after logout");
+  await check("an unknown session cookie resolves to no user", async () => {
+    const res = await api("/api/auth/session", { headers: { cookie: "outpost_session=not-a-session" } });
+    assert(res.status === 200, `GET /api/auth/session returned ${res.status}`);
+    assert(res.body?.data?.session == null, `session should be empty: ${res.text}`);
   });
-
-  console.log(`\nT0-AUTH-CORE: ${passed} passed, ${failed} failed out of 4 tests`);
-  console.log("========================================\n");
-  server.close();
-  process.exit(failed > 0 ? 1 : 0);
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
 
-run().catch(e => { console.error(e); process.exit(1); });
+await app.close();
+process.exit(finish());

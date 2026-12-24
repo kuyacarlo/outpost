@@ -1,105 +1,97 @@
-// Readiness probe: Account settings (display name + password change)
-import { createOutpostServer } from "../../apps/api/server.mjs";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { join, tmpdir } from "node:path";
+#!/usr/bin/env node
+/* Probe: T0-OPS-SETTINGS
+   Claim: Users can change their display name AND password.
+   Tier: 0 | Area: ops | applies_if: true | partial_ok: true
+   Run: node tests/readiness/account-settings.mjs
+   Exit: 0 PASS | 1 FAIL | 3 PARTIAL | 2 ERROR */
 
-const root = mkdtempSync(join(tmpdir(), "outpost-probe-"));
-const dirs = {
-  site: join(root, "site"),
-  console: join(root, "console"),
-};
-mkdirSync(dirs.site, { recursive: true });
-mkdirSync(dirs.console, { recursive: true });
-writeFileSync(join(dirs.site, "index.html"), "<!doctype html><title>Outpost</title></html>");
-writeFileSync(join(dirs.site, "404.html"), "<!doctype html><title>Missing</title></html>");
-writeFileSync(join(dirs.console, "index.html"), "<!doctype html><title>Outpost</title></html>");
+import {
+  assert,
+  bootApi,
+  createClient,
+  createProbe,
+  failSetup,
+  jsonPost,
+} from "./lib/harness.mjs";
 
-const app = createOutpostServer({
-  dbPath: join(root, "outpost.db"),
-  siteDist: dirs.site,
-  consoleDist: dirs.console,
-});
+const ID = "T0-OPS-SETTINGS";
+const { check, finish } = createProbe(ID, { partialOk: true });
 
-const http = await import("node:http");
-const server = await new Promise((resolve) => {
-  app.listen(3456, resolve);
+const OLD_PASSWORD = "ProbePass123!";
+const NEW_PASSWORD = "ProbePass456!";
+const NEW_DISPLAY_NAME = "Probe Operator";
+
+const app = bootApi();
+let base = "";
+try {
+  base = (await app.listen(0)).url;
+} catch (e) {
+  await failSetup(ID, e.message, app);
+}
+const api = createClient(() => base);
+
+let session = "";
+
+const asUser = (init) => ({
+  ...init,
+  headers: { "content-type": "application/json", cookie: `outpost_session=${session}` },
 });
 
 try {
-  // Use test fetch via built-in
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-
-  // Test 1: POST /api/settings/password
-  const res1 = await fetch("http://localhost:3456/api/settings/password", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ password: "TestPass123!", confirm: "TestPass123!" }),
-    signal: controller.signal,
+  await check("a signed-in user can change their display name", async () => {
+    const login = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: OLD_PASSWORD }));
+    assert(login.status === 200 && login.session !== "", `login returned ${login.status}: ${login.text}`);
+    session = login.session;
+    const res = await api(
+      "/api/settings/display-name",
+      asUser({ method: "POST", body: JSON.stringify({ displayName: NEW_DISPLAY_NAME }) }),
+    );
+    assert(res.status === 200, `POST /api/settings/display-name returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.ok === true, `body: ${res.text}`);
   });
-  const data1 = await res1.json();
-  if (!res1.ok) throw new Error(`Password change failed: ${JSON.stringify(data1)}`);
-  if (!data1.ok) throw new Error("Password change not ok");
-  console.log("PASS: POST /api/settings/password ok");
 
-  // Test 2: POST /api/settings/display-name
-  const res2 = await fetch("http://localhost:3456/api/settings/display-name", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ displayName: "Test User Updated" }),
-    signal: controller.signal,
+  await check("the new display name is stored on the user record", async () => {
+    const res = await api("/api/settings/users");
+    assert(res.status === 200, `GET /api/settings/users returned ${res.status}: ${res.text}`);
+    const admin = (res.body?.data ?? []).find((u) => u.username === "admin");
+    assert(admin, "admin is missing from the users list");
+    assert(admin.displayName === NEW_DISPLAY_NAME, `displayName is ${JSON.stringify(admin.displayName)}`);
   });
-  const data2 = await res2.json();
-  if (!res2.ok) throw new Error(`Display name failed: ${JSON.stringify(data2)}`);
-  if (!data2.ok) throw new Error("Display name not ok");
-  console.log("PASS: POST /api/settings/display-name ok");
 
-  // Test 3: GET /api/settings/users
-  const res3 = await fetch("http://localhost:3456/api/settings/users", { signal: controller.signal });
-  const data3 = await res3.json();
-  if (!res3.ok) throw new Error(`Users GET failed: ${JSON.stringify(data3)}`);
-  console.log("PASS: GET /api/settings/users ok");
-
-  // Test 4: POST /api/settings/users/new/add
-  const res4 = await fetch("http://localhost:3456/api/settings/users/new/add", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ username: "probeuser", displayName: "Probe User", role: "member" }),
-    signal: controller.signal,
+  await check("a signed-in user can change their password", async () => {
+    const res = await api(
+      "/api/settings/password",
+      asUser({ method: "POST", body: JSON.stringify({ password: NEW_PASSWORD, confirm: NEW_PASSWORD }) }),
+    );
+    assert(res.status === 200, `POST /api/settings/password returned ${res.status}: ${res.text}`);
+    assert(res.body?.data?.ok === true, `body: ${res.text}`);
   });
-  const data4 = await res4.json();
-  if (!res4.ok) throw new Error(`Add user failed: ${JSON.stringify(data4)}`);
-  console.log("PASS: POST /api/settings/users/new/add ok");
 
-  // Test 5: POST /api/settings/users/:username/disable
-  const res5 = await fetch("http://localhost:3456/api/settings/users/probeuser/disable", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ username: "probeuser" }),
-    signal: controller.signal,
+  await check("the new password is stored as a hash, not plaintext", async () => {
+    const admin = app.kv.get("users", []).find((u) => u.username === "admin");
+    assert(admin, "admin is missing from the node store");
+    const hash = admin.passwordHash ?? "";
+    assert(hash !== "", "no passwordHash was stored for the new password");
+    assert(hash !== NEW_PASSWORD, "the new password is stored in plaintext");
+    assert(!JSON.stringify(admin).includes(NEW_PASSWORD), "the new password appears on the user record");
   });
-  const data5 = await res5.json();
-  if (!res5.ok) throw new Error(`Disable user failed: ${JSON.stringify(data5)}`);
-  console.log("PASS: POST /api/settings/users/:username/disable ok");
 
-  // Test 6: GET /api/settings/error-log
-  const res6 = await fetch("http://localhost:3456/api/settings/error-log", { signal: controller.signal });
-  const data6 = await res6.json();
-  if (!res6.ok) throw new Error(`Error log GET failed: ${JSON.stringify(data6)}`);
-  console.log("PASS: GET /api/settings/error-log ok");
+  await check("the new password signs in", async () => {
+    const res = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: NEW_PASSWORD }));
+    assert(res.status === 200, `login with the new password returned ${res.status}: ${res.text}`);
+    assert(res.session !== "", "login with the new password set no session cookie");
+  });
 
-  // Test 7: GET /api/settings/error-log/export
-  const res7 = await fetch("http://localhost:3456/api/settings/error-log/export", { signal: controller.signal });
-  const data7 = await res7.json();
-  if (!res7.ok) throw new Error(`Error log export failed: ${JSON.stringify(data7)}`);
-  console.log("PASS: GET /api/settings/error-log/export ok");
-
-  console.log("\nAll account-settings probes PASSED");
-} catch (err) {
-  console.error("FAIL:", err);
-  process.exit(1);
-} finally {
-  clearTimeout(timeout);
-  server.close();
-  rmSync(root, { recursive: true, force: true });
+  await check("the old password no longer signs in", async () => {
+    const res = await api("/api/auth/login", jsonPost("POST", { username: "admin", password: OLD_PASSWORD }));
+    assert(
+      res.status >= 400,
+      `the old password still signs in after the change: HTTP ${res.status}${res.session ? " with a session cookie" : ""}`,
+    );
+  });
+} catch (e) {
+  await failSetup(ID, `probe aborted: ${e.message}`, app);
 }
+
+await app.close();
+process.exit(finish());
