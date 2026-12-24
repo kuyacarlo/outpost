@@ -2,9 +2,9 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [feat/scaffold, main]
   pull_request:
-    branches: [main]
+    branches: [feat/scaffold, main]
 
 jobs:
   unit-test:
