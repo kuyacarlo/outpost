@@ -113,6 +113,12 @@ export const api = {
       },
       useRealBackend,
     ),
-  del: <T>(path: string, useRealBackend?: boolean) =>
-    conditionalRequest<T>(path, { method: "DELETE" }, useRealBackend),
+  del: <T>(path: string, body?: unknown, useRealBackend?: boolean) =>
+    conditionalRequest<T>(
+      path,
+      body === undefined
+        ? { method: "DELETE" }
+        : { method: "DELETE", body: JSON.stringify(body) },
+      useRealBackend,
+    ),
 };

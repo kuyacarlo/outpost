@@ -605,7 +605,7 @@ function DeleteSection() {
               setArmed(true);
               return;
             }
-            await api.del("/api/settings/delete-data");
+            await api.del("/api/settings/delete-data", { target });
             setDone(true);
             setArmed(false);
           }}
