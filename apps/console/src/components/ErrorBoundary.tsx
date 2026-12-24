@@ -10,55 +10,52 @@ export function ErrorBoundary({ children }: { children: React.ReactNode }) {
     }
   }, [hasError]);
 
+  // Healthy state stays transparent so the app tree is never hidden or re-boxed.
+  if (!hasError) return <>{children}</>;
+
   return (
     <div
       style={{
-        ...(hasError && {
-          padding: "2rem",
-          maxWidth: "46rem",
-          margin: "0 auto",
-          border: "0.0625rem solid var(--border)",
-          borderRadius: "var(--radius-md)",
-          background: "var(--surface)",
-          color: "var(--text)",
-          fontFamily: "var(--font-family-sans)",
-        }),
-        ...(!hasError && { display: "none" }),
+        padding: "2rem",
+        maxWidth: "46rem",
+        margin: "0 auto",
+        border: "0.0625rem solid var(--border)",
+        borderRadius: "var(--radius-md)",
+        background: "var(--surface)",
+        color: "var(--text)",
+        fontFamily: "var(--font-family-sans)",
       }}
     >
-      {hasError && (
-        <div>
-          <h2 className="error-title" style={{
-            fontFamily: "var(--font-serif)",
-            fontWeight: 500,
-            margin: "0 0 1rem",
-            fontSize: "1.5rem",
-            letterSpacing: "-0.015em",
-          }}>
-            An error occurred
-          </h2>
-          <p className="error-text" style={{
-            margin: 0,
-            color: "var(--text-muted)",
-            fontSize: "1.0625rem",
-            lineHeight: "1.7",
-          }}>
-            Something went wrong. The issue has been logged for review.
-          </p>
-          <a
-            href="#"
-            onClick={() => setHasError(false)}
-            style={{
-              color: "var(--accent)",
-              textDecoration: "underline",
-              cursor: "pointer",
-            }}
-          >
-            Try again
-          </a>
-        </div>
-      )}
-      {children}
+      <div>
+        <h2 className="error-title" style={{
+          fontFamily: "var(--font-serif)",
+          fontWeight: 500,
+          margin: "0 0 1rem",
+          fontSize: "1.5rem",
+          letterSpacing: "-0.015em",
+        }}>
+          An error occurred
+        </h2>
+        <p className="error-text" style={{
+          margin: 0,
+          color: "var(--text-muted)",
+          fontSize: "1.0625rem",
+          lineHeight: "1.7",
+        }}>
+          Something went wrong. The issue has been logged for review.
+        </p>
+        <a
+          href="#"
+          onClick={() => setHasError(false)}
+          style={{
+            color: "var(--accent)",
+            textDecoration: "underline",
+            cursor: "pointer",
+          }}
+        >
+          Try again
+        </a>
+      </div>
     </div>
   );
 }
