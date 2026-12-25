@@ -175,13 +175,13 @@ function UsersSection() {
   const qc = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["settings-users"],
-    queryFn: () => api.get<{ data: User[] }>("/api/settings/users"),
+    queryFn: () => api.get<User[]>("/api/settings/users"),
   });
   const [issued, setIssued] = useState<Record<string, string>>({});
   const [showAdd, setShowAdd] = useState(false);
   const [newUser, setNewUser] = useState({ username: "", displayName: "", role: "viewer" });
   const [actionMsg, setActionMsg] = useState("");
-  const users = data?.data ?? authFx.users;
+  const users = data ?? authFx.users;
 
   const issueCode = async (username: string) => {
     const res = await api.post<{ code: string }>(`/api/settings/users/${encodeURIComponent(username)}/reset-code`, { username });
@@ -315,13 +315,25 @@ function ModulesSection() {
   const qc = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["settings-modules"],
-    queryFn: () => api.get<{ data: ModuleInfo[] }>("/api/settings/modules"),
+    queryFn: () => api.get<ModuleInfo[]>("/api/settings/modules"),
   });
-  const modules = data?.data ?? settingsFx.modules;
+  const [pending, setPending] = useState<Record<string, boolean>>({});
+  const modules = (data ?? settingsFx.modules).map((m) =>
+    pending[m.id] === undefined ? m : { ...m, enabled: pending[m.id] },
+  );
 
   const toggle = async (m: ModuleInfo, enabled: boolean) => {
-    await api.patch(`/api/settings/modules/${m.id}`, { enabled });
-    void qc.invalidateQueries({ queryKey: ["settings-modules"] });
+    setPending((p) => ({ ...p, [m.id]: enabled }));
+    try {
+      await api.patch(`/api/settings/modules/${m.id}`, { enabled });
+      await qc.invalidateQueries({ queryKey: ["settings-modules"] });
+    } finally {
+      setPending((p) => {
+        const next = { ...p };
+        delete next[m.id];
+        return next;
+      });
+    }
   };
 
   return (
@@ -464,18 +476,18 @@ function TokensSection() {
   const qc = useQueryClient();
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["settings-tokens"],
-    queryFn: () => api.get<{ data: ApiToken[] }>("/api/settings/api-tokens"),
+    queryFn: () => api.get<ApiToken[]>("/api/settings/api-tokens"),
   });
-  const tokens = data?.data ?? settingsFx.apiTokens;
+  const tokens = data ?? settingsFx.apiTokens;
   const [newToken, setNewToken] = useState<ApiToken | null>(null);
   const [revoked, setRevoked] = useState<Record<string, boolean>>({});
 
   const create = async () => {
-    const res = await api.post<{ data: ApiToken }>("/api/settings/api-tokens", {
+    const res = await api.post<ApiToken>("/api/settings/api-tokens", {
       name: "cli · new",
       scopes: ["read"],
     });
-    setNewToken(res.data);
+    setNewToken(res);
     void qc.invalidateQueries({ queryKey: ["settings-tokens"] });
   };
 
@@ -539,9 +551,9 @@ function TokensSection() {
 function LogsSection() {
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["settings-logs"],
-    queryFn: () => api.get<{ data: ErrorLogEntry[] }>("/api/settings/error-log"),
+    queryFn: () => api.get<ErrorLogEntry[]>("/api/settings/error-log"),
   });
-  const entries = data?.data ?? settingsFx.errorLog;
+  const entries = data ?? settingsFx.errorLog;
   return (
     <Panel title="Error log">
       <QueryGate isPending={isPending} isError={isError} error={error} isEmpty={!entries.length} empty="No errors logged.">

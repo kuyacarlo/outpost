@@ -152,16 +152,14 @@ export const handlers = [
   // ---------- pipelines ----------
   http.get("/api/pipelines", async () => {
     await delay();
-    return json({
-      data: pipelines.pipelines.map((p) => ({
+    return json(pipelines.pipelines.map((p) => ({
         id: p.id,
         name: p.name,
         path: p.path,
         description: p.description,
         schedule: p.schedule,
         lastRun: p.lastRun,
-      })),
-    });
+      })));
   }),
 
   http.get("/api/pipelines/:id", async ({ params }) => {
@@ -206,8 +204,7 @@ export const handlers = [
   // ---------- notebooks ----------
   http.get("/api/notebooks", async () => {
     await delay();
-    return json({
-      data: notebooks.notebooks.map((n) => ({
+    return json(notebooks.notebooks.map((n) => ({
         id: n.id,
         path: n.path,
         title: n.title,
@@ -217,8 +214,7 @@ export const handlers = [
         neverRun: n.neverRun,
         editedAt: n.editedAt,
         cellCount: n.cells.length,
-      })),
-    });
+      })));
   }),
 
   http.get("/api/notebooks/:id", async ({ params }) => {
@@ -252,7 +248,7 @@ export const handlers = [
 
   http.get("/api/tables", async () => {
     await delay();
-    return json({ data: Object.values(tables.tables).map((t) => t.fqName) });
+    return json(Object.values(tables.tables).map((t) => t.fqName));
   }),
 
   http.post("/api/tables/:ns/:name/export", async () => {
@@ -286,7 +282,7 @@ export const handlers = [
   // ---------- settings ----------
   http.get("/api/settings/modules", async () => {
     await delay();
-    return json({ data: state.modules });
+    return json(state.modules);
   }),
 
   http.patch("/api/settings/modules/:id", async ({ params, request }) => {
@@ -294,9 +290,9 @@ export const handlers = [
     const body = (await request.json()) as { enabled?: boolean };
     const m = state.modules.find((x) => x.id === params.id);
     if (!m) return HttpResponse.json({ message: "Not found" }, { status: 404 });
-    if (m.alwaysOn) return json({ data: m });
+    if (m.alwaysOn) return json(m);
     if (typeof body.enabled === "boolean") m.enabled = body.enabled;
-    return json({ data: m });
+    return json(m);
   }),
 
   http.get("/api/settings/system", async () => {
@@ -311,7 +307,7 @@ export const handlers = [
 
   http.get("/api/settings/api-tokens", async () => {
     await delay();
-    return json({ data: state.apiTokens });
+    return json(state.apiTokens);
   }),
 
   http.post("/api/settings/api-tokens", async ({ request }) => {
@@ -327,24 +323,24 @@ export const handlers = [
       secret: `otp_${Math.random().toString(16).slice(2, 10)}…${Math.random().toString(16).slice(2, 6)}`,
     };
     state.apiTokens = [token, ...state.apiTokens];
-    return json({ data: token });
+    return json(token);
   }),
 
   http.post("/api/settings/api-tokens/:id/revoke", async ({ params }) => {
     await delay();
     const t = state.apiTokens.find((x) => x.id === params.id);
     if (t) t.revoked = true;
-    return json({ data: t });
+    return json(t);
   }),
 
   http.get("/api/settings/error-log", async () => {
     await delay();
-    return json({ data: settings.errorLog });
+    return json(settings.errorLog);
   }),
 
   http.get("/api/settings/users", async () => {
     await delay();
-    return json({ data: auth.users });
+    return json(auth.users);
   }),
 
   http.post("/api/settings/users/:id/reset-code", async () => {

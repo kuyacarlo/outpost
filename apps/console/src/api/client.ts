@@ -13,14 +13,9 @@ export class ApiError extends Error {
   }
 }
 
-// Base URL for the real Go backend
-const REAL_API_BASE = "http://127.0.0.1:8090/api";
-
-// Check if the real backend is active; if so, route to it directly.
-// Otherwise the caller (e.g. MSW) should handle the request.
+// Same-origin API path: the backend serves the console, so never hardcode a port.
 async function requestToBackend<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = `${REAL_API_BASE}${path}`;
-  const res = await fetch(url, {
+  const res = await fetch(path, {
     headers: { "content-type": "application/json", ...(init?.headers || {}) },
     ...init,
   });

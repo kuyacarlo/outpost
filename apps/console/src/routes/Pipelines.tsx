@@ -19,9 +19,9 @@ interface PipelineSummary {
 export function PipelinesPage() {
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["pipelines"],
-    queryFn: () => api.get<{ data: PipelineSummary[] }>("/api/pipelines"),
+    queryFn: () => api.get<PipelineSummary[]>("/api/pipelines"),
   });
-  const pipelines = data?.data ?? [];
+  const pipelines = data ?? [];
 
   return (
     <>

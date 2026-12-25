@@ -21,9 +21,9 @@ interface NotebookSummary {
 export function NotebooksPage() {
   const { data, isPending, isError, error } = useQuery({
     queryKey: ["notebooks"],
-    queryFn: () => api.get<{ data: NotebookSummary[] }>("/api/notebooks"),
+    queryFn: () => api.get<NotebookSummary[]>("/api/notebooks"),
   });
-  const notebooks = data?.data ?? [];
+  const notebooks = data ?? [];
 
   return (
     <>
