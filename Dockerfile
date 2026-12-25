@@ -24,7 +24,7 @@ COPY backend/internal ./internal/
 RUN CGO_ENABLED=0 go build -o outpost ./cmd/outpost/
 
 # ============================================================
-# Stage 2: Build Node.js assets (console + site)
+# Stage 2: Build Node.js assets (console only; the site deploys separately)
 # ============================================================
 FROM node:22-alpine AS node-builder
 
@@ -46,8 +46,6 @@ RUN pnpm install --frozen-lockfile
 # Build console
 RUN pnpm --filter @outpost/console build
 
-# Build site
-RUN pnpm --filter @outpost/site build
 
 # ============================================================
 # Stage 3: Final production image
@@ -69,8 +67,6 @@ COPY backend/engine /outpost/engine
 # Copy console static output from node-builder
 COPY --from=node-builder /src/apps/console/dist ./outpost/dist/console
 
-# Copy site static output from node-builder
-COPY --from=node-builder /src/apps/site/dist ./outpost/dist/site
 
 # Set working directory
 WORKDIR /outpost
@@ -82,11 +78,10 @@ EXPOSE 8080
 # - ADDR: address to listen on (default :8080)
 # - DB: path to SQLite database
 # - DATA_DIR: path to data directory
-# - SITE_DIST: path to site distribution
 # - CONSOLE_DIST: path to console distribution
 
 # Default entrypoint
 ENTRYPOINT ["outpost"]
 
 # Default command with listen address, dist paths, and worker script
-CMD ["-addr", ":8080", "-site-dist", "/outpost/dist/site", "-console-dist", "/outpost/dist/console", "-worker-script", "/outpost/engine/worker.py"]
+CMD ["-addr", ":8080", "-console-dist", "/outpost/dist/console", "-worker-script", "/outpost/engine/worker.py"]
