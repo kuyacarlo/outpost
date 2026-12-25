@@ -32,15 +32,27 @@ async function startApi() {
     dbPath,
     siteDist: join(root, "apps/site/dist"),
     consoleDist: join(root, "apps/console/dist"),
+    demoPassword: "outpost",
   });
   const addr = await app.listen(0);
   return { app, base: addr.url };
 }
 
-async function apiJson(base, path) {
-  const res = await fetch(`${base}${path}`);
+async function apiJson(base, path, cookie) {
+  const res = await fetch(`${base}${path}`, cookie ? { headers: { cookie } } : undefined);
   if (!res.ok) throw new Error(`${path} returned ${res.status}`);
   return (await res.json()).data;
+}
+
+async function loginCookie(base) {
+  const res = await fetch(`${base}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ username: "admin", password: "outpost" }),
+  });
+  if (!res.ok) throw new Error(`login returned ${res.status}`);
+  const raw = res.headers.getSetCookie?.()[0] ?? res.headers.get("set-cookie") ?? "";
+  return raw.split(";")[0];
 }
 
 function assert(cond, message) {
@@ -56,6 +68,7 @@ try {
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  let sessionCookie = "";
   page.on("pageerror", (err) => pageErrors.push(err.message));
   page.on("request", (req) => {
     const url = req.url();
@@ -115,32 +128,34 @@ try {
     const body = await page.locator("body").innerText();
     assert(body.includes("field-station-01"), "node name missing from chrome");
     assert(body.includes("Runs, last 24 hours"), "overview timeline missing");
+    sessionCookie = (await context.cookies()).find((c) => c.name === "outpost_session")?.value ?? "";
+    sessionCookie = sessionCookie ? `outpost_session=${sessionCookie}` : "";
   });
 
   await step("overview run-all queues every pipeline through the API", async () => {
     await page.getByRole("button", { name: "Run all pipelines" }).click();
-    await page.getByRole("button", { name: "Queued 3 pipelines" }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /Queued 3 of 3 pipelines/ }).waitFor({ state: "visible" });
     const overview = await apiJson(base, "/api/overview");
     assert(overview.runs[0].trigger === "manual", "run-all did not record manual runs");
   });
 
   await step("pipelines list opens detail and runs a pipeline", async () => {
     await page.goto(`${base}/pipelines`);
-    await page.getByRole("heading", { name: "Pipelines" }).waitFor({ state: "visible" });
+    await page.getByRole("heading", { name: "Pipelines", level: 1 }).waitFor({ state: "visible" });
     await page.getByRole("link", { name: "highland_crop_survey" }).click();
     await page.waitForURL("**/pipelines/highland_crop_survey");
     await page.getByRole("heading", { name: "highland_crop_survey" }).waitFor({ state: "visible" });
     await page.locator('article[aria-label="highland_crop_survey notebook"]').waitFor({ state: "visible" });
-    await page.getByRole("button", { name: "Run pipeline" }).click();
+    await page.getByRole("button", { name: "Run pipeline" }).first().click();
     await page.getByRole("button", { name: "Running…" }).first().waitFor({ state: "visible" }).catch(() => {});
-    await page.getByRole("button", { name: "Run pipeline" }).waitFor({ state: "visible", timeout: 10000 });
+    await page.getByRole("button", { name: "Run pipeline" }).first().waitFor({ state: "visible", timeout: 10000 });
     await page.waitForTimeout(150);
     const overview = await apiJson(base, "/api/overview");
     assert(overview.runs[0].pipeline === "highland_crop_survey", "pipeline run was not recorded");
   });
 
   await step("ask about this pipeline returns an answer", async () => {
-    await page.getByLabel("Ask about this pipeline").fill("Why is it stale?");
+    await page.locator("#assist").fill("Why is it stale?");
     await page.getByRole("button", { name: "Ask", exact: true }).click();
     await page.getByText(/A table is stale when an upstream block/).waitFor({ state: "visible" });
   });
@@ -156,7 +171,7 @@ try {
 
   await step("notebooks list and notebook detail run", async () => {
     await page.goto(`${base}/notebooks`);
-    await page.getByRole("heading", { name: "Notebooks" }).waitFor({ state: "visible" });
+    await page.getByRole("heading", { name: "Notebooks", level: 1 }).waitFor({ state: "visible" });
     const link = page.locator("nav[aria-label='Notebooks'] a").first();
     await link.waitFor({ state: "visible" });
     await link.click();
@@ -170,7 +185,7 @@ try {
 
   await step("sync retry and USB export hit the real API", async () => {
     await page.goto(`${base}/sync`);
-    await page.getByRole("heading", { name: "Sync" }).waitFor({ state: "visible" });
+    await page.getByRole("heading", { name: "Sync", level: 1 }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Retry link" }).click();
     await page.getByRole("button", { name: "No link. Retrying" }).waitFor({ state: "visible" });
     const sync = await apiJson(base, "/api/sync");
@@ -186,7 +201,7 @@ try {
 
     await page.goto(`${base}/settings/modules`);
     await page.getByRole("heading", { name: "Modules" }).waitFor({ state: "visible" });
-    const toggle = page.locator('input[aria-label="Notebooks module"]');
+    const toggle = page.locator('input[aria-label="Reactive notebooks module"]');
     await toggle.waitFor({ state: "visible" });
     await toggle.uncheck();
     await page.waitForTimeout(150);
@@ -203,9 +218,9 @@ try {
     await page.goto(`${base}/settings/tokens`);
     await page.getByRole("heading", { name: "API tokens" }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Create token" }).click();
-    await page.getByText(/otp_[a-f0-9]+/).waitFor({ state: "visible" });
+    await page.getByText(/otp_[A-Za-z0-9_-]+/).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Token created" }).waitFor({ state: "visible" });
-    const tokens = await apiJson(base, "/api/settings/api-tokens");
+    const tokens = await apiJson(base, "/api/settings/api-tokens", sessionCookie);
     assert(tokens.some((t) => t.name === "cli · new"), "created token missing from API");
   });
 
@@ -263,13 +278,14 @@ try {
     browser = undefined;
     await app.close();
     ({ app, base } = await startApi());
-    const modules = await apiJson(base, "/api/settings/modules");
+    const cookie = await loginCookie(base);
+    const modules = await apiJson(base, "/api/settings/modules", cookie);
     assert(modules.find((m) => m.id === "notebooks").enabled === false, "module toggle lost on restart");
-    const sync = await apiJson(base, "/api/sync");
+    const sync = await apiJson(base, "/api/sync", cookie);
     assert(sync.retries === 1, "sync retry count lost on restart");
-    const tokens = await apiJson(base, "/api/settings/api-tokens");
+    const tokens = await apiJson(base, "/api/settings/api-tokens", cookie);
     assert(tokens.some((t) => t.name === "cli · new"), "api token lost on restart");
-    const overview = await apiJson(base, "/api/overview");
+    const overview = await apiJson(base, "/api/overview", cookie);
     assert(overview.runs.some((r) => r.pipeline === "highland_crop_survey"), "run history lost on restart");
   });
 } finally {

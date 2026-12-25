@@ -36,24 +36,27 @@ function startServer({ dbPath, siteDist, consoleDist, root }) {
     "-console-dist", consoleDist,
   ], { stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
-  child.stderr.on("data", (chunk) => { stderr += chunk; });
+  let stdout = "";
   return new Promise((resolve, reject) => {
-    let stdout = "";
+    let settled = false;
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    };
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
-      reject(new Error(`backend did not start in time:\n${stdout}\n${stderr}`));
+      finish(reject, new Error(`backend did not start in time:\n${stdout}\n${stderr}`));
     }, 15000);
-    child.stdout.on("data", (chunk) => {
-      stdout += chunk;
-      const match = stdout.match(/listening on (http:\/\/[^\s]+)/);
-      if (match) {
-        clearTimeout(timer);
-        resolve({ child, base: match[1] });
-      }
-    });
+    const scan = () => {
+      const match = `${stdout}\n${stderr}`.match(/listening on (http:\/\/[^\s]+)/);
+      if (match) finish(resolve, { child, base: match[1] });
+    };
+    child.stdout.on("data", (chunk) => { stdout += chunk; scan(); });
+    child.stderr.on("data", (chunk) => { stderr += chunk; scan(); });
     child.once("exit", (code, signal) => {
-      clearTimeout(timer);
-      reject(new Error(`backend exited early (${code}/${signal}):\n${stdout}\n${stderr}`));
+      finish(reject, new Error(`backend exited early (${code}/${signal}):\n${stdout}\n${stderr}`));
     });
   });
 }
@@ -113,6 +116,24 @@ async function request(base, method, path, options = {}) {
 function cookieFrom(res) {
   const raw = res.headers.get("set-cookie") ?? "";
   return raw.split(";")[0];
+}
+
+async function waitForRun(base, runId) {
+  for (let i = 0; i < 300; i += 1) {
+    const run = await request(base, "GET", `/api/runs/${runId}`);
+    if (["passed", "failed", "cancelled"].includes(run.body.data.status)) return run.body.data;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`run ${runId} did not finish`);
+}
+
+async function waitForConsoleRun(base, runId) {
+  for (let i = 0; i < 100; i += 1) {
+    const overview = await request(base, "GET", "/api/overview");
+    if (overview.body.data.runs[0]?.id === runId) return overview.body.data.runs[0];
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`console did not record run ${runId}`);
 }
 
 test("healthz returns ok without auth", async () => {
@@ -261,15 +282,17 @@ test("pipelines list returns summaries and detail returns cells", async () => {
 
 test("pipeline run records a run and updates lastRun", async () => {
   await withServer(async ({ base }) => {
-    const run = await request(base, "POST", "/api/pipelines/highland_crop_survey/run", { body: {} });
+    const run = await request(base, "POST", "/api/pipelines/nightly_weather_join/run", { body: {} });
     assert.equal(run.status, 200);
     assert.equal(run.body.data.ok, true);
-    assert.equal(run.body.data.pipeline, "highland_crop_survey");
+    assert.equal(run.body.data.pipeline, "nightly_weather_join");
     assert.ok(run.body.data.run_id);
-    const detail = await request(base, "GET", "/api/pipelines/highland_crop_survey");
+    const finished = await waitForRun(base, run.body.data.run_id);
+    assert.equal(finished.status, "passed");
+    const detail = await request(base, "GET", "/api/pipelines/nightly_weather_join");
     assert.equal(detail.body.data.lastRun.status, "passed");
-    const overview = await request(base, "GET", "/api/overview");
-    assert.equal(overview.body.data.runs[0].id, run.body.data.run_id);
+    const entry = await waitForConsoleRun(base, run.body.data.run_id);
+    assert.equal(entry.trigger, "manual");
     const missing = await request(base, "POST", "/api/pipelines/missing/run", { body: {} });
     assert.equal(missing.status, 404);
   });
@@ -486,7 +509,9 @@ test("state persists across an API restart", async () => {
         await request(base, "PATCH", "/api/settings/modules/notebooks", { body: { enabled: false } });
         await request(base, "POST", "/api/settings/api-tokens", { body: { name: "persist" } });
         await request(base, "POST", "/api/welcome/block/done");
-        await request(base, "POST", "/api/pipelines/highland_crop_survey/run", { body: {} });
+        const run = await request(base, "POST", "/api/pipelines/nightly_weather_join/run", { body: {} });
+        await waitForRun(base, run.body.data.run_id);
+        await waitForConsoleRun(base, run.body.data.run_id);
       },
       { dbPath },
     );
