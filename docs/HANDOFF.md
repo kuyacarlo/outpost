@@ -172,7 +172,7 @@ Ask once; record the answers in `.readiness/project.yaml`.
 
 - [ ] Local accounts only, or campus identity provider when online?
 - [ ] Login lockout policy (attempts, duration). The mockup says 15 minutes
-- [ ] Server license: AGPL or Apache-2.0?
+- [x] Server license: MIT (decided 2026-12-25)
 - [ ] Telemetry: none, ever?
 - [ ] Backup target: second disk, USB, or hub only?
 - [ ] HTTPS on an offline LAN: ship a local CA, or plain HTTP?

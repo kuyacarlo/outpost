@@ -20,7 +20,7 @@ unknowns:
 owner_answers:               # asked 2026-11-24; owner: "most free license; defaults for the rest"
   auth: local accounts only          # default; campus IdP (OIDC) deferred
   lockout: {attempts: 5, minutes: 15} # default; mockup says 15 min
-  license: Apache-2.0                # owner: most permissive, free for others to use fully
+  license: MIT                       # owner: most permissive, free for others to use fully
   telemetry: none_ever               # default; privacy page may say so
   backup_target: [second_disk, usb]  # default (offline-first); hub copy optional when online
   lan_https: local_ca                # default: node ships a local CA in the install/USB bundle; HTTP not offered

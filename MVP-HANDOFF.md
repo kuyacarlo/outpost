@@ -18,7 +18,7 @@ durability constraints for the tens-of-GB target live in `docs/mvp/data-scale.md
 - Console boot flow: `realBackendAvailable()` in `apps/console/src/main.tsx` probes `/api/healthz`, falls back to MSW mocks
 - `packages/tokens` generates `tokens.css`/`tokens.ts` from `design/design-system/tokens.json` (the source of truth — there is no `tokens.json` inside `packages/tokens`)
 - Site pages: index, pilot, privacy, terms, 404 (Astro)
-- Apache-2.0 license
+- MIT license (relicensed from Apache-2.0 on 2026-12-25)
 - `scripts/check-offline.mjs` — scans built `dist/` output for CDN/font/analytics/LLM hosts
 
 ### Uncommitted (untracked or modified — commit or discard before planning around them)
@@ -188,7 +188,7 @@ waves, and open owner decisions are in [docs/mvp/dispatch.md](docs/mvp/dispatch.
 - Owner (`kuyacarlo`) provides legal text for terms/privacy.
 - "Offline" = zero outbound requests; loopback/LAN backend calls are fine.
 - Target scale is tens of GB per node with minimal storage overhead — dedup/CAS and incremental sync are requirements, not options.
-- Apache-2.0 is acceptable for the target market (PH research/SUC/field deployments).
+- MIT license chosen by owner (2026-12-25; previously Apache-2.0) for the PH research/SUC/field deployments target.
 
 ---
 
