@@ -9,7 +9,10 @@
     "test": "pnpm -r test",
     "build": "pnpm -r build",
     "dev:console": "pnpm --filter @outpost/console dev",
-    "dev:site": "pnpm --filter @outpost/site dev"
+    "dev:site": "pnpm --filter @outpost/site dev",
+    "test:unit": "pnpm -r test",
+    "test:integration": "node --test tests/api.test.mjs",
+    "test:e2e": "node tests/e2e/run.mjs"
   },
   "engines": {
     "node": ">=22.5",

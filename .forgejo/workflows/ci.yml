@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
       - uses: pnpm/action-setup@v4
         with:
           version: 10.33.0
@@ -35,6 +38,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r build
+      - name: Run Go backend tests
+        run: cd backend && go test ./...
       - run: pnpm run test:integration
 
   e2e-test:
@@ -50,6 +55,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r build
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm run test:e2e
 
   build-and-smoke-test:
@@ -100,6 +107,25 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: curl -sf http://localhost:8080/
+      - name: Smoke test - pipeline runs through the Python worker
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: |
+          run_id=$(curl -sf -X POST -H "Content-Type: application/json" -d "{}" \
+            http://localhost:8080/api/pipelines/nightly_weather_join/run \
+            | node -e "let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const b=JSON.parse(s);if(!b.data?.run_id){console.error(s);process.exit(1)}process.stdout.write(b.data.run_id)})")
+          for i in $(seq 1 30); do
+            status=$(curl -sf http://localhost:8080/api/runs/$run_id \
+              | node -e "let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>console.log(JSON.parse(s).data.status))")
+            if [ "$status" = "passed" ]; then exit 0; fi
+            if [ "$status" = "failed" ] || [ "$status" = "cancelled" ]; then
+              curl -sf http://localhost:8080/api/runs/$run_id >&2
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "pipeline did not finish" >&2
+          exit 1
       - name: Stop smoke-test container
         if: always()
         run: podman rm -f outpost-smoke || true
