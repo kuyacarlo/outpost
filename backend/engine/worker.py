@@ -176,10 +176,11 @@ def run_python(conn: sqlite3.Connection, task: dict, inputs: dict, payload: dict
             last_code, namespace = _last_expr_value(code, namespace)
         except SyntaxError:
             exec(compile(code, "<pipeline-task>", "exec"), namespace)
-    if last_code is not None:
-        value = eval(last_code, namespace)
-        if value is not None and namespace.get("result") is None:
-            namespace["result"] = value
+        else:
+            if last_code is not None:
+                value = eval(last_code, namespace)
+                if value is not None and namespace.get("result") is None:
+                    namespace["result"] = value
     if namespace.get("result") is not None:
         res = namespace["result"]
         if isinstance(res, notebook_api.Table):
