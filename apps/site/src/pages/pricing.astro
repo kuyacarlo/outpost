@@ -1,0 +1,249 @@
+---
+import Base from "../layouts/Base.astro";
+
+const faqs = [
+  {
+    q: "Is Outpost free?",
+    a: "Yes. The self-hosted software is free and open source under [LICENSE]. No feature is locked.",
+    open: true,
+  },
+  {
+    q: "Is there a hosted version?",
+    a: "Not right now. Outpost is self-hosted only for now: it runs on one machine you own, and nothing leaves it unless you sync.",
+  },
+  {
+    q: "What hardware do I need?",
+    a: "Any x86 machine with 8 GB RAM (16 GB recommended) and 256 GB of free disk. The pre-configured Outpost box is [PRICE].",
+  },
+  {
+    q: "What do the paid options cover?",
+    a: "The Outpost box, support and training. The software stays free under [LICENSE], and no feature is locked.",
+  },
+];
+
+const includes = [
+  "SQL and Python cells, outputs under every cell",
+  "Same notebook scheduled as a tested pipeline",
+  "Plain files in git, versioned tables",
+  "Works without a reliable network",
+  "Open formats out: Parquet, CSV, GeoPackage, S3",
+];
+---
+
+<Base title="Pricing · Outpost" currentPath="/pricing">
+  <section class="pricing-hero">
+    <div class="pricing-hero-inner">
+      <h1 class="pricing-title">Pricing</h1>
+      <p class="pricing-sub">Outpost is self-hosted only for now. The software is free and open source under [LICENSE].</p>
+    </div>
+  </section>
+
+  <section class="pricing-section" aria-label="Plans">
+    <article class="plan-card">
+      <div class="plan-head">
+        <h2 class="plan-name">Self-hosted</h2>
+        <span class="plan-who">Run Outpost on your own hardware. Open source.</span>
+      </div>
+      <div class="plan-price">
+        <span class="plan-amount">Free</span>
+        <span class="plan-note">No user limit</span>
+      </div>
+      <a href="/docs/install/" class="plan-cta">Install Outpost</a>
+      <div class="plan-body">
+        <span class="plan-lead">Includes:</span>
+        <ul class="plan-list">
+          {includes.map((item) => (
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="pricing-section">
+    <a href="/#deploy" class="box-banner">
+      <span class="box-banner-text">
+        <span class="box-banner-title">Need a pre-loaded machine?</span>
+        <span class="box-banner-sub">The Outpost box is [PRICE], with a battery and solar-ready UPS.</span>
+      </span>
+      <span class="box-banner-link">See deployment options →</span>
+    </a>
+  </section>
+
+  <section class="pricing-section faq-section" aria-labelledby="faq">
+    <h2 id="faq" class="faq-title">Questions</h2>
+    <div class="faq-list">
+      {faqs.map((it) => (
+        <details class="faq-item" open={it.open}>
+          <summary class="faq-q">
+            <span>{it.q}</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <p class="faq-a">{it.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pricing-hero {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+  .pricing-hero-inner {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 5rem 1.5rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+  .pricing-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .pricing-sub {
+    margin: 0;
+    max-width: 38rem;
+    color: var(--text-muted);
+    font-size: 1.1875rem;
+    line-height: 1.6;
+  }
+
+  .pricing-section {
+    max-width: var(--wrap);
+    width: 100%;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 0;
+    box-sizing: border-box;
+  }
+  .pricing-section:last-child { padding-bottom: 5rem; }
+
+  .plan-card {
+    max-width: 24rem;
+    margin: 0 auto;
+    padding: 2rem;
+    border: 0.0625rem solid var(--accent);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .plan-head { display: flex; flex-direction: column; gap: 0.375rem; }
+  .plan-name {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.625rem;
+    letter-spacing: -0.01em;
+  }
+  .plan-who { color: var(--text-subtle); font-size: 1rem; line-height: 1.5; }
+  .plan-price { display: flex; flex-direction: column; gap: 0.25rem; }
+  .plan-amount {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 2.75rem;
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .plan-note { color: var(--text-subtle); font-size: 1rem; }
+  .plan-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .plan-cta:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  .plan-body { display: flex; flex-direction: column; gap: 0.75rem; }
+  .plan-lead { font-weight: 500; font-size: 1rem; }
+  .plan-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .plan-list li {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .plan-list svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-top: 0.25rem;
+    color: var(--accent);
+  }
+
+  .box-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .box-banner:hover { border-color: var(--border-strong); color: var(--text); }
+  .box-banner-text { display: flex; flex-direction: column; gap: 0.25rem; }
+  .box-banner-title { font-weight: 600; }
+  .box-banner-sub { color: var(--text-subtle); font-size: 1rem; }
+  .box-banner-link { color: var(--text-muted); font-weight: 500; }
+
+  .faq-section {
+    max-width: 51.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .faq-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.875rem;
+    letter-spacing: -0.01em;
+  }
+  .faq-list { display: flex; flex-direction: column; }
+  .faq-item { border-top: 0.0625rem solid var(--border); padding: 1.375rem 0; }
+  .faq-item:last-child { border-bottom: 0.0625rem solid var(--border); }
+  .faq-q {
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-plus { color: var(--text-subtle); }
+  .faq-a { margin: 0.875rem 0 0; color: var(--text-muted); line-height: 1.6; }
+
+  @media (max-width: 39rem) {
+    .plan-card { padding: 1.5rem; }
+  }
+</style>
