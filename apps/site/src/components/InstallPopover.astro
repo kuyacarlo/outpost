@@ -27,16 +27,17 @@
   .install-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 3rem;
     padding: 0 1.375rem;
     border-radius: 0.5rem;
-    border: 0.0625rem solid var(--border-strong);
-    background: var(--bg);
-    color: var(--text);
-    font: 500 1rem var(--font-sans);
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 600 1rem var(--font-sans);
     cursor: pointer;
   }
-  .install-btn:hover { border-color: var(--text-subtle); }
+  .install-btn:hover { background: var(--accent-hover); color: var(--accent-ink); }
   .install-pop[hidden] { display: none; }
   .install-pop {
     position: absolute;

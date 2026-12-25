@@ -5,7 +5,6 @@ import InstallPopover from "../components/InstallPopover.astro";
 import StepTabs from "../components/StepTabs.astro";
 import CodeTabs from "../components/CodeTabs.astro";
 import Faq from "../components/Faq.astro";
-import PilotForm from "../components/PilotForm.astro";
 ---
 
 <Base title="Outpost: self-hosted data workspace" currentPath="/">
@@ -15,8 +14,8 @@ import PilotForm from "../components/PilotForm.astro";
       <h1 class="hero-title">Notebooks that run your pipelines, on your own hardware.</h1>
       <p class="hero-sub">Write SQL and Python in cells, see output under every cell, and ship the same notebook as a tested, scheduled pipeline. Plain files in git, versioned tables, no cloud account.</p>
       <div class="hero-ctas">
-        <a href="#pilot" class="btn-primary btn-lg">Request a pilot</a>
         <InstallPopover />
+        <a href="/docs/" class="btn-secondary btn-lg">Read the docs</a>
       </div>
       <HeroNotebook />
     </div>
@@ -102,7 +101,7 @@ import PilotForm from "../components/PilotForm.astro";
       <div class="deploy-grid">
         <article class="deploy-card deploy-card-raised">
           <h3 class="deploy-title">The Outpost box</h3>
-          <p class="deploy-body">Pre-loaded mini PC with a battery. Plug into the lab network and open a browser. Recommended for pilots.</p>
+          <p class="deploy-body">Pre-loaded mini PC with a battery. Plug into the lab network and open a browser. Recommended for field deployments.</p>
           <div class="deploy-meta">
             <span>x86 mini PC · 16 GB · 1 TB NVMe</span>
             <span>LiFePO4 UPS · solar-ready</span>
@@ -139,14 +138,6 @@ import PilotForm from "../components/PilotForm.astro";
     </div>
   </section>
 
-  <!-- PILOT CTA -->
-  <section id="pilot" class="pilot">
-    <div class="pilot-inner">
-      <h2 class="pilot-title">Pilot program</h2>
-      <p class="pilot-sub">We’re setting up pilots with a few research centers and field teams. Each pilot needs one researcher with a real project.</p>
-      <PilotForm />
-    </div>
-  </section>
 </Base>
 
 <style>
@@ -183,21 +174,21 @@ import PilotForm from "../components/PilotForm.astro";
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-  .btn-primary {
+  .btn-secondary {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 2.75rem;
     padding: 0 1rem;
     border-radius: 0.5rem;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-weight: 600;
+    border: 0.0625rem solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 500;
     font-size: 1rem;
     text-decoration: none;
-    border: 0;
-    cursor: pointer;
   }
-  .btn-primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+  .btn-secondary:hover { border-color: var(--text-subtle); color: var(--text); }
   .btn-lg { min-height: 3rem; padding: 0 1.375rem; }
 
   .standards {
@@ -350,36 +341,4 @@ import PilotForm from "../components/PilotForm.astro";
     margin: 0;
   }
 
-  .pilot {
-    border-top: 0.0625rem solid var(--border);
-  }
-  .pilot-inner {
-    max-width: var(--wrap);
-    margin: 0 auto;
-    padding: 8rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 1.75rem;
-  }
-  .pilot-title {
-    font-family: var(--font-serif);
-    font-weight: 500;
-    margin: 0;
-    max-width: 56.25rem;
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    line-height: 1;
-    letter-spacing: -0.015em;
-  }
-  .pilot-sub {
-    margin: 0;
-    max-width: 38.75rem;
-    color: var(--text-muted);
-    font-size: 1.1875rem;
-    line-height: 1.6;
-  }
-  .pilot-inner :global(.pilot-form-wrap) {
-    text-align: left;
-  }
 </style>

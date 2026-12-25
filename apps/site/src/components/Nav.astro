@@ -10,7 +10,6 @@ const { size = 22, currentPath = "/" } = Astro.props;
 const links = [
   { href: "/", label: "Platform", path: "/" },
   { href: "/docs/", label: "Docs", path: "/docs" },
-  { href: "/pilot", label: "Pilot program", path: "/pilot" },
 ];
 
 function isActive(href: string, cur: string) {
@@ -38,7 +37,7 @@ function isActive(href: string, cur: string) {
         ))}
       </div>
     </div>
-    <a href="/pilot" class="btn-primary nav-cta">Request a pilot</a>
+    <a href="/docs/install/" class="btn-primary nav-cta">Install Outpost</a>
   </nav>
 </header>
 

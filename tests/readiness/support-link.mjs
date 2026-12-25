@@ -32,7 +32,7 @@ try {
   await check("the site footer exposes a support contact", async () => {
     const footer = readRepoFile(FOOTER);
     assert(/Contact/i.test(footer), `${FOOTER} has no contact column`);
-    assert(/href="\/pilot"/.test(footer), `${FOOTER} has no route to the pilot/support request`);
+    assert(/href="\/support"/.test(footer), `${FOOTER} has no route to the support page`);
   });
 
   await check("the site 500 page links to a support route that exists", async () => {
