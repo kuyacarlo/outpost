@@ -7,7 +7,7 @@
   font-family: 'Geist';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/geist-sans/files/geist-sans-latin-400-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-400-normal.woff') format('woff');
+  src: url('/fonts/geist-sans/files/geist-sans-latin-400-normal.woff2') format('woff2'), url('/fonts/geist-sans/files/geist-sans-latin-400-normal.woff') format('woff');
   font-weight: 400;
 }
 
@@ -15,7 +15,7 @@
   font-family: 'Geist';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/geist-sans/files/geist-sans-latin-500-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-500-normal.woff') format('woff');
+  src: url('/fonts/geist-sans/files/geist-sans-latin-500-normal.woff2') format('woff2'), url('/fonts/geist-sans/files/geist-sans-latin-500-normal.woff') format('woff');
   font-weight: 500;
 }
 
@@ -23,7 +23,7 @@
   font-family: 'Geist';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/geist-sans/files/geist-sans-latin-600-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-600-normal.woff') format('woff');
+  src: url('/fonts/geist-sans/files/geist-sans-latin-600-normal.woff2') format('woff2'), url('/fonts/geist-sans/files/geist-sans-latin-600-normal.woff') format('woff');
   font-weight: 600;
 }
 
@@ -31,7 +31,7 @@
   font-family: 'Geist';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/geist-sans/files/geist-sans-latin-700-normal.woff2') format('woff2'), url('../public/fonts/geist-sans/files/geist-sans-latin-700-normal.woff') format('woff');
+  src: url('/fonts/geist-sans/files/geist-sans-latin-700-normal.woff2') format('woff2'), url('/fonts/geist-sans/files/geist-sans-latin-700-normal.woff') format('woff');
   font-weight: 700;
 }
 
@@ -39,7 +39,7 @@
   font-family: 'Geist Mono';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/geist-mono/files/geist-mono-latin-400-normal.woff2') format('woff2'), url('../public/fonts/geist-mono/files/geist-mono-latin-400-normal.woff') format('woff');
+  src: url('/fonts/geist-mono/files/geist-mono-latin-400-normal.woff2') format('woff2'), url('/fonts/geist-mono/files/geist-mono-latin-400-normal.woff') format('woff');
   font-weight: 400;
 }
 
@@ -47,7 +47,7 @@
   font-family: 'Geist Mono';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/geist-mono/files/geist-mono-latin-500-normal.woff2') format('woff2'), url('../public/fonts/geist-mono/files/geist-mono-latin-500-normal.woff') format('woff');
+  src: url('/fonts/geist-mono/files/geist-mono-latin-500-normal.woff2') format('woff2'), url('/fonts/geist-mono/files/geist-mono-latin-500-normal.woff') format('woff');
   font-weight: 500;
 }
 
@@ -55,7 +55,7 @@
   font-family: 'Newsreader';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/newsreader/files/newsreader-latin-400-normal.woff2') format('woff2'), url('../public/fonts/newsreader/files/newsreader-latin-400-normal.woff') format('woff');
+  src: url('/fonts/newsreader/files/newsreader-latin-400-normal.woff2') format('woff2'), url('/fonts/newsreader/files/newsreader-latin-400-normal.woff') format('woff');
   font-weight: 400;
 }
 
@@ -63,7 +63,7 @@
   font-family: 'Newsreader';
   font-style: normal;
   font-display: swap;
-  src: url('../public/fonts/newsreader/files/newsreader-latin-500-normal.woff2') format('woff2'), url('../public/fonts/newsreader/files/newsreader-latin-500-normal.woff') format('woff');
+  src: url('/fonts/newsreader/files/newsreader-latin-500-normal.woff2') format('woff2'), url('/fonts/newsreader/files/newsreader-latin-500-normal.woff') format('woff');
   font-weight: 500;
 }
 
