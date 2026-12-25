@@ -16,12 +16,12 @@ COPY backend/go.mod backend/go.sum ./
 # Download dependencies
 RUN go mod download
 
-# Copy backend source (cmd + internal + engine)
+# Copy backend source needed to build the Go binary
 COPY backend/cmd ./cmd/
 COPY backend/internal ./internal/
 
-# Build the Go binary (cross-compiled for Linux, CGO disabled for container-friendliness)
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o outpost ./cmd/outpost/
+# Build natively for the target platform (CGO disabled for container-friendliness)
+RUN CGO_ENABLED=0 go build -o outpost ./cmd/outpost/
 
 # ============================================================
 # Stage 2: Build Node.js assets (console + site)
@@ -54,13 +54,17 @@ RUN pnpm --filter @outpost/site build
 # ============================================================
 FROM alpine:3.20
 
-# Install ca-certificates for HTTPS, and tzdata for time zones
+# Install ca-certificates for HTTPS, tzdata, and python3 for the pipeline worker
 RUN apk add --no-cache \
     ca-certificates \
-    tzdata
+    tzdata \
+    python3
 
 # Copy Go binary from builder
 COPY --from=builder /src/outpost /usr/local/bin/outpost
+
+# Copy the Python stdlib pipeline worker
+COPY backend/engine /outpost/engine
 
 # Copy console static output from node-builder
 COPY --from=node-builder /src/apps/console/dist ./outpost/dist/console
@@ -84,5 +88,5 @@ EXPOSE 8080
 # Default entrypoint
 ENTRYPOINT ["outpost"]
 
-# Default command with listen address and dist paths
-CMD ["-addr", ":8080", "-site-dist", "/outpost/dist/site", "-console-dist", "/outpost/dist/console"]
+# Default command with listen address, dist paths, and worker script
+CMD ["-addr", ":8080", "-site-dist", "/outpost/dist/site", "-console-dist", "/outpost/dist/console", "-worker-script", "/outpost/engine/worker.py"]
