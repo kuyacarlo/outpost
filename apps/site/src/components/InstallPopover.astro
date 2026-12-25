@@ -37,11 +37,12 @@
     cursor: pointer;
   }
   .install-btn:hover { border-color: var(--text-subtle); }
+  .install-pop[hidden] { display: none; }
   .install-pop {
     position: absolute;
     z-index: 5;
     top: calc(100% + 0.5rem);
-    left: 0;
+    right: 0;
     width: min(26rem, 90vw);
     box-sizing: border-box;
     padding: 0.875rem;
@@ -92,17 +93,27 @@
     if (!btn || !pop) return;
 
     let open = false;
+    let pinned = false;
     function setOpen(v: boolean) {
       open = v;
       pop.hidden = !v;
       btn.setAttribute("aria-expanded", v ? "true" : "false");
     }
-    btn.addEventListener("click", () => setOpen(!open));
-    root.addEventListener("mouseenter", () => setOpen(true));
-    root.addEventListener("mouseleave", () => setOpen(false));
-    root.addEventListener("focusin", () => setOpen(true));
+    btn.addEventListener("click", () => {
+      pinned = !pinned;
+      setOpen(pinned);
+    });
+    root.addEventListener("mouseenter", () => {
+      if (!pinned) setOpen(true);
+    });
+    root.addEventListener("mouseleave", () => {
+      if (!pinned) setOpen(false);
+    });
+    root.addEventListener("focusin", (e) => {
+      if (!pinned && (e.target as HTMLElement).matches(":focus-visible")) setOpen(true);
+    });
     root.addEventListener("focusout", (e) => {
-      if (!root.contains((e as FocusEvent).relatedTarget as Node)) setOpen(false);
+      if (!pinned && !root.contains((e as FocusEvent).relatedTarget as Node)) setOpen(false);
     });
     copy?.addEventListener("click", () => {
       try {
