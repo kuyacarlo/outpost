@@ -35,12 +35,10 @@ const ogImage = "/og/outpost.png";
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
-      // Dark warm default; honor prefers-color-scheme until the user picks.
+      // Dark warm is the default; light is opt-in only when explicitly chosen.
       try {
         const saved = localStorage.getItem("theme");
-        const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-        const theme = saved ?? (prefersLight ? "light" : "dark");
-        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
       }
