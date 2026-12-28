@@ -19,8 +19,11 @@ const json = (data: unknown, status = 200) =>
 
 const SESSION_KEY = "outpost-demo-session";
 type MockSession = { user: User } | null;
+const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === "true";
+const demoSession: MockSession = { user: auth.users[0] };
 
 function readSession(): MockSession {
+  if (publicDemo) return demoSession;
   if (typeof window === "undefined") return null;
   try {
     const value = JSON.parse(window.sessionStorage.getItem(SESSION_KEY) ?? "null") as MockSession;
@@ -110,8 +113,8 @@ export const handlers = [
 
   http.post("/api/auth/logout", async () => {
     await delay();
-    state.session = null;
-    writeSession(null);
+    state.session = publicDemo ? demoSession : null;
+    writeSession(state.session);
     return json({ ok: true });
   }),
 

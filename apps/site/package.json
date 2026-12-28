@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "deploy:worker": "pnpm build && wrangler deploy",
-    "deploy:dry-run": "pnpm build && wrangler deploy --dry-run",
+    "deploy:worker": "pnpm build && pnpm --dir ../console build:demo && node scripts/copy-console.mjs && wrangler deploy",
+    "deploy:dry-run": "pnpm build && pnpm --dir ../console build:demo && node scripts/copy-console.mjs && wrangler deploy --dry-run",
     "preview": "astro preview"
   },
   "dependencies": {

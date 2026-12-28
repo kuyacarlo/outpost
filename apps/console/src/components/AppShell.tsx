@@ -40,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
   const queued = syncData?.queue.filter((q) => q.status === "queued").length;
   const isMockMode = !backendIsReal();
+  const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === "true";
   const demoBadge = isMockMode;
   const tabs = TABS.map((t) =>
     t.label === "Sync" && queued !== undefined
@@ -74,6 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           userHref="/settings/account"
           helpHref="/settings/support"
           logoHref="/overview"
+          showSignOut={!publicDemo}
           signOutHref="#signout"
         />
         {demoBadge && (

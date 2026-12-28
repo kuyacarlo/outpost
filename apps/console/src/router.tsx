@@ -66,6 +66,14 @@ const rootRoute = createRootRoute({
   ),
 });
 
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/overview" });
+  },
+});
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
@@ -158,6 +166,7 @@ const notFoundRoute = createRoute({
 });
 
 export const routeTree = rootRoute.addChildren([
+  indexRoute,
   loginRoute,
   welcomeRoute,
   overviewRoute,
@@ -176,6 +185,7 @@ export const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
+  basepath: import.meta.env.BASE_URL === "/app/" ? "/app" : "/",
   defaultPreload: "intent",
   defaultNotFoundComponent: NotFoundPage,
 });

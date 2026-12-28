@@ -14,26 +14,24 @@ Agent rules: `AGENTS.md`.
 From the workspace root, `./projects/webforge/deploy/deploy-demos.sh` deploys
 both projects together, including the WebForge demo service on its host.
 
-Outpost uses separate Cloudflare Workers for its Astro site and React console.
-The site Worker targets the existing `outpost.kuyacarlo.dev` custom domain. The
-console Worker is a static demo at `console.outpost.kuyacarlo.dev` by default;
-change `apps/console/wrangler.jsonc` to retarget it. With no backend on that
-Worker, the console starts its MSW fixture API.
-The live console demo is linked from the site navigation at
-`https://console.outpost.kuyacarlo.dev/`.
+Outpost serves the Astro landing page at `outpost.kuyacarlo.dev/` and the
+React demo console at `outpost.kuyacarlo.dev/app/`. The landing navigation and
+hero both link to **View demo**. The console runs its MSW fixture API and opens
+directly into the demo without sign-in. The old
+`console.outpost.kuyacarlo.dev` hostname redirects to `/app/`.
 
-After Wrangler is authenticated to the intended Cloudflare account, preview the
-site and console bundles without publishing either Worker:
+After Wrangler is authenticated to the intended Cloudflare account, preview
+the combined site and console assets plus the legacy-host redirect:
 
 ```sh
 pnpm deploy:outpost:dry-run
 ```
 
-Deploy both Workers from their configurations with:
+Deploy Outpost with:
 
 ```sh
 pnpm deploy:outpost
 ```
 
-Each package command rebuilds its app before invoking Wrangler. The console
-Worker hosts the MSW demo UI; it does not deploy an API service.
+The command builds the landing and console into one Worker, then updates the
+legacy console-host redirect. It does not deploy an API service.

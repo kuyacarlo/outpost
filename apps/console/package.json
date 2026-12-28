@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "deploy:worker": "pnpm build && wrangler deploy",
-    "deploy:dry-run": "pnpm build && wrangler deploy --dry-run",
+    "build:demo": "VITE_BASE_PATH=/app/ VITE_PUBLIC_DEMO=true pnpm build",
+    "deploy:worker": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "deploy:redirect": "wrangler deploy",
+    "deploy:redirect:dry-run": "wrangler deploy --dry-run",
     "preview": "vite preview",
     "test": "vitest run"
   },
