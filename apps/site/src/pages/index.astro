@@ -13,7 +13,8 @@ import Faq from "../components/Faq.astro";
       <h1 class="hero-title">Notebooks that run your pipelines, on your own hardware.</h1>
       <p class="hero-sub">Write SQL and Python in cells, see output under every cell, and ship the same notebook as a tested, scheduled pipeline. Plain files in git, versioned tables, no cloud account.</p>
       <div class="hero-ctas">
-        <a href="/app/" class="btn-primary btn-lg">View demo</a>
+        <a href="/app/" class="hero-cta-primary btn-lg">View demo</a>
+        <a href="/docs/install/" class="btn-secondary btn-lg">Install app</a>
       </div>
       <HeroNotebook />
     </div>
@@ -187,6 +188,20 @@ import Faq from "../components/Faq.astro";
     text-decoration: none;
   }
   .btn-secondary:hover { border-color: var(--text-subtle); color: var(--text); }
+  .hero-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0.0625rem solid var(--accent);
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hero-cta-primary:hover { background: var(--accent); color: var(--accent-ink); }
   .btn-lg { min-height: 3rem; padding: 0 1.375rem; }
 
   .standards {

@@ -82,7 +82,7 @@ try {
     }
   });
 
-  await step("site landing offers View demo as its only header and hero CTA", async () => {
+  await step("site landing leads with View demo and supports app installation", async () => {
     const res = await page.goto(`${base}/`);
     assert(res && res.status() === 200, "landing status not 200");
     await page.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
@@ -92,9 +92,11 @@ try {
     assert((await headerAction.textContent())?.trim() === "View demo", "header CTA must be View demo");
     assert((await headerAction.getAttribute("href")) === "/app/", "header CTA must open /app/");
     const heroActions = page.locator(".hero-ctas a");
-    assert((await heroActions.count()) === 1, "hero must have one CTA");
+    assert((await heroActions.count()) === 2, "hero must have demo and install actions");
     assert((await heroActions.first().textContent())?.trim() === "View demo", "hero CTA must be View demo");
     assert((await heroActions.first().getAttribute("href")) === "/app/", "hero CTA must open /app/");
+    assert((await heroActions.nth(1).textContent())?.trim() === "Install app", "secondary CTA must install the app");
+    assert((await heroActions.nth(1).getAttribute("href")) === "/docs/install/", "install CTA must open install docs");
   });
 
   await step("site docs, pilot, legal and 404 routes render", async () => {
