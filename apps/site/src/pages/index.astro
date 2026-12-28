@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import HeroNotebook from "../components/HeroNotebook.astro";
-import InstallPopover from "../components/InstallPopover.astro";
 import StepTabs from "../components/StepTabs.astro";
 import CodeTabs from "../components/CodeTabs.astro";
 import Faq from "../components/Faq.astro";
@@ -14,9 +13,7 @@ import Faq from "../components/Faq.astro";
       <h1 class="hero-title">Notebooks that run your pipelines, on your own hardware.</h1>
       <p class="hero-sub">Write SQL and Python in cells, see output under every cell, and ship the same notebook as a tested, scheduled pipeline. Plain files in git, versioned tables, no cloud account.</p>
       <div class="hero-ctas">
-        <InstallPopover />
-        <a href="/app/" class="btn-secondary btn-lg">View demo</a>
-        <a href="/docs/" class="btn-secondary btn-lg">Read the docs</a>
+        <a href="/app/" class="btn-primary btn-lg">View demo</a>
       </div>
       <HeroNotebook />
     </div>
