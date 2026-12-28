@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "deploy:worker": "pnpm build && wrangler deploy",
+    "deploy:dry-run": "pnpm build && wrangler deploy --dry-run",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -38,6 +40,7 @@
     "jsdom": "^25.0.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
+    "wrangler": "4.169.1",
     "vitest": "^2.1.8"
   },
   "msw": {

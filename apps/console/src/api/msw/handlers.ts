@@ -17,9 +17,28 @@ import type { User } from "@outpost/fixtures";
 const json = (data: unknown, status = 200) =>
   HttpResponse.json({ data }, { status });
 
+const SESSION_KEY = "outpost-demo-session";
+type MockSession = { user: User } | null;
+
+function readSession(): MockSession {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = JSON.parse(window.sessionStorage.getItem(SESSION_KEY) ?? "null") as MockSession;
+    return value?.user?.username ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(session: MockSession) {
+  if (typeof window === "undefined") return;
+  if (session) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else window.sessionStorage.removeItem(SESSION_KEY);
+}
+
 // Mutable mock state (module-level; MSW runs in the page).
 const state = {
-  session: null as { user: User } | null,
+  session: readSession(),
   firstBoot: false,
   failedAttempts: 0,
   lockedUntil: 0,
@@ -33,6 +52,7 @@ const state = {
 
 export function resetMockState() {
   state.session = null;
+  writeSession(null);
   state.firstBoot = false;
   state.failedAttempts = 0;
   state.lockedUntil = 0;
@@ -84,12 +104,14 @@ export const handlers = [
     }
     state.failedAttempts = 0;
     state.session = { user };
+    writeSession(state.session);
     return json({ ok: true, user, redirect: "/overview" });
   }),
 
   http.post("/api/auth/logout", async () => {
     await delay();
     state.session = null;
+    writeSession(null);
     return json({ ok: true });
   }),
 
@@ -125,6 +147,7 @@ export const handlers = [
         displayName: body.username,
       },
     };
+    writeSession(state.session);
     return json({ ok: true, redirect: "/welcome" });
   }),
 
