@@ -6,6 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:demo": "VITE_BASE_PATH=/app/ VITE_PUBLIC_DEMO=true pnpm build",
+    "deploy:worker": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "deploy:redirect": "wrangler deploy",
+    "deploy:redirect:dry-run": "wrangler deploy --dry-run",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -38,6 +43,7 @@
     "jsdom": "^25.0.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
+    "wrangler": "4.169.1",
     "vitest": "^2.1.8"
   },
   "msw": {

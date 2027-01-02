@@ -22,6 +22,8 @@ export interface TopBarProps {
   helpHref?: string;
   /** Sign out link target. */
   signOutHref?: string;
+  /** Whether to show the sign out action. */
+  showSignOut?: boolean;
   logoHref?: string;
 }
 
@@ -56,6 +58,7 @@ export function TopBar({
   userHref = "#account",
   helpHref = "#support",
   signOutHref = "#signout",
+  showSignOut = true,
   logoHref = "#",
 }: TopBarProps) {
   return (
@@ -76,9 +79,11 @@ export function TopBar({
         <a href={userHref} className={styles.metaLink}>
           {userName}
         </a>
-        <a href={signOutHref} className={styles.metaLink}>
-          Sign out
-        </a>
+        {showSignOut ? (
+          <a href={signOutHref} className={styles.metaLink}>
+            Sign out
+          </a>
+        ) : null}
       </div>
     </header>
   );

@@ -82,17 +82,21 @@ try {
     }
   });
 
-  await step("site landing renders and install popover opens", async () => {
+  await step("site landing leads with View demo and supports app installation", async () => {
     const res = await page.goto(`${base}/`);
     assert(res && res.status() === 200, "landing status not 200");
     await page.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
     const h1 = await page.getByRole("heading", { level: 1 }).first().textContent();
     assert(/Notebooks that run your pipelines/.test(h1 ?? ""), `unexpected hero: ${h1}`);
-    await page.getByRole("button", { name: "Install Outpost" }).click();
-    await page.getByRole("dialog", { name: "Install command" }).waitFor({ state: "visible" });
-    const dialog = await page.getByRole("dialog", { name: "Install command" }).textContent();
-    assert(/outpost install/.test(dialog ?? ""), "install command missing");
-    assert(await page.getByRole("button", { name: "Copy" }).isVisible(), "copy button hidden");
+    const headerAction = page.locator("header .nav-cta");
+    assert((await headerAction.textContent())?.trim() === "View demo", "header CTA must be View demo");
+    assert((await headerAction.getAttribute("href")) === "/app/", "header CTA must open /app/");
+    const heroActions = page.locator(".hero-ctas a");
+    assert((await heroActions.count()) === 2, "hero must have demo and install actions");
+    assert((await heroActions.first().textContent())?.trim() === "View demo", "hero CTA must be View demo");
+    assert((await heroActions.first().getAttribute("href")) === "/app/", "hero CTA must open /app/");
+    assert((await heroActions.nth(1).textContent())?.trim() === "Install app", "secondary CTA must install the app");
+    assert((await heroActions.nth(1).getAttribute("href")) === "/docs/install/", "install CTA must open install docs");
   });
 
   await step("site docs, pilot, legal and 404 routes render", async () => {

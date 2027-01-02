@@ -1,0 +1,14 @@
+// Keep the old console hostname as a redirect to the same-host /app route.
+{
+  "name": "outpost-console-demo",
+  "main": "src/redirect.js",
+  "compatibility_date": "2026-12-25",
+  "account_id": "04a311dd63265e896ca15a8e8124f144",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "console.outpost.kuyacarlo.dev",
+      "custom_domain": true
+    }
+  ]
+}
